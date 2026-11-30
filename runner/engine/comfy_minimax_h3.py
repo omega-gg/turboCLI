@@ -194,10 +194,15 @@ def _pipeline_class():
                       torch.Size([1, 32, 2, audio_t])]
 
             # NOTE: A take, as the experimental H3's --hires refines one: its video latent
-            #       enlarged by MinimaxH3LatentUpscaler3D, its soundtrack's kept as it is.
+            #       enlarged by MinimaxH3LatentUpscaler3D, unless already at the output size
+            #       (scale=1); its soundtrack's kept as it is.
             if take is not None:
-                take = (self.upscaler(torch.from_numpy(take[0]), width, height),
-                        torch.from_numpy(take[1]))
+                video = torch.from_numpy(take[0])
+
+                if video.shape != shapes[0]:
+                    video = self.upscaler(video, width, height)
+
+                take = (video, torch.from_numpy(take[1]))
 
                 if [t.shape for t in take] != shapes:
                     raise ValueError("the latents do not match their take's settings")

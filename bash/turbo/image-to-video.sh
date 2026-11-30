@@ -169,6 +169,8 @@ if [ $# -lt 4 -o $# -gt 15 ] \
     echo "         pass: <output>.video.latent and .audio.latent, as ComfyUI's SaveLatent"
     echo "         denoise=0-1 the upscale engines' refine strength, 0.45 by default:"
     echo "         lower keeps more of the take's fine detail, 0 the upscaler's alone"
+    echo "         scale=1 the upscale engines at the take's own size, the upscaler"
+    echo "         skipped; a prompt given replaces the take's"
     echo ""
     echo "server: host:port (or port for 127.0.0.1) of a rendering server"
     echo ""

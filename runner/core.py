@@ -585,8 +585,9 @@ def _save(image, params, steps, emit, reference=None):
 def _take(params):
     """An upscale request names a take's latents alone (latent=): its prompt, inputs, LoRAs,
     duration and seed are the take's, saved with them (runner/video.py save_latents), at twice
-    its size; its options too, under the request's, latent=save the request's alone. The take's
-    engine and '-upscale' name the engine. Returns the request as the engine runs it."""
+    its size (scale=1: its own); its options too, under the request's, latent=save the request's
+    alone, and a prompt given replaces the take's. The take's engine and '-upscale' name the
+    engine. Returns the request as the engine runs it."""
     from .engine._options import parse_options, parse_references
     from .video import load_settings
 
@@ -606,9 +607,11 @@ def _take(params):
     options = {k: v for k, v in parse_options(take.get("options", "")).items() if k != "latent"}
     options.update(parse_options(params.get("options", "")))
 
-    return dict(params, prompt=take["prompt"], loras=take.get("loras", ""),
-                duration=take["duration"], seed=take["seed"],
-                width=str(2 * int(take["width"])), height=str(2 * int(take["height"])),
+    scale = 1 if options.get("scale") == "1" else 2
+
+    return dict(params, prompt=params.get("prompt") or take["prompt"],
+                loras=take.get("loras", ""), duration=take["duration"], seed=take["seed"],
+                width=str(scale * int(take["width"])), height=str(scale * int(take["height"])),
                 images=",".join(filter(None, (take.get("images", ""), "latent=" + path))),
                 options=",".join("%s=%s" % option for option in options.items()))
 
