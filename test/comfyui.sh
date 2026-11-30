@@ -29,7 +29,7 @@ set -e
 
 # The ComfyUI turbo-offloader vendors, and the node packs it mirrors: the Krea 2 edit pack's
 # forward, the MiniMax H3 latent upscaler (the experimental H3's).
-comfyui="v0.45.4"
+comfyui="v0.46.4"
 
 krea2edit="13ef60f20828949becada815d3cbc371eb5ccaab"
 

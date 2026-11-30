@@ -21,8 +21,8 @@
 #==================================================================================================
 
 # A video engine's result written to a file: its frames and its soundtrack, as ComfyUI's
-# CreateVideo and SaveVideo write them (VideoFromComponents.save_to, v0.45.4,
-# comfy_api/latest/_input_impl/video_types.py:283-415): an mp4, H.264 in yuv420p tagged sRGB on
+# CreateVideo and SaveVideo write them (VideoFromComponents.save_to, v0.46.4,
+# comfy_api/latest/_input_impl/video_types.py:283-396): an mp4, H.264 in yuv420p tagged sRGB on
 # BT.709 primaries, the audio in AAC at its own rate. No metadata tags (SaveVideo writes the
 # prompt there), so a file depends on its pictures and sound alone. Beside it, on request, the
 # latents it was decoded from (save_latents). Torch free (PyAV, numpy, safetensors).

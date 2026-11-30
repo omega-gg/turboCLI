@@ -281,7 +281,7 @@ def _pipeline_class():
                     if self._interrupt:
                         return SimpleNamespace(videos=[], audio=None, fps=FPS)
 
-            # process_latent_out (model_base.py:2240-2252): the audio back off the video's
+            # process_latent_out (model_base.py:2242-2254): the audio back off the video's
             # schedule, then the pack split into its two latents.
             n = shapes[0][1:].numel()
             latents = latents.float()
