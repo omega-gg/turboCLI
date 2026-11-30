@@ -116,8 +116,9 @@ output file, and the prompt after it:
 sh image-to-image.sh flux2-4b cuda photo.png night.png "make it night" 1024 1024
 ```
 
-The output has the width and the height you give. References keep their shape and are sized by
-the engine: Qwen-Image Edit and FLUX.2 take them to about one megapixel, Qwen-Image 2.1 to the
+The output has the width and the height you give, rounded down to its grid by an engine that needs
+one (16 pixels for Krea 2's edits and the Qwen engines). References keep their shape and are sized
+by the engine: Qwen-Image Edit and FLUX.2 take them to about one megapixel, Qwen-Image 2.1 to the
 output's area (an image of the output's size goes as it is, so the edit does not shift), FLUX.3
 keeps them at their own size up to 4096x4096.
 
