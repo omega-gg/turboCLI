@@ -32,7 +32,7 @@ repository="https://github.com/omega-gg/turboCLI.git"
 
 repository_offloader="https://github.com/omega-gg/turbo-offloader.git"
 
-commit="1c2f442b0685eeeff01133e3cb03819263632a82" # Also update in check.sh
+commit="6a7881c00a5bb6555347df77297323e7bbad5dcf" # Also update in check.sh
 
 commit_offloader="b6af73345c6ea517eb48a1fc1edfd8d9a31044b8"
 
