@@ -34,7 +34,7 @@ repository_offloader="https://github.com/omega-gg/turbo-offloader.git"
 
 commit="1c2f442b0685eeeff01133e3cb03819263632a82" # Also update in check.sh
 
-commit_offloader="dc2c85aeea0d78cc4e658cad7d01f48e1f4f97bf"
+commit_offloader="b6af73345c6ea517eb48a1fc1edfd8d9a31044b8"
 
 diffusers="423ab90580b2847998591669b8326f47b6d14d8b" # v0.43.0
 
