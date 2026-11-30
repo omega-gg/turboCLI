@@ -245,7 +245,8 @@ kinds of engine make one, with `image-to-mask.sh`:
 A plate is the same scene without the subject: given one, a matte keeps the shadow the subject
 casts. Options go after the output, as `key=value` separated by commas: `cutoff=N` (0 to 255, how
 much a pixel has to differ to count, higher keeps less), `glow=N` (the `mask` engine reaches N
-pixels further, which covers the outline a removal leaves) and `fade=<left>:<top>:<right>:<bottom>`
+pixels further, which covers the outline a removal leaves and the lines under 3 pixels wide it
+drops as specks, a cat's whiskers; about 30 took them) and `fade=<left>:<top>:<right>:<bottom>`
 (softens the borders of a mask made from a crop of a bigger picture).
 
 `image-apply-mask.sh` then uses the mask:
