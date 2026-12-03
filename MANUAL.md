@@ -176,6 +176,7 @@ streaming to it every step, but much slower: `comfy-minimax-h3-quality` takes 13
 | --- | --- |
 | `first=frame.png`, `last=end.png` | The frames the video starts and ends on, one of each at most. An untagged image is a frame too, the first then the last. |
 | `image=hero.png` | A picture reference: `<Picture 1>`, `<Picture 2>`... in the prompt, in order. |
+| `video=take.mp4` | A reference video at 24 fps: `<Video 1>`... in the prompt, a source to edit ("The target video is an edited version of `<Video 1>`"), continue or follow; the comfy-minimax-h3 engines only, as ComfyUI's MiniMaxH3ReferenceToVideo takes it (its frames cut to the video's length on the 17k+5 grid, its soundtrack not referenced). |
 | `audio=voice.wav` | A voice or sound reference: `<Audio 1>`... ("he says, in the voice of `<Audio 1>`"). |
 | `guide=line.wav@3.5` | An exact recording placed in the soundtrack at 3.5 seconds, the video made to match it (lip sync). |
 | `latent=take.video.latent` | A take's latents, saved with `latent=save`, alone: an upscale engine renders that take again at twice its size, or its own with `scale=1` (below). |
@@ -191,11 +192,13 @@ sh image-to-video.sh comfy-minimax-h3-quality cuda first=fedora.png,audio=voice.
 The three engines are one model: `minimax-h3` is MiniMax's release (50 steps, 5 to 15 seconds),
 `comfy-minimax-h3` the files of ComfyUI's template (20 steps, much lighter), and
 `comfy-minimax-h3-quality` ComfyUI's highest precision files, its text encoder in bf16, the beta
-scheduler with references and the video at crf 12 (finer than 18). A frame of other proportions
-than the video's is stretched to it (the first) or cropped (the last), as ComfyUI's node does,
-and center-cropped with references: crop it to the video's proportions first to keep it whole.
-`minimax-h3` takes references alone, as diffusers runs them: no frame and no guide beside them,
-and never an audio reference on its own.
+scheduler with references and the video at crf 12 (finer than 18). More steps do not buy quality
+there: a 5 s take at 20, 30 and 50 steps kept its shot, motion and sharpness, only small details
+moving, for 1.5 and 2.5 times the sampling time (B200, 2.35 s a step at 1376x576). A frame of other
+proportions than the video's is stretched to it (the first) or cropped (the last), as ComfyUI's
+node does, and center-cropped with references: crop it to the video's proportions first to keep it
+whole. `minimax-h3` takes references alone, as diffusers runs them: no frame and no guide beside
+them, and never an audio reference on its own.
 
 The video scripts take these options for the `comfy-minimax-h3` engines, comma separated:
 

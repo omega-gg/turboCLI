@@ -142,6 +142,8 @@ if [ $# -lt 4 -o $# -gt 15 ] \
     echo "input references: separated by a comma, each tagged by its role:"
     echo "                  first=<image> last=<image>   the frames the video starts and ends on"
     echo "                  image=<image>                a picture reference, <Picture 1>..."
+    echo "                  video=<video>                a reference video, <Video 1>... (24 fps:"
+    echo "                                               a source to edit, continue or follow)"
     echo "                  audio=<audio>                a voice or sound reference, <Audio 1>..."
     echo "                  guide=<audio>@<seconds>      a recording pinned at that time"
     echo "                  latent=<take>.video.latent   a take's latents (latent=save), alone:"
@@ -246,8 +248,8 @@ for p in $3; do
 
     # NOTE: Each path converted, its role= and @seconds kept.
     case "$p" in
-        first=*|last=*|image=*|audio=*|guide=*|latent=*) role="${p%%=*}="; p="${p#*=}";;
-        *)                                               role="";;
+        first=*|last=*|image=*|video=*|audio=*|guide=*|latent=*) role="${p%%=*}="; p="${p#*=}";;
+        *)                                                       role="";;
     esac
 
     case "$role$p" in

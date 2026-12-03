@@ -89,6 +89,8 @@ def check(params):
 
     if inputs["guide"] is not None:
         raise ValueError("diffusers' MiniMax H3 takes no audio guide")
+    if any(role == "video" for role, _ in inputs["references"]):
+        raise ValueError("diffusers' MiniMax H3 takes no reference video (comfy-minimax-h3 does)")
     if inputs["references"] and any(inputs["frames"]):
         raise ValueError("diffusers' MiniMax H3 pins no frame with references")
 

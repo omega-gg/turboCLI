@@ -585,9 +585,10 @@ def _save(image, params, steps, emit, reference=None):
 def _take(params):
     """An upscale request names a take's latents alone (latent=): its prompt, inputs, LoRAs,
     duration and seed are the take's, saved with them (runner/video.py save_latents), at twice
-    its size (scale=1: its own); its options too, under the request's, latent=save the request's
-    alone, and a prompt given replaces the take's. The take's engine and '-upscale' name the
-    engine. Returns the request as the engine runs it."""
+    its size (scale=1: its own); its options too, under the request's, latent=save, scale and
+    denoise the request's alone, and a prompt given replaces the take's. The take's engine and
+    '-upscale' name the engine, a take the upscale engine made itself (scale=1) included, its
+    own latent= left out. Returns the request as the engine runs it."""
     from .engine._options import parse_options, parse_references
     from .video import load_settings
 
@@ -600,27 +601,31 @@ def _take(params):
 
     if take is None:
         raise ValueError("%s holds no settings: a take saves them with latent=save" % path)
-    if params["engine"] != take["engine"] + "-upscale":
-        raise ValueError("%s is a %s take: %s-upscale renders it again"
-                         % (path, take["engine"], take["engine"]))
+    engine = take["engine"].removesuffix("-upscale")
 
-    options = {k: v for k, v in parse_options(take.get("options", "")).items() if k != "latent"}
+    if params["engine"] != engine + "-upscale":
+        raise ValueError("%s is a %s take: %s-upscale renders it again" % (path, engine, engine))
+
+    options = {k: v for k, v in parse_options(take.get("options", "")).items()
+               if k not in ("latent", "scale", "denoise")}
     options.update(parse_options(params.get("options", "")))
+
+    images = [i for i in take.get("images", "").split(",") if i and not i.startswith("latent=")]
 
     scale = 1 if options.get("scale") == "1" else 2
 
     return dict(params, prompt=params.get("prompt") or take["prompt"],
                 loras=take.get("loras", ""), duration=take["duration"], seed=take["seed"],
                 width=str(scale * int(take["width"])), height=str(scale * int(take["height"])),
-                images=",".join(filter(None, (take.get("images", ""), "latent=" + path))),
+                images=",".join(images + ["latent=" + path]),
                 options=",".join("%s=%s" % option for option in options.items()))
 
 
 def _video_inputs(references, emit):
     """image-to-video's input references (engine/_options.parse_references) as the pipeline takes
-    them: the frames and the picture references opened, the audio as their paths, the guide as it
-    is, a (path, seconds) pair, and a take's latents read (runner/video.py) when given, for an
-    upscale engine (_take)."""
+    them: the frames and the picture references opened, a video as {"video": path}, the audio as
+    their paths, the guide as it is, a (path, seconds) pair, and a take's latents read
+    (runner/video.py) when given, for an upscale engine (_take)."""
     from PIL import Image
 
     def load(path, image=True):
@@ -629,7 +634,8 @@ def _video_inputs(references, emit):
         return Image.open(path).convert("RGB") if image else path
 
     inputs = {"image": [path and load(path) for path in references["frames"]],
-              "references": [load(path, role == "image")
+              "references": [{"video": load(path, False)} if role == "video"
+                             else load(path, role == "image")
                              for role, path in references["references"]],
               "guide": references["guide"]}
 
