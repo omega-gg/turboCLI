@@ -176,7 +176,7 @@ streaming to it every step, but much slower: `comfy-minimax-h3-quality` takes 13
 | --- | --- |
 | `first=frame.png`, `last=end.png` | The frames the video starts and ends on, one of each at most. An untagged image is a frame too, the first then the last. |
 | `image=hero.png` | A picture reference: `<Picture 1>`, `<Picture 2>`... in the prompt, in order. |
-| `video=take.mp4` | A reference video at 24 fps: `<Video 1>`... in the prompt, a source to edit ("The target video is an edited version of `<Video 1>`"), continue or follow; the comfy-minimax-h3 engines only, as ComfyUI's MiniMaxH3ReferenceToVideo takes it (its frames cut to the video's length on the 17k+5 grid, its soundtrack not referenced). |
+| `video=take.mp4` | A reference video at 24 fps: `<Video 1>`... in the prompt, a source to edit ("The target video is an edited version of `<Video 1>`"), continue or follow; the comfy-minimax-h3 engines only, as ComfyUI's MiniMaxH3ReferenceToVideo takes it (its frames cut to the video's length on the 17k+5 grid; its own soundtrack, when it has one, goes with it whole as an `<Audio>` before it). |
 | `audio=voice.wav` | A voice or sound reference: `<Audio 1>`... ("he says, in the voice of `<Audio 1>`"). |
 | `guide=line.wav@3.5` | An exact recording placed in the soundtrack at 3.5 seconds, the video made to match it (lip sync). |
 | `latent=take.video.latent` | A take's latents, saved with `latent=save`, alone: an upscale engine renders that take again at twice its size, or its own with `scale=1` (below). |

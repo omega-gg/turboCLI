@@ -302,18 +302,20 @@ def h3_image(engine, f, prompt, seed, width, height, image):
     })
 
 
-def h3_video(engine, f, prompt, seed, width, height, image, duration, ref=False, latent=None):
+def h3_video(engine, f, prompt, seed, width, height, image, duration, ref=False, clip=False,
+             latent=None):
     # video_minimax_h3_t2v.json and _i2v.json, the Turbo LoRA off (comfy-minimax-h3), or the base
     # graph of the experimental H3, remote/gen.py (comfy-minimax-h3-quality, SaveVideo at its crf,
     # without gen.py's ImageScale, left to the source): MiniMaxH3ImageToVideo, then
     # SamplerCustomAdvanced (res_multistep, simple, BasicGuider), VAEDecode and VAEDecodeAudio,
     # CreateVideo at 24 fps, SaveVideo. The video at node "99". With `ref`, the image is a picture
     # reference: video_minimax_h3_r2v.json's MiniMaxH3ReferenceToVideo on the ref2va transformer
-    # (simple), or gen.py's Ref2VA (beta). With `latent`, an upscaler's: its take's video latent
-    # under ComfyUI's input/, its audio latent beside it, rendered again at `width` x `height`
-    # (twice its size) as gen.py --from-latent --hires 2 does: the community MiniMax H3 Latent
-    # Upscaler (3D) node @ 40316cf on the video latent, then this graph at the new size from it,
-    # its steps from denoise 0.45, the take's soundtrack decoded.
+    # (simple), or gen.py's Ref2VA (beta). With `clip`, the same node on a reference video, its
+    # frames and its soundtrack from GetVideoComponents. With `latent`, an upscaler's: its take's
+    # video latent under ComfyUI's input/, its audio latent beside it, rendered again at `width` x
+    # `height` (twice its size) as gen.py --from-latent --hires 2 does: the community MiniMax H3
+    # Latent Upscaler (3D) node @ 40316cf on the video latent, then this graph at the new size from
+    # it, its steps from denoise 0.45, the take's soundtrack decoded.
     take = engine[:-len("-upscale")] if latent else engine
     module = declaration(take)
     base = declaration(module.BASE) if hasattr(module, "BASE") else module  # frames, INFERENCE
@@ -343,7 +345,14 @@ def h3_video(engine, f, prompt, seed, width, height, image, duration, ref=False,
         "16": ("CreateVideo", {"images": ["12", 0], "audio": ["15", 0], "fps": 24}),
     }
 
-    if ref:
+    if clip:
+        graph["13"] = ("LoadVideo", {"file": image})
+        graph["14"] = ("GetVideoComponents", {"video": ["13", 0]})
+        graph["6"] = ("MiniMaxH3ReferenceToVideo", dict(
+            conditioning, audio_vae=["4", 0], ref_image_size="match",
+            **{"ref_videos.ref_video_0": ["14", 0],
+               "ref_video_audios.ref_video_audio_0": ["14", 1]}))
+    elif ref:
         graph["13"] = ("LoadImage", {"image": image})
         graph["6"] = ("MiniMaxH3ReferenceToVideo", dict(
             conditioning, audio_vae=["4", 0], ref_image_size="match",
@@ -403,6 +412,8 @@ GRAPHS = {
     ("comfy-minimax-h3-quality", "image-to-video"): h3_video,
     ("comfy-minimax-h3", "image-to-video-ref"): functools.partial(h3_video, ref=True),
     ("comfy-minimax-h3-quality", "image-to-video-ref"): functools.partial(h3_video, ref=True),
+    ("comfy-minimax-h3", "image-to-video-video"): functools.partial(h3_video, clip=True),
+    ("comfy-minimax-h3-quality", "image-to-video-video"): functools.partial(h3_video, clip=True),
     ("comfy-minimax-h3-upscale", "image-to-video"): h3_video,
     ("comfy-minimax-h3-quality-upscale", "image-to-video"): h3_video,
 }

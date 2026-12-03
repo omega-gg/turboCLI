@@ -22,7 +22,9 @@ SeedVR2's one step is.
 The video cases are a suite of their own, `--video`, which a plain run leaves out: MiniMax H3
 wants a GPU that holds it, a B200 on Modal (`modal.sh run --video`). Text to video and image to
 video, 5 s: a camera pushing in on a snowy forest, then on the knight as its first frame, then
-with the knight as a picture reference (`image-to-video-ref`); the output an mp4, its md5 the
+with the knight as a picture reference (`image-to-video-ref`), then with the knight's video as
+a reference video, its sound included (`image-to-video-video`, `old/knight.mp4`, ComfyUI's H3
+engines alone); the output an mp4, its md5 the
 file's. `--size 512` keeps it to a few minutes an engine. An H3 upscaler
 (`comfy-minimax-h3-upscale`, `comfy-minimax-h3-quality-upscale`) has one case, image to video:
 its base engine's knight take, made once a run by turbo with `latent=save`

@@ -31,10 +31,11 @@
 #
 # Each mode is its template with the Turbo LoRA off: MiniMaxH3ImageToVideo (the first and last
 # frames), or with picture, video or audio references video_minimax_h3_r2v's
-# MiniMaxH3ReferenceToVideo on the ref2va transformer, the frames then pinned by
-# MiniMaxH3AddGuide; then 20 steps of res_multistep + simple at cfg 1 (BasicGuider), VAEDecode
-# and VAEDecodeAudio, CreateVideo at 24 fps and SaveVideo (crf 18). An audio guide is a MiniMaxH3AddGuide in either workflow.
-# The duration is 24 fps snapped up to the model's 17k+5 frame grid, as the template computes it.
+# MiniMaxH3ReferenceToVideo on the ref2va transformer, the frames then pinned by MiniMaxH3AddGuide;
+# then 20 steps of res_multistep + simple at cfg 1 (BasicGuider), VAEDecode and VAEDecodeAudio,
+# CreateVideo at 24 fps and SaveVideo (crf 18). An audio guide is a MiniMaxH3AddGuide in either
+# workflow. The duration is 24 fps snapped up to the model's 17k+5 frame grid, as the template
+# computes it.
 #
 # OFFLOADER-ONLY: the transformer, the text encoder and the VAEs are ComfyUI's own models, which
 # the offloader runs behind the pipeline's calls (its "minimax_h3" model, comfy_vae), and so is the

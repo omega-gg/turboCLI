@@ -251,23 +251,27 @@ wait_cool()
 # Every installed engine, stock and comfy, in each of its modes, "engine mode" per line.
 # image-adjust-night is a second case of image-adjust's engines: a night, whose colors stay;
 # image-to-video-ref one of image-to-video's: the knight as a picture reference, an H3 upscaler
-# left out (its one case is its take's 2x).
+# left out (its one case is its take's 2x); image-to-video-video the knight's video as a reference
+# video, which ComfyUI's H3 engines alone take.
 turbo_cases()
 {
     for mode in text-to-image image-to-image text-to-video image-to-video image-to-video-ref \
-                image-to-mask image-adjust image-adjust-night; do
+                image-to-video-video image-to-mask image-adjust image-adjust-night; do
 
         bash "$turbo/check-model.sh" ENGINES:$(base $mode) | tr -d '\r' | awk -v m=$mode '
-            $2 == "installed" && !(m == "image-to-video-ref" && $1 ~ /-upscale$/) { print $1, m }'
+            $2 == "installed" && !(m ~ /^image-to-video-/ && $1 ~ /-upscale$/) \
+            && !(m == "image-to-video-video" && $1 !~ /^comfy-/) { print $1, m }'
     done
 }
 
-# The mode a case runs: image-adjust-night runs image-adjust, image-to-video-ref image-to-video.
+# The mode a case runs: image-adjust-night runs image-adjust, image-to-video-ref and
+# image-to-video-video image-to-video.
 base()
 {
-    local mode="${1%-night}"
-
-    echo "${mode%-ref}"
+    case "$1" in
+        image-to-video-*) echo image-to-video;;
+        *)                echo "${1%-night}";;
+    esac
 }
 
 # The (engine, mode) pairs comfy.py has a ComfyUI graph for.
@@ -328,6 +332,8 @@ run_turbo()
             esac;;
         image-to-video-ref)
             input="image=$images/knight.png";;
+        image-to-video-video)
+            input="video=$images/knight.mp4";;
         image-adjust)
             input="$images/knight-drift.png"
             expect=("align: .*, aligned$" "color: .*, matched$");;
@@ -398,7 +404,8 @@ run_comfy()
 
     case "$mode" in
         text-to-video)  prompt="$film";;
-        image-to-video*) prompt="$film" input="$images/knight.png";;
+        image-to-video-video) prompt="$film" input="$images/knight.mp4";;
+        image-to-video*)      prompt="$film" input="$images/knight.png";;
     esac
 
     # An H3 upscaler renders its take's latents again at twice its size, from ComfyUI's input/.
