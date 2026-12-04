@@ -170,7 +170,7 @@ MiniMax H3 is large, and fastest on a card that holds it whole: `comfy-minimax-h
 streaming to it every step, but much slower: `comfy-minimax-h3-quality` takes 13.7 s a step on a
 48 GB L40S, 4.6 on a 180 GB B200 (2.2 with `attention=cudnn`, below), at 1376x576. Its
 transformers stay bf16: the int8 ones gave the same take on a B200 (only the reflections a touch
-dimmer), but 2.9 s a step against 2.3, the faster load not making up for it.
+dimmer), but 2.9 s a step against 2.3, the faster load only evening it out.
 
 `image-to-video` takes input references, separated by commas, each tagged by its role:
 

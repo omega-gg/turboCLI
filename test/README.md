@@ -143,7 +143,7 @@ container). The command goes through this machine's shell first, so a `$VARIABLE
 here: write the container's paths literally (`/opt/sky/...`). A run's logs and images come back
 into `results/modal/`, and what an `exec` writes to `out/` into `results/modal/exec/`. The engine
 records are the Volume's, which the container commits: a command that changes one works on a copy
-outside it (as `aerial-car-int8.sh` swaps a transformer).
+outside it.
 
 The L40S containers have 64 GiB of RAM. A model past that, the stock MiniMax-H3-Image (135 GB),
 would stream off the Volume every step, so its runs take `--big`, a container with 224 GiB
