@@ -37,6 +37,8 @@ engine: flux2-4b
         comfy-qwen-image-2-1-turbo
         comfy-moss-image
         comfy-minimax-h3-image
+        comfy-minimax-h3-fizgig
+        comfy-minimax-h3-fizgig-turbo
         comfy-qwen-image-edit-2511
         comfy-qwen-image-edit-2511-lightning
         qwen-image-edit-2511
@@ -180,6 +182,8 @@ engine: flux2-4b
         comfy-qwen-image-2-1-turbo
         comfy-moss-image
         comfy-minimax-h3-image
+        comfy-minimax-h3-fizgig
+        comfy-minimax-h3-fizgig-turbo
 
 renderer: cpu, cuda, mps
 
@@ -222,6 +226,8 @@ engine: flux2-4b
         comfy-qwen-image-2-1-turbo
         comfy-moss-image
         comfy-minimax-h3-image
+        comfy-minimax-h3-fizgig
+        comfy-minimax-h3-fizgig-turbo
         comfy-qwen-image-edit-2511
         comfy-qwen-image-edit-2511-lightning
         qwen-image-edit-2511

@@ -142,6 +142,8 @@ if [ $# -lt 4 -o $# -gt 14 ] \
     echo "        comfy-qwen-image-2-1-turbo"
     echo "        comfy-moss-image"
     echo "        comfy-minimax-h3-image"
+    echo "        comfy-minimax-h3-fizgig"
+    echo "        comfy-minimax-h3-fizgig-turbo"
     echo "        comfy-qwen-image-edit-2511"
     echo "        comfy-qwen-image-edit-2511-lightning"
     echo "        qwen-image-edit-2511"

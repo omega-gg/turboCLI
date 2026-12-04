@@ -40,6 +40,8 @@ Every engine turboCLI can install, by task, to help you pick one. Install an eng
 | `comfy-moss-image` | MOSS-Image SFT in int8, as ComfyUI's template runs it | 13 GB | 25 | offloader |
 | `minimax-h3-image` | MiniMax-H3-Image, a 33B distilled generator made for 4 to 20 MP, best at 16 MP (MiniMax's weights, bf16) | 135 GB | 6 | MiniMax license |
 | `comfy-minimax-h3-image` | MiniMax-H3-Image in int8, as ComfyUI's template runs it | 49 GB | 6 | offloader, MiniMax license |
+| `comfy-minimax-h3-fizgig` | MiniMax H3, the video model, rendering one frame as the Fizgig H3 Still nodes do: photographic and cinematic stills, best from 3 MP up | 39 GB | 50 | offloader, MiniMax H3 license |
+| `comfy-minimax-h3-fizgig-turbo` | The same with larryvrh's Turbo LoRA, as Fizgig's main workflow | 40 GB | 20 | offloader, MiniMax H3 license |
 
 ## Image editing
 
@@ -61,6 +63,8 @@ Image-to-image: the prompt describes the change, applied to one or more referenc
 | `comfy-moss-image` | MOSS-Image SFT in int8 editing from an instruction, Comfy-Org's edit LoRA (from chinoll/Moss-Image-Edit) | 13 GB | 30 | offloader |
 | `minimax-h3-image` | MiniMax-H3-Image, edits from reference images, `<Picture 1>` in the prompt (MiniMax's weights, bf16) | 135 GB | 6 | MiniMax license |
 | `comfy-minimax-h3-image` | MiniMax-H3-Image in int8, edits from reference images, as ComfyUI's template runs it; also a strong upscaler, a small image cleaned up to 16 MP (it invents the fine detail the source lacks) | 49 GB | 6 | offloader, MiniMax license |
+| `comfy-minimax-h3-fizgig` | MiniMax H3 stills (Fizgig H3 Still), edits from reference images stretched to the output's size, `<Picture 1>` in the prompt, the picture taken as a reference: it keeps less of a person than `comfy-minimax-h3-image` | 39 GB | 50 | offloader, MiniMax H3 license |
+| `comfy-minimax-h3-fizgig-turbo` | The same with larryvrh's Turbo LoRA, as Fizgig's edit workflow | 40 GB | 20 | offloader, MiniMax H3 license |
 | `qwen-image-edit-2511` | Qwen-Image-Edit-2511, a 20B model made for editing (diffusers weights) | 58 GB | 40 | |
 | `qwen-image-edit-2511-lightning` | Qwen-Image-Edit-2511 with the Lightning LoRA | 59 GB | 4 | |
 | `qwen-image-edit-2511-lightning-angles` | Lightning plus fal's Multiple-Angles LoRA, for prompts starting with `<sks>` | 59 GB | 4 | |

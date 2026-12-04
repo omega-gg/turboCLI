@@ -127,7 +127,7 @@ def _pipeline_class():
     class ComfyH3VideoPipe(DiffusionPipeline):
         model_cpu_offload_seq = "text_encoder->transformer->vae"
 
-        def __init__(self, transformer, text_encoder, scheduler, vae, audio_vae,
+        def __init__(self, transformer, text_encoder, scheduler, vae, audio_vae=None,
                      upscaler=None):
             super().__init__()
 
@@ -176,7 +176,8 @@ def _pipeline_class():
             # NOTE: The scheduler option replaces the engine's for this generation; latent=save
             #       returns the sampled latents beside the frames, and the seed they came from.
             #       `take`, a take's latents (LoadLatent), is refined at this size (upscale
-            #       engines), from `denoise` (the denoise option, REFINE_DENOISE without it).
+            #       engines), from `denoise` (the denoise option, REFINE_DENOISE without it). No
+            #       duration is a still (comfy_minimax_h3_fizgig.py).
             if width % GRID or height % GRID:
                 raise ValueError("MiniMax H3 renders sizes on the %d pixel grid" % GRID)
 
@@ -188,8 +189,10 @@ def _pipeline_class():
             seed = generator.initial_seed()
 
             # _empty_av_latent (nodes_minimax_h3.py:56-63, 97-102): the video's and the audio's.
-            frame_count = frames(duration)
+            frame_count = 1 if duration is None else frames(duration)
             latent_t = 2 if frame_count <= 5 else ((frame_count - 5) // 17) * 5 + 2
+            if duration is None:
+                latent_t = 1  # a still: FizgigH3StillLatent's one frame
             audio_t = round(frame_count / FPS * AUDIO_LATENT_FPS)
             shapes = [torch.Size([1, 24, latent_t, height // 16, width // 16]),
                       torch.Size([1, 32, 2, audio_t])]
@@ -201,8 +204,8 @@ def _pipeline_class():
             #       of its video latent, at its own size; alone, its soundtrack through the audio
             #       VAE, cut or padded to the output's length (empty for a silent file), for the
             #       refine, and written as it is (the round trip shifts it and costs it ~10 dB),
-            #       as the experimental H3's --from-video keeps the clip's own.
-            own = None
+            #       as the experimental H3's --from-video keeps the clip's own. A still has none.
+            own = (None, None) if duration is None else None
 
             if take is not None or source is not None:
                 if source is None:
@@ -341,11 +344,13 @@ def _pipeline_class():
     return ComfyH3VideoPipe
 
 
-def load(ctx, params, text_dtype=None, ref_scheduler="simple"):
-    """Assemble the pipeline of _pipeline_class from ComfyUI's single files via the offloader:
-    the ref2va transformer and `ref_scheduler` for a request with references. `text_dtype` (a
-    torch dtype's name) runs the text encoder in it, as ComfyUI's --bf16-text-enc does.
-    OFFLOADER-ONLY."""
+def load(ctx, params, text_dtype=None, ref_scheduler="simple", sampler="res_multistep",
+         pipeline=None):
+    """Assemble the pipeline of _pipeline_class (or `pipeline`, a subclass of it) from ComfyUI's
+    single files via the offloader, sampled by `sampler`: the ref2va transformer and
+    `ref_scheduler` for a request with references, the audio VAE when the engine has one.
+    `text_dtype` (a torch dtype's name) runs the text encoder in it, as ComfyUI's
+    --bf16-text-enc does. OFFLOADER-ONLY."""
     import torch
 
     files = _comfy.by_role(ctx.model)  # engine/<id>/ (engine.json)
@@ -362,18 +367,21 @@ def load(ctx, params, text_dtype=None, ref_scheduler="simple"):
     if text_dtype is not None:
         text_encoder["dtype"] = getattr(torch, text_dtype)
 
-    components = {"scheduler": ctx.backend.comfy_sampler("minimax_h3", "res_multistep",
+    components = {"scheduler": ctx.backend.comfy_sampler("minimax_h3", sampler,
                                                          ref_scheduler if ref else "simple",
                                                          transformer),
-                  "vae": ctx.backend.comfy_vae(files["vae"], {}),
-                  "audio_vae": ctx.backend.comfy_vae(files["audio_vae"], {})}
+                  "vae": ctx.backend.comfy_vae(files["vae"], {})}
 
-    # NOTE: An upscale engine's latent upscaler (comfy_minimax_h3_upscale.py).
+    # NOTE: The audio VAE, which a still engine goes without (comfy_minimax_h3_fizgig.py), and an
+    #       upscale engine's latent upscaler (comfy_minimax_h3_upscale.py).
+    if "audio_vae" in files:
+        components["audio_vae"] = ctx.backend.comfy_vae(files["audio_vae"], {})
+
     if "upscaler" in files:
         components["upscaler"] = ctx.backend.comfy_latent_upscaler(files["upscaler"])
 
     return ctx.backend.load_pipe_comfy(
-        _pipeline_class(),
+        pipeline or _pipeline_class(),
         {"model": "minimax_h3", "file": transformer, "config": {}},
         text_encoder, components, ctx.dtype, device=ctx.device,
         lora_files=ctx.loras or None)
