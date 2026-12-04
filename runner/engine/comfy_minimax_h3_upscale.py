@@ -26,7 +26,9 @@
 # MiniMax H3 Latent Upscaler (3D) node (offloader/minimax_h3_upscaler.py), then refined by H3 at
 # twice the take's size (8 steps, denoise 0.45) with its inputs re-applied; the soundtrack stays
 # the take's. image-to-video only, on latent=<stem>.video.latent alone: core makes the rest of
-# the request of the take's settings, saved with its latents (core._take).
+# the request of the take's settings, saved with its latents (core._take). Or on a video alone
+# (source=, a take without its latents): its frames and soundtrack encoded as a take's latents,
+# the request giving the rest (its prompt, the output's size and length).
 
 from . import comfy_minimax_h3 as base  # cheap: no torch at top level
 
@@ -59,9 +61,11 @@ UPSCALE = True  # it enlarges its input, as the image upscalers do (check --mode
 
 
 def check(params):
-    """The take's latents are what it renders again."""
+    """The take's latents are what it renders again, or a video (source=)."""
     from ._options import parse_references
 
-    if parse_references(params.get("images", ""))["latent"] is None:
-        raise ValueError("%s renders a take again: give its latent=<stem>.video.latent"
-                         % params["engine"])
+    references = parse_references(params.get("images", ""))
+
+    if references["latent"] is None and references["source"] is None:
+        raise ValueError("%s renders a take again: give its latent=<stem>.video.latent or a "
+                         "source=<video>" % params["engine"])

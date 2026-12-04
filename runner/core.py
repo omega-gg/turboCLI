@@ -588,11 +588,14 @@ def _take(params):
     its size (scale=1: its own); its options too, under the request's, latent=save, scale and
     denoise the request's alone, and a prompt given replaces the take's. The take's engine and
     '-upscale' name the engine, a take the upscale engine made itself (scale=1) included, its
-    own latent= left out. Returns the request as the engine runs it."""
+    own latent= and source= left out, the request's source= kept. Returns the request as the
+    engine runs it."""
     from .engine._options import parse_options, parse_references
     from .video import load_settings
 
-    path = parse_references(params.get("images", ""))["latent"]
+    references = parse_references(params.get("images", ""))
+
+    path, source = references["latent"], references["source"]
 
     if path is None:
         return params
@@ -610,14 +613,20 @@ def _take(params):
                if k not in ("latent", "scale", "denoise")}
     options.update(parse_options(params.get("options", "")))
 
-    images = [i for i in take.get("images", "").split(",") if i and not i.startswith("latent=")]
+    images = [i for i in take.get("images", "").split(",")
+              if i and not i.startswith(("latent=", "source="))]
+
+    images.append("latent=" + path)
+
+    if source is not None:
+        images.append("source=" + source)
 
     scale = 1 if options.get("scale") == "1" else 2
 
     return dict(params, prompt=params.get("prompt") or take["prompt"],
                 loras=take.get("loras", ""), duration=take["duration"], seed=take["seed"],
                 width=str(scale * int(take["width"])), height=str(scale * int(take["height"])),
-                images=",".join(images + ["latent=" + path]),
+                images=",".join(images),
                 options=",".join("%s=%s" % option for option in options.items()))
 
 
@@ -625,7 +634,8 @@ def _video_inputs(references, emit):
     """image-to-video's input references (engine/_options.parse_references) as the pipeline takes
     them: the frames and the picture references opened, a video as {"video": path}, the audio as
     their paths, the guide as it is, a (path, seconds) pair, and a take's latents read
-    (runner/video.py) when given, for an upscale engine (_take)."""
+    (runner/video.py) when given, for an upscale engine (_take), and a video to encode as a
+    take's latents (source=) as its path."""
     from PIL import Image
 
     def load(path, image=True):
@@ -643,6 +653,9 @@ def _video_inputs(references, emit):
         from .video import load_latents
 
         inputs["take"] = load_latents(load(references["latent"], False))
+
+    if references["source"] is not None:
+        inputs["source"] = load(references["source"], False)
 
     return inputs
 

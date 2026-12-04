@@ -509,7 +509,13 @@ patches use >1 and negative, matching ComfyUI).
    engine. A `latent=` request is first made of the take's settings, saved in the latents'
    metadata (`_take`: its prompt, inputs, LoRAs, duration, seed and options, the request's
    options over them, twice its size (`scale=1`: its own), a prompt given in place of its
-   own), the take's engine and `-upscale` naming the engine.
+   own), the take's engine and `-upscale` naming the engine. `source=<video>` goes with it: the
+   video (the take worked on in post) through the video VAE in place of the take's video latent
+   (offloader `MiniMaxH3.encode_video`), at the take's size, its audio latent kept. Alone (a
+   take without its latents), `_take` leaves the request as it is and the engine encodes the
+   video's soundtrack too (the audio VAE, cut or padded to the output's length), as the
+   experimental H3's `--from-video` does (msvc/experimental/h3, about $0.55 for 5 s measured);
+   that one writes the clip's own soundtrack, trimmed, where this decodes the encoded one.
    `_video_inputs` opens the images and hands the pipeline `image=[first, last]`,
    `references=[image or audio path]`, `guide=(path, seconds)` and `take=(video, audio)`
    (`video.load_latents`, LoadLatent's read); an engine whose references run on another

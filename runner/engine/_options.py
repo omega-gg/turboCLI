@@ -60,16 +60,20 @@ def describe(values):
 # NOTE: image-to-video's input references: the roles a path takes, "first=a.png" and so on. An
 #       untagged path is a frame, the first then the last. "video=" is a reference video (H3's
 #       <Video k>: a source to edit, continue or follow). "latent=" is a take's saved latents, for
-#       an upscale engine (runner/video.py save_latents).
-ROLES = ("first", "last", "image", "video", "audio", "guide", "latent")
+#       an upscale engine (runner/video.py save_latents), "source=" a video encoded in place of
+#       its video latent (the take worked on in post), or alone as a take's latents (a take
+#       without them).
+ROLES = ("first", "last", "image", "video", "audio", "guide", "latent", "source")
 
 
 def parse_references(spec):
     """"first=a.png,audio=v.wav,guide=l.wav@3.5" -> {"frames": ["a.png", None], "references":
-    [("audio", "v.wav")], "guide": ("l.wav", 3.5), "latent": None}: the first and last frames
-    (None where absent), the picture and audio references in order, the audio guide with its
-    time in seconds and the take's video latent file (None without them)."""
-    out = {"frames": [None, None], "references": [], "guide": None, "latent": None}
+    [("audio", "v.wav")], "guide": ("l.wav", 3.5), "latent": None, "source": None}: the first
+    and last frames (None where absent), the picture and audio references in order, the audio
+    guide with its time in seconds, the take's video latent file and the video encoded in its
+    place (None without them)."""
+    out = {"frames": [None, None], "references": [], "guide": None, "latent": None,
+           "source": None}
     untagged = 0
 
     for item in (i.strip() for i in spec.split(",")):
@@ -94,10 +98,10 @@ def parse_references(spec):
                 at = ""
             if not at:
                 raise ValueError("a guide is <audio>@<seconds>: %s" % item)
-        elif role == "latent":
-            if out["latent"] is not None:
-                raise ValueError("one latent at most")
-            out["latent"] = path
+        elif role in ("latent", "source"):
+            if out[role] is not None:
+                raise ValueError("one %s at most" % role)
+            out[role] = path
         else:
             out["references"].append((role, path))
 

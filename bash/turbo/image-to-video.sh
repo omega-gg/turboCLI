@@ -149,6 +149,9 @@ if [ $# -lt 4 -o $# -gt 15 ] \
     echo "                  latent=<take>.video.latent   a take's latents (latent=save), alone:"
     echo "                                               an upscale engine renders the take again"
     echo "                                               at 2x, the rest of it the take's"
+    echo "                  source=<video>               with latent=: a video encoded in place"
+    echo "                                               of the take's (post work, lossless);"
+    echo "                                               alone: a take without its latents"
     echo "                  an untagged image is a frame, the first then the last. With a"
     echo "                  picture or audio reference the engine runs its reference workflow"
     echo ""
@@ -248,8 +251,9 @@ for p in $3; do
 
     # NOTE: Each path converted, its role= and @seconds kept.
     case "$p" in
-        first=*|last=*|image=*|video=*|audio=*|guide=*|latent=*) role="${p%%=*}="; p="${p#*=}";;
-        *)                                                       role="";;
+        first=*|last=*|image=*|video=*|audio=*|guide=*|latent=*|source=*)
+            role="${p%%=*}="; p="${p#*=}";;
+        *)  role="";;
     esac
 
     case "$role$p" in

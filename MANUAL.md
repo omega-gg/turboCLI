@@ -180,6 +180,7 @@ streaming to it every step, but much slower: `comfy-minimax-h3-quality` takes 13
 | `audio=voice.wav` | A voice or sound reference: `<Audio 1>`... ("he says, in the voice of `<Audio 1>`"). |
 | `guide=line.wav@3.5` | An exact recording placed in the soundtrack at 3.5 seconds, the video made to match it (lip sync). |
 | `latent=take.video.latent` | A take's latents, saved with `latent=save`, alone: an upscale engine renders that take again at twice its size, or its own with `scale=1` (below). |
+| `source=composite.mp4` | With `latent=`: a video at the take's size and length encoded in place of its video latent, the take's settings and soundtrack kept: work done on the take in post upscaled in one pass, at the cost of a round trip (below). Alone: a take without its latents, its soundtrack encoded too, the request giving the prompt, size and length. |
 
 With a picture or audio reference the engine switches to MiniMax H3's reference model; the frames
 and the guide go with either:
@@ -226,6 +227,26 @@ The video latent is enlarged by the community MiniMax H3 latent upscaler, then H
 the new size in 8 steps, keeping the take (denoise 0.45: the fine detail is new, the shot the
 same); the soundtrack is the take's, untouched. The take's input files must still be where it
 found them.
+
+`source=` upscales a video made from the take instead, a composite of the take and its edits,
+in one pass: the video goes through the video VAE in place of the take's video latent (store it
+lossless, RGB at CRF 0: the encode sees what is written), then the same refine. A prompt given
+describes it, the take's with the edits added. It costs the round trip: where the video keeps
+the take, its decode and encode lose the near black (on a dusk take about 20% less fine detail
+than from the latent, 2.3 levels darker). Edits that are takes of their own (H3's video editing,
+`latent=save`) do better blended as latents: a take's latent file is its settings and its
+tensors, so their video latents blended through a mask and saved with the take's settings make a
+take this engine upscales, the take exact outside the mask. `source=` is for what has no latent
+(work done in post, a video from elsewhere).
+
+Alone, `source=` upscales a take that lost its latents, or was rendered without them: its
+frames and soundtrack encoded as a take's latents, the request giving the rest, the prompt, the
+output's size (twice the video's) and length, and the take's references when it had some (the
+same engine then, its picture workflow). The same round trip, the soundtrack's too.
+
+```sh
+image-to-video comfy-minimax-h3-quality-upscale cuda source=take.mp4 take-2x.mp4 \n               "<prompt>" 5 2752 1152
+```
 
 The 2x costs more than the take: on a B200, a 5 s take at 1376x576 is about $0.19 and its
 2x about $0.40; at 10 s, $0.40-0.52 and $1.22-1.49 as billed, 3.3-4.3 and 10-12.5 min of B200

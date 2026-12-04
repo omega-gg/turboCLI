@@ -172,7 +172,7 @@ def _pipeline_class():
         def _generate(self, prompt, image=None, height=768, width=1344, duration=5.0,
                      num_inference_steps=INFERENCE, generator=None, callback_on_step_end=None,
                      references=(), guide=None, scheduler=None, latent=None, take=None,
-                     denoise=None, **_):
+                     denoise=None, source=None, **_):
             # NOTE: The scheduler option replaces the engine's for this generation; latent=save
             #       returns the sampled latents beside the frames, and the seed they came from.
             #       `take`, a take's latents (LoadLatent), is refined at this size (upscale
@@ -196,17 +196,34 @@ def _pipeline_class():
 
             # NOTE: A take, as the experimental H3's --hires refines one: its video latent
             #       enlarged by MinimaxH3LatentUpscaler3D, unless already at the output size
-            #       (scale=1); its soundtrack's kept as it is.
-            if take is not None:
-                video = torch.from_numpy(take[0])
+            #       (scale=1); its soundtrack's kept as it is. A source video (source=, a take
+            #       worked on in post or without its latents) goes through the video VAE in place
+            #       of its video latent, at its own size; alone, its soundtrack through the audio
+            #       VAE, cut or padded to the output's length (empty for a silent file).
+            if take is not None or source is not None:
+                if source is None:
+                    video, audio = (torch.from_numpy(t) for t in take)
+                else:
+                    audio_vae = self.audio_vae if take is None else None  # its soundtrack alone
+                    video, audio = self.transformer.encode_video(source, self.vae, frame_count,
+                                                                 audio_vae)
+                    video = video.float().cpu()
+
+                    if take is not None:
+                        audio = torch.from_numpy(take[1])
+                    elif audio is None:
+                        audio = torch.zeros(shapes[1])
+                    else:
+                        audio = torch.nn.functional.pad(audio[..., :audio_t].float().cpu(),
+                                                        (0, max(0, audio_t - audio.shape[-1])))
 
                 if video.shape != shapes[0]:
                     video = self.upscaler(video, width, height)
 
-                take = (video, torch.from_numpy(take[1]))
+                take = (video, audio)
 
                 if [t.shape for t in take] != shapes:
-                    raise ValueError("the latents do not match their take's settings")
+                    raise ValueError("the latents do not match the size and length rendered")
 
             denoise = 1.0 if take is None else float(denoise or REFINE_DENOISE)
 
