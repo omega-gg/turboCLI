@@ -141,7 +141,9 @@ MiniMax H3's bf16 files resident; turboCLI and ComfyUI there without ComfyUI's p
 the weights, `OFFLOADER_DISABLE_PINNED_MEMORY=1` and `--disable-pinned-memory`, in a 104 GiB
 container). The command goes through this machine's shell first, so a `$VARIABLE` expands
 here: write the container's paths literally (`/opt/sky/...`). A run's logs and images come back
-into `results/modal/`, and what an `exec` writes to `out/` into `results/modal/exec/`.
+into `results/modal/`, and what an `exec` writes to `out/` into `results/modal/exec/`. The engine
+records are the Volume's, which the container commits: a command that changes one works on a copy
+outside it (as `aerial-car-int8.sh` swaps a transformer).
 
 The L40S containers have 64 GiB of RAM. A model past that, the stock MiniMax-H3-Image (135 GB),
 would stream off the Volume every step, so its runs take `--big`, a container with 224 GiB
