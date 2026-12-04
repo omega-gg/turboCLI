@@ -244,7 +244,10 @@ frames and soundtrack encoded as a take's latents, the request giving the rest, 
 output's size (twice the video's) and length, and the take's references when it had some (the
 same engine then, its picture workflow). The same round trip for the picture (a dusk take came
 out 6.1 levels from itself against 5.2 from its latents, 3.7 darker against 1.5); the video's own
-soundtrack is written as it is (encoded, it came back 8 ms late and ~10 dB off).
+soundtrack is written as it is (encoded, it came back 8 ms late and ~10 dB off). At its own
+size (`scale=1`, the video's size given) with `denoise=0` and `latent=save` it only encodes: a
+video as a take's latents, no sampling, e.g. an edit retimed in post, encoded silent to blend
+in latent space with the take's (the blend keeps the take's sound).
 
 ```sh
 image-to-video comfy-minimax-h3-quality-upscale cuda source=take.mp4 take-2x.mp4 \n               "<prompt>" 5 2752 1152
