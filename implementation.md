@@ -513,9 +513,10 @@ patches use >1 and negative, matching ComfyUI).
    video (the take worked on in post) through the video VAE in place of the take's video latent
    (offloader `MiniMaxH3.encode_video`), at the take's size, its audio latent kept. Alone (a
    take without its latents), `_take` leaves the request as it is and the engine encodes the
-   video's soundtrack too (the audio VAE, cut or padded to the output's length), as the
-   experimental H3's `--from-video` does (msvc/experimental/h3, about $0.55 for 5 s measured);
-   that one writes the clip's own soundtrack, trimmed, where this decodes the encoded one.
+   video's soundtrack too (the audio VAE, cut or padded to the output's length) for the refine,
+   then writes the video's own soundtrack in place of the decoded one (`_decode`'s `own`), as the
+   experimental H3's `--from-video` does (msvc/experimental/h3, about $0.55 for 5 s measured):
+   decoded, it came back 8 ms late and ~10 dB off.
    `_video_inputs` opens the images and hands the pipeline `image=[first, last]`,
    `references=[image or audio path]`, `guide=(path, seconds)` and `take=(video, audio)`
    (`video.load_latents`, LoadLatent's read); an engine whose references run on another

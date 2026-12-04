@@ -28,7 +28,8 @@
 # the take's. image-to-video only, on latent=<stem>.video.latent alone: core makes the rest of
 # the request of the take's settings, saved with its latents (core._take). Or on a video alone
 # (source=, a take without its latents): its frames and soundtrack encoded as a take's latents,
-# the request giving the rest (its prompt, the output's size and length).
+# its own soundtrack written, the request giving the rest (its prompt, the output's size and
+# length).
 
 from . import comfy_minimax_h3 as base  # cheap: no torch at top level
 

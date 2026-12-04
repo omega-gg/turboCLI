@@ -180,7 +180,7 @@ streaming to it every step, but much slower: `comfy-minimax-h3-quality` takes 13
 | `audio=voice.wav` | A voice or sound reference: `<Audio 1>`... ("he says, in the voice of `<Audio 1>`"). |
 | `guide=line.wav@3.5` | An exact recording placed in the soundtrack at 3.5 seconds, the video made to match it (lip sync). |
 | `latent=take.video.latent` | A take's latents, saved with `latent=save`, alone: an upscale engine renders that take again at twice its size, or its own with `scale=1` (below). |
-| `source=composite.mp4` | With `latent=`: a video at the take's size and length encoded in place of its video latent, the take's settings and soundtrack kept: work done on the take in post upscaled in one pass, at the cost of a round trip (below). Alone: a take without its latents, its soundtrack encoded too, the request giving the prompt, size and length. |
+| `source=composite.mp4` | With `latent=`: a video at the take's size and length encoded in place of its video latent, the take's settings and soundtrack kept: work done on the take in post upscaled in one pass, at the cost of a round trip (below). Alone: a take without its latents, its own soundtrack kept, the request giving the prompt, size and length. |
 
 With a picture or audio reference the engine switches to MiniMax H3's reference model; the frames
 and the guide go with either:
@@ -242,7 +242,9 @@ take this engine upscales, the take exact outside the mask. `source=` is for wha
 Alone, `source=` upscales a take that lost its latents, or was rendered without them: its
 frames and soundtrack encoded as a take's latents, the request giving the rest, the prompt, the
 output's size (twice the video's) and length, and the take's references when it had some (the
-same engine then, its picture workflow). The same round trip, the soundtrack's too.
+same engine then, its picture workflow). The same round trip for the picture (a dusk take came
+out 6.1 levels from itself against 5.2 from its latents, 3.7 darker against 1.5); the video's own
+soundtrack is written as it is (encoded, it came back 8 ms late and ~10 dB off).
 
 ```sh
 image-to-video comfy-minimax-h3-quality-upscale cuda source=take.mp4 take-2x.mp4 \n               "<prompt>" 5 2752 1152

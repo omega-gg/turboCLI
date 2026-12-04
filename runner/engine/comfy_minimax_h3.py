@@ -199,23 +199,28 @@ def _pipeline_class():
             #       (scale=1); its soundtrack's kept as it is. A source video (source=, a take
             #       worked on in post or without its latents) goes through the video VAE in place
             #       of its video latent, at its own size; alone, its soundtrack through the audio
-            #       VAE, cut or padded to the output's length (empty for a silent file).
+            #       VAE, cut or padded to the output's length (empty for a silent file), for the
+            #       refine, and written as it is (the round trip shifts it and costs it ~10 dB),
+            #       as the experimental H3's --from-video keeps the clip's own.
+            own = None
+
             if take is not None or source is not None:
                 if source is None:
                     video, audio = (torch.from_numpy(t) for t in take)
                 else:
                     audio_vae = self.audio_vae if take is None else None  # its soundtrack alone
-                    video, audio = self.transformer.encode_video(source, self.vae, frame_count,
-                                                                 audio_vae)
+                    video, audio, soundtrack = self.transformer.encode_video(
+                        source, self.vae, frame_count, audio_vae)
                     video = video.float().cpu()
 
                     if take is not None:
                         audio = torch.from_numpy(take[1])
-                    elif audio is None:
-                        audio = torch.zeros(shapes[1])
                     else:
-                        audio = torch.nn.functional.pad(audio[..., :audio_t].float().cpu(),
-                                                        (0, max(0, audio_t - audio.shape[-1])))
+                        own = (None, None) if soundtrack is None else \
+                            (soundtrack["waveform"][0].numpy(), soundtrack["sample_rate"])
+                        audio = torch.zeros(shapes[1]) if audio is None else \
+                            torch.nn.functional.pad(audio[..., :audio_t].float().cpu(),
+                                                    (0, max(0, audio_t - audio.shape[-1])))
 
                 if video.shape != shapes[0]:
                     video = self.upscaler(video, width, height)
@@ -230,7 +235,7 @@ def _pipeline_class():
             # NOTE: denoise=0, no refine: the take as the upscaler enlarged it, as in ComfyUI,
             #       whose BasicScheduler then gives no sigmas and its sampler the latent back.
             if denoise == 0:
-                return self._decode(take[0].float().cpu(), take[1], seed, latent)
+                return self._decode(take[0].float().cpu(), take[1], seed, latent, own)
 
             tf, pinned = self.transformer, list(image or ()) + [None, None]
             refs = None
@@ -307,22 +312,24 @@ def _pipeline_class():
             video = latents[:, :, :n].reshape(shapes[0]).cpu()
             audio = latents[:, :, n:].reshape(shapes[1]).cpu() if take is None else take[1]
 
-            return self._decode(video, audio, seed, latent)
+            return self._decode(video, audio, seed, latent, own)
 
-        def _decode(self, video, audio, seed, latent):
-            """The video's and the audio's latents decoded, with the latents if latent=save."""
+        def _decode(self, video, audio, seed, latent, own=None):
+            """The video's and the audio's latents decoded, with the latents if latent=save; `own`,
+            a soundtrack (waveform, rate) written in place of the audio's ((None, None): none)."""
             # VAEDecode, then save_to's 8 bits: each [0, 1] value times 255, truncated.
             pixels = self.vae.decode(video, return_dict=False)[0][0].movedim(0, -1)
             pixels = pixels.mul_(255).clamp_(0, 255).byte().numpy()
 
-            # VAEDecodeAudio (nodes_audio.py:99-113): the waveform, its loudness capped.
-            waveform = self.audio_vae.decode(audio, return_dict=False)[0]
-            std = torch.std(waveform, dim=[1, 2], keepdim=True) * 5.0
-            std[std < 1.0] = 1.0
-            waveform /= std
+            if own is None:
+                # VAEDecodeAudio (nodes_audio.py:99-113): the waveform, its loudness capped.
+                waveform = self.audio_vae.decode(audio, return_dict=False)[0]
+                std = torch.std(waveform, dim=[1, 2], keepdim=True) * 5.0
+                std[std < 1.0] = 1.0
+                waveform /= std
+                own = (waveform[0].numpy(), self.audio_vae.audio_sample_rate)
 
-            return SimpleNamespace(videos=[pixels],
-                                   audio=(waveform[0].numpy(), self.audio_vae.audio_sample_rate),
+            return SimpleNamespace(videos=[pixels], audio=None if own[0] is None else own,
                                    fps=FPS, seed=seed,
                                    latents=(video.numpy(), audio.numpy())
                                    if latent == "save" else None)
