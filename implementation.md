@@ -504,10 +504,10 @@ patches use >1 and negative, matching ComfyUI).
    has its own `try`: a failure logs, says `<step>: failed, left as is`, and the next step still
    runs (`doc/image-adjust-plan.md`).
    image-to-video's inputs are references tagged by role (`engine/_options.parse_references`):
-   `first=` / `last=` frames (an untagged image a frame), `image=`, `video=` and `audio=` references,
-   `guide=<audio>@<seconds>`, and `latent=<stem>.video.latent`, a take's latents for an upscale
-   engine. A `latent=` request is first made of the take's settings, saved in the latents'
-   metadata (`_take`: its prompt, inputs, LoRAs, duration, seed and options, the request's
+   `first=` / `last=` frames (an untagged image a frame), `image=`, `video=` and `audio=`
+   references, `guide=<audio>@<seconds>`, and `latent=<stem>.video.latent`, a take's latents for
+   an upscale engine. A `latent=` request is first made of the take's settings, saved in the
+   latents' metadata (`_take`: its prompt, inputs, LoRAs, duration, seed and options, the request's
    options over them, twice its size (`scale=1`: its own), a prompt given in place of its
    own), the take's engine and `-upscale` naming the engine. `source=<video>` goes with it: the
    video (the take worked on in post) through the video VAE in place of the take's video latent

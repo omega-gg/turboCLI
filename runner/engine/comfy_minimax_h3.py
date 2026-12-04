@@ -247,17 +247,17 @@ def _pipeline_class():
                                                     width, height, frame_count)
                 context, tags = self.encode_prompt(prompt, device=device, items=items)
                 keyframes = []
-                for source, index in zip(pinned, (0, -1)):
-                    if source is not None:
-                        tf.add_guide(keyframes, shapes, index, vae=self.vae, image=source)
+                for frame, index in zip(pinned, (0, -1)):
+                    if frame is not None:
+                        tf.add_guide(keyframes, shapes, index, vae=self.vae, image=frame)
             else:
                 # MiniMaxH3ImageToVideo (nodes_minimax_h3.py:150-179): the keyframes, the prompt
                 # with them, then each keyframe's latent through the video VAE (one frame).
                 keyframes = [{"resolved_frame_index": index,
-                              "image": self._keyframe(source, width, height, crop)}
-                             for source, index, crop in zip(pinned, (0, frame_count - 1),
-                                                            ("disabled", "center"))
-                             if source is not None]
+                              "image": self._keyframe(frame, width, height, crop)}
+                             for frame, index, crop in zip(pinned, (0, frame_count - 1),
+                                                           ("disabled", "center"))
+                             if frame is not None]
 
                 context, tags = self.encode_prompt(prompt, [kf["image"] for kf in keyframes],
                                                    device)
