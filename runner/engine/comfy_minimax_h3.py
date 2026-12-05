@@ -345,10 +345,11 @@ def _pipeline_class():
 
 
 def load(ctx, params, text_dtype=None, ref_scheduler="simple", sampler="res_multistep",
-         pipeline=None):
+         pipeline=None, ref=None):
     """Assemble the pipeline of _pipeline_class (or `pipeline`, a subclass of it) from ComfyUI's
     single files via the offloader, sampled by `sampler`: the ref2va transformer and
-    `ref_scheduler` for a request with references, the audio VAE when the engine has one.
+    `ref_scheduler` for a request with references (or `ref`, the engine's own choice), the audio
+    VAE when the engine has one.
     `text_dtype` (a torch dtype's name) runs the text encoder in it, as ComfyUI's
     --bf16-text-enc does. OFFLOADER-ONLY."""
     import torch
@@ -359,7 +360,9 @@ def load(ctx, params, text_dtype=None, ref_scheduler="simple", sampler="res_mult
         raise RuntimeError("%s requires an offload backend (offload=offloader): ComfyUI's models "
                            "run on it" % params["engine"])
 
-    ref = extra_key(params)[0]
+    if ref is None:
+        ref = extra_key(params)[0]
+
     transformer = files["transformer_ref" if ref else "transformer"]
 
     text_encoder = {"model": "minimax_h3", "file": files["text_encoder"]}

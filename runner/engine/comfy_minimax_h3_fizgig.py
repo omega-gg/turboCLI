@@ -33,7 +33,9 @@
 # image stretched to the output's size (the workflow's AILab_ImageResize) as <Picture n>; then
 # FizgigH3StillLatent, one video latent frame, 50 steps of er_sde + simple at cfg 1 (BasicGuider),
 # and FizgigH3StillDecode, which ComfyUI's own VAEDecode does as well: a lone latent decoded as a
-# group of five copies, its fourth frame kept (comfy/ldm/minimax/vae.py:1000-1012).
+# group of five copies, its fourth frame kept (comfy/ldm/minimax/vae.py:1000-1012). reference=match
+# is the community's reference workflows (a character sheet): MiniMaxH3ReferenceToVideo on the
+# ref2va transformer, each image at its own shape, down to the output's area.
 #
 # OFFLOADER-ONLY: comfy-minimax-h3's pipeline, on a still.
 
@@ -46,21 +48,35 @@ MODES = ("text-to-image", "image-to-image")  # wire values, same as the HTTP API
 
 INFERENCE = 50
 
-# The base's files the workflows load: a still has no soundtrack, nor references on ref2va.
+# The base's options but its latents (a still), and reference=match.
+OPTIONS = {"attention": base.OPTIONS["attention"], "scheduler": base.OPTIONS["scheduler"],
+           "reference": ("match",)}
+
+# The base's files the workflows load: a still has no soundtrack.
 COMFY = dict(base.COMFY, components=[c for c in base.COMFY["components"]
-                                     if c["role"] in ("transformer", "text_encoder", "vae")])
+                                     if c["role"] != "audio_vae"])
+
+
+def extra_key(params):
+    """The workflow, which picks the transformer: ref2va for reference=match."""
+    from ._options import parse_options
+
+    return (parse_options(params.get("options", "")).get("reference") == "match",)
 
 
 def _pipeline_class():
     """ComfyH3StillPipe: the base's pipeline on a still (no duration), the input images its
-    references. Built here so diffusers stays out of engine discovery."""
+    references, stretched to the output's size but with reference=match. Built here so
+    diffusers stays out of engine discovery."""
     from types import SimpleNamespace
 
     from PIL import Image
 
     class ComfyH3StillPipe(base._pipeline_class()):
-        def __call__(self, prompt, image=None, height=1024, width=1024, **kwargs):
-            references = [base._scale(source, width, height, "disabled") for source in image or ()]
+        def __call__(self, prompt, image=None, height=1024, width=1024, reference=None,
+                     **kwargs):
+            references = [source if reference else base._scale(source, width, height, "disabled")
+                          for source in image or ()]
 
             result = super().__call__(prompt, height=height, width=width, duration=None,
                                       references=references, **kwargs)
@@ -71,4 +87,5 @@ def _pipeline_class():
 
 
 def load(ctx, params):
-    return base.load(ctx, params, sampler="er_sde", pipeline=_pipeline_class())
+    return base.load(ctx, params, sampler="er_sde", pipeline=_pipeline_class(),
+                     ref=extra_key(params)[0])

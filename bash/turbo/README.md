@@ -240,7 +240,7 @@ engine: flux2-4b
 
 renderer: cpu, cuda, mps
 
-input images: separated by a comma, 4 maximum
+input images: separated by a comma, as many as the engine reads (minimax-h3-image: 16)
 
 prompt: what to draw, none for an empty one (an upscaler takes none)
 
@@ -255,6 +255,9 @@ options: key=value,... both fixes below work against the first input image:
          3% (align=<percent> for another limit).
          color matches the result's colors to the input, the detail kept, unless they
          moved over 16 levels (color=<levels> for another limit).
+         comfy-minimax-h3-fizgig[-turbo] also takes reference=match, the images at
+         their own shape on the ref2va transformer, as the reference workflows run
+         them (a character sheet), and scheduler=simple|beta, attention=cudnn.
 
 server: host:port (or port for 127.0.0.1) of a rendering server
 

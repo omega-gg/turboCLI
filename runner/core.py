@@ -727,25 +727,31 @@ def generate(params, emit, should_stop=None):
 
     # NOTE: A video's options are the engine's (OPTIONS: each name and its values), its
     #       references parsed and the engine's own limits checked (check), before anything
-    #       loads; an upscale request first made of its take's settings (_take).
-    video_options, references = {}, None
+    #       loads; an upscale request first made of its take's settings (_take). An image engine
+    #       that declares options takes them too, beside the adjust steps.
+    engine_options, references = {}, None
 
-    if mode in VIDEO_MODES:
+    declared = getattr(mod, "OPTIONS", {})
+
+    if mode in VIDEO_MODES or declared:
         from .engine._options import allowed, describe, parse_options, parse_references
+        from .engine.adjust import STEPS
 
         try:
             if mode == "image-to-video":
                 params = _take(params)
                 references = parse_references(params.get("images", ""))
 
-            video_options = parse_options(params.get("options", ""))
-            declared = getattr(mod, "OPTIONS", {})
+            engine_options = parse_options(params.get("options", ""))
 
-            if any(not allowed(declared.get(k, ()), v) for k, v in video_options.items()):
+            if mode not in VIDEO_MODES:
+                engine_options = {k: v for k, v in engine_options.items() if k not in STEPS}
+
+            if any(not allowed(declared.get(k, ()), v) for k, v in engine_options.items()):
                 raise ValueError("%s takes %s" % (engine, ", ".join(
                     "%s=%s" % (k, describe(v)) for k, v in declared.items()) or "no option"))
 
-            if hasattr(mod, "check"):
+            if mode in VIDEO_MODES and hasattr(mod, "check"):
                 mod.check(params)
         except ValueError as error:
             emit("ERROR: %s" % error)
@@ -824,11 +830,11 @@ def generate(params, emit, should_stop=None):
     cfg_name, cfg_value = mod.CFG
     kwargs[cfg_name] = by_mode(cfg_value, mode)
 
-    kwargs.update(width=int(params["width"]), height=int(params["height"]))
+    kwargs.update(engine_options, width=int(params["width"]), height=int(params["height"]))
 
     # NOTE: The engine turns the duration into frames, on its model's grid.
     if mode in VIDEO_MODES:
-        kwargs.update(video_options, duration=float(params.get("duration", "5")))
+        kwargs.update(duration=float(params.get("duration", "5")))
 
     # NOTE: The first input as the pipeline takes it, which the steps adjust the result against,
     #       and its alpha, which an upscaler's result takes back.
