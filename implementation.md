@@ -677,7 +677,12 @@ Always:
   $3.74/h) only samples 16% faster (25.9 s against 30.3 s), about $0.10 the edit (estimated): it
   stays for timings against the L40S references, recorded there. Not `--b200`: about $7.08/h, and
   a single image is mostly the load of its 49 GB, which the Volume bounds, not the GPU (estimated
-  $0.17-0.23, never timed).
+  $0.17-0.23, never timed). Each reference lengthens the transformer's sequence (the conditioning
+  sizes it to a 1024 to 2048 short edge, a small crop enlarged too), so the price follows their
+  count. Billed 2026-12-05 at 2816x5632, two LoRAs, a fresh container each: one
+  reference $0.067 (30 s of sampling), three or four $0.077-0.096 (47-56 s), five or six
+  $0.11-0.14 (75-93 s), ten $0.18 (158 s). The rest, about 65 s, is the container start, the
+  load, the encode, the decode and the exit.
 - **`--b200`**: MiniMax H3 video only, which wants the model resident.
 
 Several images go in one container: each `text-to-image.sh` / `image-to-image.sh` call is a new
