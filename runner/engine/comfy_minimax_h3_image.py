@@ -55,6 +55,9 @@ CFG   = ("guidance_scale", 1.0)              # guidance-distilled (the pipe igno
 # One output head per step: the file's PDD grid has 6 intervals.
 INFERENCE = 6
 
+# reference=match: an input image under the template's 4 MP keeps its size, the caller's to pick.
+OPTIONS = {"reference": ("match",)}
+
 # ComfyUI's files as its templates name them, at the root of Comfy-Org's repo (no split_files/).
 # The templates fetch the text encoder from Comfy-Org/MiniMax-H3, which holds the same file.
 COMFY = {
@@ -110,7 +113,7 @@ def _pipeline_class():
         @torch.no_grad()
         def __call__(self, prompt, image=None, height=1024, width=1024,
                      num_inference_steps=INFERENCE, generator=None, callback_on_step_end=None,
-                     **_):
+                     reference=None, **_):
             device = self._execution_device
 
             if generator is None:
@@ -130,7 +133,8 @@ def _pipeline_class():
 
             # MiniMaxH3ImageConditioning in its order: an edit's references, then the text with
             # their pictures (no image: the text alone).
-            with self.transformer.edit(image or (), self.vae) as sources:
+            with self.transformer.edit(image or (), self.vae,
+                                       match=reference == "match") as sources:
                 context, tags = self.encode_prompt(prompt, sources, device=device)
                 conds = self.transformer.extra_conds(context, tags, shape, seed, device)
 

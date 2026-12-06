@@ -258,6 +258,8 @@ options: key=value,... both fixes below work against the first input image:
          comfy-minimax-h3-fizgig[-turbo] also takes reference=match, the images at
          their own shape on the ref2va transformer, as the reference workflows run
          them (a character sheet), and scheduler=simple|beta, attention=cudnn.
+         comfy-minimax-h3-image takes reference=match: an image under 4 MP keeps its
+         size instead of growing to it, fewer tokens and a faster sampling.
 
 server: host:port (or port for 127.0.0.1) of a rendering server
 
