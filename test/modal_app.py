@@ -37,6 +37,7 @@ import os
 import subprocess
 import sys
 import tarfile
+import time
 
 import modal
 
@@ -65,13 +66,25 @@ options = dict(image=image, volumes={"/models": volume},
                secrets=[modal.Secret.from_name("hf-token")], timeout=4 * 3600)
 
 
+# The container's boot, its steps timed from it (the local side times the launch).
+boot = time.time()
+
+
+def mark(step):
+    print(f"{time.time() - boot:7.1f}  modal: {step} ({time.time():.1f})", flush=True)
+
+
 def shell(script, sources):
     """Runs the bash script on the unpacked sources, then returns its exit status and /src/out."""
+    mark("called")
     tarfile.open(fileobj=io.BytesIO(sources)).extractall("/src", filter="data")
     os.makedirs("/src/out", exist_ok=True)
 
+    mark("sources unpacked")
     status = subprocess.run(["bash", "-c", script], cwd="/src").returncode
+    mark("script done")
     volume.commit()
+    mark("volume committed")
 
     out = io.BytesIO()
     with tarfile.open(fileobj=out, mode="w") as tar:

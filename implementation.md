@@ -682,8 +682,21 @@ Always:
   count. Billed 2026-12-05 at 2816x5632, two LoRAs, a fresh container each: one
   reference $0.067 (30 s of sampling), three or four $0.077-0.096 (47-56 s), five or six
   $0.11-0.14 (75-93 s), ten $0.18 (158 s). The rest, about 65 s, is the container start, the
-  load, the encode, the decode and the exit.
+  load, the encode, the decode and the exit. Timed 2026-12-06 with no reference (text to image,
+  same size and LoRAs, 64 s in the container, about $0.045): the boot 2 s (8 on a worker without
+  the image), the server 3, the model ready 10.5, the prompt encoded 18.7, the first step 10.4
+  and each next one 2.5, the decode and save 6. Most of it is the weights coming off the Volume
+  (the load, the 32B text encoder, the first step), not the 15 s of sampling: a memory snapshot,
+  which restores as many bytes, would save little.
 - **`--b200`**: MiniMax H3 video only, which wants the model resident.
+- **RunPod instead** (its prices of 2026-12-03, not tried): serverless bills a worker per second
+  from start to stop, nothing idle, the L40S $1.89/h (about 23% under `--gpu`) but the B200
+  $12.19/h (1.7 times `--b200`). Its pods (start, render, stop) are $1.09/h for an L40S with
+  94 GB of RAM ($0.79 on Community Cloud, third-party hosts) and $8.99/h for a B200 ($5.98),
+  their stopped disk billed $0.20/GB a month and their GPU not promised on a restart.
+  Marginal for images (about 23% on serverless) and dearer for video: the containers stay on
+  Modal. Keeping one warm between hop-in images bills its idle too (about $0.41 for 10 minutes
+  against a $0.045 cold start).
 
 Several images go in one container: each `text-to-image.sh` / `image-to-image.sh` call is a new
 process that loads the model again. Start `bash turboCLI/bash/turbo/server.sh start 8080 &` in
@@ -694,6 +707,9 @@ Not yet tried on Modal. These prices are measured time times list price; `modal 
 --for today --show-resources` gives the billed ones, by complete hours only. With `--json` each
 run (app) comes apart, and its memory cost over its GPU cost tells the container: 0.26 `--gpu`,
 0.92 `--big`, 0.13 `--b200`.
+Each container prints `modal:` marks timed from its boot (called, sources unpacked, script
+done, volume committed). A server's lines are untimed and the client streams them: time the
+client's output with a `while read` loop, never through `tr`, which buffers it to the end.
 
 **Behind an HTTPS-inspecting network.** A company network that re-signs HTTPS with its own
 root breaks the Modal CLI's uploads (`Could not connect to the Modal server`,
