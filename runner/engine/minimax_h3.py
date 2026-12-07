@@ -20,10 +20,10 @@
 #
 #==================================================================================================
 
-# minimax-h3 engine: text-to-video and image-to-video on MiniMax H3, a video with its soundtrack
-# (a 33B audio-video DiT, H3's Qwen3-VL 32B text encoder, its video and audio VAEs; no CFG) from
-# MiniMax's repo, its weights as published, run by diffusers' own models with or without the
-# offloader. comfy-minimax-h3 is the same model from ComfyUI's files.
+# minimax-h3 engine: text-to-video and reference-to-video on MiniMax H3, a video with its
+# soundtrack (a 33B audio-video DiT, H3's Qwen3-VL 32B text encoder, its video and audio VAEs; no
+# CFG) from MiniMax's repo, its weights as published, run by diffusers' own models with or without
+# the offloader. comfy-minimax-h3 is the same model from ComfyUI's files.
 #
 # LICENSE: the MiniMax H3 Community License. It excludes the EU, the UK, South Korea and the US,
 # asks for MiniMax's written authorization above $20M of yearly revenue, and for "MiniMax H3" on
@@ -45,8 +45,8 @@ TYPE = "minimax-h3"
 PIPELINE    = "diffusers:MiniMaxH3ModularPipeline"     # behind H3VideoPipe
 TRANSFORMER = "diffusers:MiniMaxH3Transformer3DModel"  # offloader disk-stream meta-load
 
-MODES = ("text-to-video", "image-to-video")  # wire values, same as the HTTP API
-CFG   = ("guidance_scale", 1.0)              # guidance-distilled (H3VideoPipe ignores it)
+MODES = ("text-to-video", "reference-to-video")  # wire values, same as the HTTP API
+CFG   = ("guidance_scale", 1.0)                  # guidance-distilled (H3VideoPipe ignores it)
 
 INFERENCE = 50
 
@@ -76,7 +76,7 @@ def extra_key(params):
     """The workflow, which picks the transformer: the resident pipe reloads when it changes."""
     from ._options import parse_references
 
-    return (params.get("mode") == "image-to-video"
+    return (params.get("mode") == "reference-to-video"
             and bool(parse_references(params.get("images", ""))["references"]),)
 
 

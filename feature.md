@@ -11,7 +11,7 @@ needs; this page says what turboCLI does, and when each one is the better pick.
   or up to 16% faster, and the image sooner from launch. MiniMax-H3-Image and SeedVR2 give images
   bit-identical to ComfyUI's.
 - Models larger than the graphics card, their weights streamed as needed (turbo-offloader).
-- 38 engines for text to image, image editing, text and image to video, upscaling and masking:
+- 38 engines for text to image, image editing, text and reference to video, upscaling and masking:
   FLUX.2 Klein, FLUX.3 Image Klein, Z-Image-Turbo, Krea 2 Turbo, Qwen-Image 2.1,
   Qwen-Image-Edit-2511, MOSS-Image, MiniMax-H3-Image, MiniMax H3, SeedVR2, Real-ESRGAN, BiRefNet
   and InSPyReNet.

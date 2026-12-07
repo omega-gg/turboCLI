@@ -25,7 +25,7 @@
 # (msvc/experimental/h3, remote/gen.py --from-latent): the video latent enlarged by the community
 # MiniMax H3 Latent Upscaler (3D) node (offloader/minimax_h3_upscaler.py), then refined by H3 at
 # twice the take's size (8 steps, denoise 0.45) with its inputs re-applied; the soundtrack stays
-# the take's. image-to-video only, on latent=<stem>.video.latent alone: core makes the rest of
+# the take's. reference-to-video only, on latent=<stem>.video.latent alone: core makes the rest of
 # the request of the take's settings, saved with its latents (core._take). Or on a video alone
 # (source=, a take without its latents): its frames and soundtrack encoded as a take's latents,
 # its own soundtrack written, the request giving the rest (its prompt, the output's size and
@@ -36,7 +36,7 @@ from . import comfy_minimax_h3 as base  # cheap: no torch at top level
 ID   = "comfy-minimax-h3-upscale"
 BASE = base.ID
 
-MODES = ("image-to-video",)  # wire values, same as the HTTP API
+MODES = ("reference-to-video",)  # wire values, same as the HTTP API
 
 # The upscaler's file, the same 3D file as at the experimental H3's revision (3f941d5).
 UPSCALER = {"role": "upscaler", "repository": "LBH-123-AI/Minimax_h3_latent_Upscaler",

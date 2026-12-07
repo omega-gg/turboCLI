@@ -160,7 +160,8 @@ sh text-to-image.sh comfy-krea2-turbo cuda out.png "a portrait" 1024 1024 -1 -1 
 
 ```sh
 sh text-to-video.sh comfy-minimax-h3 cuda knight.mp4 "a knight walks into the mist" 5 1344 768
-sh image-to-video.sh comfy-minimax-h3 cuda frame.png knight.mp4 "the camera pushes in" 5 1344 768
+sh reference-to-video.sh comfy-minimax-h3 cuda frame.png knight.mp4 "the camera pushes in" \
+   5 1344 768
 ```
 
 A video takes the arguments of an image, with its duration in seconds right after the prompt, 5
@@ -176,7 +177,7 @@ streaming to it every step, but much slower: `comfy-minimax-h3-quality` takes 13
 transformers stay bf16: the int8 ones gave the same take on a B200 (only the reflections a touch
 dimmer), but 2.9 s a step against 2.3, the faster load only evening it out.
 
-`image-to-video` takes input references, separated by commas, each tagged by its role:
+`reference-to-video` takes input references, separated by commas, each tagged by its role:
 
 | Reference | What it does |
 | --- | --- |
@@ -192,7 +193,7 @@ With a picture or audio reference the engine switches to MiniMax H3's reference 
 and the guide go with either:
 
 ```sh
-sh image-to-video.sh comfy-minimax-h3-quality cuda first=fedora.png,audio=voice.wav take.mp4 \
+sh reference-to-video.sh comfy-minimax-h3-quality cuda first=fedora.png,audio=voice.wav take.mp4 \
                      "then he says, in the voice of <Audio 1>: ..." 5 1376 576
 ```
 
@@ -224,9 +225,9 @@ alone to the take's upscale engine (`comfy-minimax-h3-upscale`, or
 and options are the take's, saved with the latents; options given again win:
 
 ```sh
-sh image-to-video.sh comfy-minimax-h3-quality cuda first=fedora.png,audio=voice.wav take.mp4 \
+sh reference-to-video.sh comfy-minimax-h3-quality cuda first=fedora.png,audio=voice.wav take.mp4 \
                      "..." 5 1376 576 1791222669 -1 offloader none none latent=save
-sh image-to-video.sh comfy-minimax-h3-quality-upscale cuda latent=take.video.latent take-2x.mp4
+sh reference-to-video.sh comfy-minimax-h3-quality-upscale cuda latent=take.video.latent take-2x.mp4
 ```
 
 The video latent is enlarged by the community MiniMax H3 latent upscaler, then H3 redraws it at
@@ -256,7 +257,8 @@ decodes, no sampling: a video as a take's latents, e.g. an edit retimed in post,
 to blend in latent space with the take's (the blend keeps the take's sound).
 
 ```sh
-image-to-video comfy-minimax-h3-quality-upscale cuda source=take.mp4 take-2x.mp4 \n               "<prompt>" 5 2752 1152
+reference-to-video comfy-minimax-h3-quality-upscale cuda source=take.mp4 take-2x.mp4 \
+                   "<prompt>" 5 2752 1152
 ```
 
 The 2x costs more than the take: on a B200, a 5 s take at 1376x576 is about $0.19 and its

@@ -123,13 +123,13 @@ if [ $# -lt 4 -o $# -gt 15 ] \
    || \
    [ $# -ge 12 -a "${12}" != "none" -a "${12}" != "slice" ]; then
 
-    echo "Usage: image-to-video <engine> <renderer> <input references> <output video>"
-    echo "                      [prompt = $prompt] [duration = $duration]"
-    echo "                      [width = $width] [height = $height]"
-    echo "                      [seed = $seed] [inference = $inference]"
-    echo "                      [offload = $offload] [slicing = $slicing]"
-    echo "                      [loras = $loras]"
-    echo "                      [options] [server]"
+    echo "Usage: reference-to-video <engine> <renderer> <input references> <output video>"
+    echo "                          [prompt = $prompt] [duration = $duration]"
+    echo "                          [width = $width] [height = $height]"
+    echo "                          [seed = $seed] [inference = $inference]"
+    echo "                          [offload = $offload] [slicing = $slicing]"
+    echo "                          [loras = $loras]"
+    echo "                          [options] [server]"
     echo ""
     echo "engine: minimax-h3"
     echo "        comfy-minimax-h3"
@@ -180,10 +180,14 @@ if [ $# -lt 4 -o $# -gt 15 ] \
     echo "server: host:port (or port for 127.0.0.1) of a rendering server"
     echo ""
     echo "examples:"
-    echo "    image-to-video comfy-minimax-h3 cuda frame.png output.mp4 \"the camera pushes in\""
-    echo "    image-to-video comfy-minimax-h3 cuda first.png,last.png output.mp4 \"the camera pushes in\" 10 1344 768"
-    echo "    image-to-video comfy-minimax-h3-quality cuda first=fedora.png,audio=voice.wav output.mp4 \"he speaks in the voice of <Audio 1>\" 5 1376 576"
-    echo "    image-to-video comfy-minimax-h3-quality-upscale cuda latent=output.video.latent output-2x.mp4"
+    echo "    reference-to-video comfy-minimax-h3 cuda frame.png output.mp4 \\"
+    echo "                       \"the camera pushes in\""
+    echo "    reference-to-video comfy-minimax-h3 cuda first.png,last.png output.mp4 \\"
+    echo "                       \"the camera pushes in\" 10 1344 768"
+    echo "    reference-to-video comfy-minimax-h3-quality cuda first=fedora.png,audio=voice.wav \\"
+    echo "                       output.mp4 \"he speaks in the voice of <Audio 1>\" 5 1376 576"
+    echo "    reference-to-video comfy-minimax-h3-quality-upscale cuda latent=output.video.latent \\"
+    echo "                       output-2x.mp4"
 
     exit 1
 fi
@@ -318,7 +322,7 @@ if [ -n "$server" ]; then
 
     curl -sS -N --max-time "3600" \
                 --data-urlencode "engine=$engine" \
-                --data-urlencode "mode=image-to-video" \
+                --data-urlencode "mode=reference-to-video" \
                 --data-urlencode "prompt=$prompt" \
                 --data-urlencode "images=$images" \
                 --data-urlencode "output=$path" \
@@ -393,7 +397,7 @@ fi
 #       untouched; the equals form keeps a prompt that starts with '-' from being read as a flag.
 python -m runner.cli \
        --engine "$engine" \
-       --mode "image-to-video" \
+       --mode "reference-to-video" \
        --prompt="$prompt" \
        --images "$images" \
        --output "$path" \

@@ -8,7 +8,7 @@ a take it liked from its saved latents: the community **MiniMax H3 Latent Upscal
 enlarges the video latent x2, then H3 refines it at the new size (same conditioning re-applied, 8
 steps, denoise 0.45); the soundtrack stays the take's. turboCLI now saves a take's latents
 (`latent=save`: `<stem>.video.latent` / `.audio.latent`, SaveLatent's format, the settings in the
-metadata). Goal: engines that take those latents through image-to-video's input references and
+metadata). Goal: engines that take those latents through reference-to-video's input references and
 render the take again at a higher resolution, identical to that graph in ComfyUI on the same GPU.
 Faithful (ComfyUI v0.45.4 + the pinned node), efficient, clean, simple.
 
@@ -28,7 +28,7 @@ is the same at the latest revision (85a0187) as at the experiment's (3f941d5): s
 
 ## CLI
 
-`image-to-video.sh comfy-minimax-h3-quality-upscale cuda latent=take.video.latent take-2x.mp4`
+`reference-to-video.sh comfy-minimax-h3-quality-upscale cuda latent=take.video.latent take-2x.mp4`
 
 - A new input role **`latent=<stem>.video.latent`**: the take's latents (its `.audio.latent` beside
   it, by name, as gen.py finds it). Required by the upscaler engines, refused by every other.
@@ -87,16 +87,16 @@ is the same at the latest revision (85a0187) as at the experiment's (3f941d5): s
   [UPSCALER])` with `UPSCALER = {"role": "upscaler", "repository":
   "LBH-123-AI/Minimax_h3_latent_Upscaler", "revision": "3f941d5d...", "filename":
   "minimax_h3_latent_upscaler_3d_conv_v1_fp16.safetensors", "path": "latent_upscale_models/..."}`
-  (pinned as h3_modal.py pins it); `MODES = ("image-to-video",)`; `INFERENCE = 8`;
+  (pinned as h3_modal.py pins it); `MODES = ("reference-to-video",)`; `INFERENCE = 8`;
   `UPSCALE = True` (named and tagged as the image upscalers are: `check --modes` lists it
   `<id> upscaler`, so a host tells it from a generator); `check(params)` requiring `latent=`.
 - **`runner/engine/comfy_minimax_h3_quality_upscale.py`** (new): the same on BASE
   comfy-minimax-h3-quality, reusing the first's `UPSCALER`, `MODES`, `INFERENCE`, `UPSCALE`,
   `check`.
-- **`runner/engine/__init__.py`**: the UPSCALERS note gains the image-to-video engines that
+- **`runner/engine/__init__.py`**: the UPSCALERS note gains the reference-to-video engines that
   enlarge a take's latents.
-- Satellites: `bash/turbo/install.sh` list, image-to-video's usage (`latent=` role, an example),
-  bash README, `turboCLI.pro`.
+- Satellites: `bash/turbo/install.sh` list, reference-to-video's usage (`latent=` role, an
+  example), bash README, `turboCLI.pro`.
 
 ## minimax-h3-upscale
 

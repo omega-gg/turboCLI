@@ -20,7 +20,7 @@
 #
 #==================================================================================================
 
-# comfy-minimax-h3 engine: text-to-video and image-to-video on MiniMax H3, a video with its
+# comfy-minimax-h3 engine: text-to-video and reference-to-video on MiniMax H3, a video with its
 # soundtrack, REUSING a ComfyUI install file for file, as ComfyUI's templates run it
 # (video_minimax_h3_t2v / _i2v): the int8 ConvRot transformer, H3's Qwen3-VL 32B NVFP4 text
 # encoder, the int8 ConvRot video VAE and the fp32 audio VAE.
@@ -51,8 +51,8 @@ TYPE = "minimax-h3"
 PIPELINE    = stock.PIPELINE
 TRANSFORMER = stock.TRANSFORMER  # ComfyUI's runs in its place
 
-MODES = ("text-to-video", "image-to-video")  # wire values, same as the HTTP API
-CFG   = ("guidance_scale", 1.0)              # BasicGuider: no CFG (the pipe ignores it)
+MODES = ("text-to-video", "reference-to-video")  # wire values, same as the HTTP API
+CFG   = ("guidance_scale", 1.0)                  # BasicGuider: no CFG (the pipe ignores it)
 
 INFERENCE = 20
 

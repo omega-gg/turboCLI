@@ -124,7 +124,7 @@ import torch
 ENGINES = {}   # name -> engine module
 
 # NOTE: The modes whose result is a video (runner/video.py), the others an image.
-VIDEO_MODES = ("text-to-video", "image-to-video")
+VIDEO_MODES = ("text-to-video", "reference-to-video")
 
 # NOTE: What a video's saved latents keep of its request (latent=save): what it was made from,
 #       the seed and steps resolved, not where it went.
@@ -668,11 +668,11 @@ def _take(params):
 
 
 def _video_inputs(references, emit):
-    """image-to-video's input references (engine/_options.parse_references) as the pipeline takes
-    them: the frames and the picture references opened, a video as {"video": path}, the audio as
-    their paths, the guide as it is, a (path, seconds) pair, and a take's latents read
-    (runner/video.py) when given, for an upscale engine (_take), and a video to encode as a
-    take's latents (source=) as its path."""
+    """reference-to-video's input references (engine/_options.parse_references) as the pipeline
+    takes them: the frames and the picture references opened, a video as {"video": path}, the audio
+    as their paths, the guide as it is, a (path, seconds) pair, and a take's latents read
+    (runner/video.py) when given, for an upscale engine (_take), and a video to encode as a take's
+    latents (source=) as its path."""
     from PIL import Image
 
     def load(path, image=True):
@@ -775,7 +775,7 @@ def generate(params, emit, should_stop=None):
         from .engine.adjust import STEPS
 
         try:
-            if mode == "image-to-video":
+            if mode == "reference-to-video":
                 params = _take(params)
                 references = parse_references(params.get("images", ""))
 
@@ -898,7 +898,7 @@ def generate(params, emit, should_stop=None):
 
         reference = prompt_images[0]
 
-    elif mode == "image-to-video":
+    elif mode == "reference-to-video":
         kwargs.update(_video_inputs(references, emit))
 
     # Returns None to keep going, or why we should stop: "cancel" / "supersede".

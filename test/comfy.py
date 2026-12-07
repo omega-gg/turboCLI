@@ -486,15 +486,16 @@ GRAPHS = {
     ("comfy-minimax-h3-fizgig-turbo", "text-to-image"): h3_still,
     ("comfy-minimax-h3-fizgig-turbo", "image-to-image"): h3_still,
     ("comfy-minimax-h3", "text-to-video"): h3_video,
-    ("comfy-minimax-h3", "image-to-video"): h3_video,
+    ("comfy-minimax-h3", "reference-to-video"): h3_video,
     ("comfy-minimax-h3-quality", "text-to-video"): h3_video,
-    ("comfy-minimax-h3-quality", "image-to-video"): h3_video,
-    ("comfy-minimax-h3", "image-to-video-ref"): functools.partial(h3_video, ref=True),
-    ("comfy-minimax-h3-quality", "image-to-video-ref"): functools.partial(h3_video, ref=True),
-    ("comfy-minimax-h3", "image-to-video-video"): functools.partial(h3_video, clip=True),
-    ("comfy-minimax-h3-quality", "image-to-video-video"): functools.partial(h3_video, clip=True),
-    ("comfy-minimax-h3-upscale", "image-to-video"): h3_video,
-    ("comfy-minimax-h3-quality-upscale", "image-to-video"): h3_video,
+    ("comfy-minimax-h3-quality", "reference-to-video"): h3_video,
+    ("comfy-minimax-h3", "reference-to-video-ref"): functools.partial(h3_video, ref=True),
+    ("comfy-minimax-h3-quality", "reference-to-video-ref"): functools.partial(h3_video, ref=True),
+    ("comfy-minimax-h3", "reference-to-video-video"): functools.partial(h3_video, clip=True),
+    ("comfy-minimax-h3-quality", "reference-to-video-video"):
+        functools.partial(h3_video, clip=True),
+    ("comfy-minimax-h3-upscale", "reference-to-video"): h3_video,
+    ("comfy-minimax-h3-quality-upscale", "reference-to-video"): h3_video,
 }
 
 # The flags ComfyUI starts with for an engine's graph: the experiment ran its bf16 text encoder in

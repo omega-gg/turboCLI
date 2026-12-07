@@ -21,13 +21,13 @@ SeedVR2's one step is. ComfyUI's side of MiniMax H3's stills (`comfy-minimax-h3-
 `-turbo`) runs the Fizgig H3 Still nodes, which `comfyui.sh` installs.
 
 The video cases are a suite of their own, `--video`, which a plain run leaves out: MiniMax H3
-wants a GPU that holds it, a B200 on Modal (`modal.sh run --video`). Text to video and image to
+wants a GPU that holds it, a B200 on Modal (`modal.sh run --video`). Text to video and reference to
 video, 5 s: a camera pushing in on a snowy forest, then on the knight as its first frame, then
-with the knight as a picture reference (`image-to-video-ref`), then with the knight's video as
-a reference video, its sound included (`image-to-video-video`, `old/knight.mp4`, ComfyUI's H3
+with the knight as a picture reference (`reference-to-video-ref`), then with the knight's video as
+a reference video, its sound included (`reference-to-video-video`, `old/knight.mp4`, ComfyUI's H3
 engines alone); the output an mp4, its md5 the
 file's. `--size 512` keeps it to a few minutes an engine. An H3 upscaler
-(`comfy-minimax-h3-upscale`, `comfy-minimax-h3-quality-upscale`) has one case, image to video:
+(`comfy-minimax-h3-upscale`, `comfy-minimax-h3-quality-upscale`) has one case, reference to video:
 its base engine's knight take, made once a run by turbo with `latent=save`
 (`results/<machine>/take-<engine>.*`, not timed), rendered again from its latents alone at twice
 the size; ComfyUI's side refines the same latents with the experimental H3's graph (the
@@ -54,7 +54,7 @@ the case instead. No steps either: their time is shown, not judged.
 | `--tolerance <P>` | percent slower still passing, 10 by default |
 | `--comfy <dir>` | also run the comfy engines through the ComfyUI in `<dir>` |
 | `--comfy-only <dir>` | run the comfy engines through that ComfyUI alone, no turbo |
-| `--mode <case>` | only that case (`image-to-video-ref`, ...), to rerun what a fix touched |
+| `--mode <case>` | only that case (`reference-to-video-ref`, ...), to rerun what a fix touched |
 | `--video` | the video suite instead (a video `--mode` implies it) |
 
 Without `--warmup` or `--repeat`, the side that runs first can print `SLOWER` from its first step

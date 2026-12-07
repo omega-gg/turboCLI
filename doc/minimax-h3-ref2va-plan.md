@@ -1,4 +1,4 @@
-# MiniMax H3 Ref2VA: references in image-to-video, and the audio guide
+# MiniMax H3 Ref2VA: references in reference-to-video, and the audio guide
 
 ## Context
 
@@ -12,7 +12,7 @@ comfy-minimax-h3-quality, identical to that graph in ComfyUI on the same GPU, fa
 and the codebase, lean on Modal.
 
 Decisions (asked):
-- **No new mode: image-to-video's input images become input references**, each tagged by its
+- **No new mode: reference-to-video's input images become input references**, each tagged by its
   role (`first=toto.png,last=titi.png,audio=audio.mp3`). A reference (`image=`, `audio=`) switches
   the engine to its Ref2VA workflow, as gen.py does on `--ref`.
 - **Every H3 engine gets it**: comfy-minimax-h3 (ComfyUI's `video_minimax_h3_r2v` template),
@@ -38,17 +38,17 @@ What ComfyUI runs (v0.45.4, `comfy_extras/nodes_minimax_h3.py`):
   `MiniMaxH3AudioReference` with `from_file`), at most 9 images and 3 audios, and audio cannot be
   alone; no pinned frame or audio guide in that workflow.
 
-## CLI: image-to-video's `<input references>`
+## CLI: reference-to-video's `<input references>`
 
-- **`image-to-video.sh <engine> <renderer> <input references> <output video> [prompt] ...`**, the
-  arguments unchanged but the third: comma separated, each tagged by its role:
+- **`reference-to-video.sh <engine> <renderer> <input references> <output video> [prompt] ...`**,
+  the arguments unchanged but the third: comma separated, each tagged by its role:
   - `first=<image>`, `last=<image>`: the frames the video starts and ends on;
   - `image=<image>`: a picture reference, `<Picture 1>`, `<Picture 2>`... in the prompt, in order;
   - `audio=<audio>`: a voice or sound reference, `<Audio 1>`...;
   - `guide=<audio>@<seconds>`: an exact recording pinned at that time of the soundtrack;
   - an untagged path is a frame, as today: the first, then the last.
 - With an `image=` or `audio=` the engine runs its Ref2VA workflow, else its FL2VA one; the frames
-  and the guide go with either. The Indy take: `image-to-video.sh comfy-minimax-h3-quality cuda
+  and the guide go with either. The Indy take: `reference-to-video.sh comfy-minimax-h3-quality cuda
   first=in_fedora.png,audio=voice.wav out.mp4 "..." 5 1376 576 1791222669`.
 - The wrapper converts each path as it does the LoRAs' (keeping the `role=` and `@seconds`);
   usage, README and MANUAL say "input references". No new script, no new mode; text-to-video
@@ -56,7 +56,7 @@ What ComfyUI runs (v0.45.4, `comfy_extras/nodes_minimax_h3.py`):
 
 ## turboCLI core
 
-- image-to-video parses its references once (`first`, `last`, `image`, `audio`, `guide`; an
+- reference-to-video parses its references once (`first`, `last`, `image`, `audio`, `guide`; an
   untagged path a frame), loads the images (PIL) and passes the pipe `image=[first, last]` (None
   where absent), `references=[image or audio path, in order]` and `guide=(path, seconds)`.
 - The workflow changes the transformer, so `extra_key(params)` folds in whether the request has
@@ -91,21 +91,21 @@ What ComfyUI runs (v0.45.4, `comfy_extras/nodes_minimax_h3.py`):
   (`transformer_folder = "transformer_ref"`, `update_components(transformer_ref=...)`), the
   references as `MiniMaxH3ImageReference` / `MiniMaxH3AudioReference.from_file`; `first=`, `last=`
   and `guide=` refused with diffusers' reason.
-- Satellites: image-to-video.sh's usage (and bash/turbo/README.md's copy), engine/__init__.py's
+- Satellites: reference-to-video.sh's usage (and bash/turbo/README.md's copy), engine/__init__.py's
   VIDEO note, turboCLI.pro.
 
 ## Tests
 
-- `test/run.sh`: an `image-to-video-ref` case of image-to-video's engines (as `image-adjust-night`
-  is a second case of image-adjust), `image=knight.png` as `<Picture 1>` (no audio asset in the
-  suite).
+- `test/run.sh`: a `reference-to-video-ref` case of reference-to-video's engines (as
+  `image-adjust-night` is a second case of image-adjust), `image=knight.png` as `<Picture 1>` (no
+  audio asset in the suite).
 - `test/comfy.py`: the r2v graph for that case, the template's for comfy-minimax-h3
   (ReferenceToVideo, simple) and gen.py's Ref2VA for comfy-minimax-h3-quality (beta, AddGuide).
 
 ## Docs
 
 `doc/minimax-h3-ref2va-plan.md` (this plan, results after); MANUAL ("Generating a video":
-references, pinned frames, the audio guide); engine.md (image-to-video's references, sizes with
+references, pinned frames, the audio guide); engine.md (reference-to-video's references, sizes with
 the ref2va files); implementation.md (the input references, engine rows); feature.md, test/README,
 bash README; the offloader's resync.md and implementation.md.
 
@@ -130,7 +130,7 @@ torch in engines. Commits on request only, no Claude attribution.
 
 ## As built
 
-- As planned: `<input references>` in image-to-video, the Ref2VA workflow on each H3 engine,
+- As planned: `<input references>` in reference-to-video, the Ref2VA workflow on each H3 engine,
   the audio guide. `comfy-minimax-h3-quality` (first `comfy-minimax-h3-bf16`, the name this plan
   was written with): past its bf16 files it sets the bf16 text encoder, beta with references
   and crf 12.

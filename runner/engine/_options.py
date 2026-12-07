@@ -57,7 +57,7 @@ def describe(values):
     return "%g-%g" % values if values and isinstance(values[0], float) else "|".join(values)
 
 
-# NOTE: image-to-video's input references: the roles a path takes, "first=a.png" and so on. An
+# NOTE: reference-to-video's input references: the roles a path takes, "first=a.png" and so on. An
 #       untagged path is a frame, the first then the last. "video=" is a reference video (H3's
 #       <Video k>: a source to edit, continue or follow). "latent=" is a take's saved latents, for
 #       an upscale engine (runner/video.py save_latents), "source=" a video encoded in place of

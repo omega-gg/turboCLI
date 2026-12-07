@@ -1,10 +1,9 @@
-# MiniMax H3 video: text-to-video and image-to-video
+# MiniMax H3 video: text-to-video and reference-to-video
 
 ## Context
-
-turboCLI makes images only. Video is the next step: two new modes, `text-to-video` and
-`image-to-video`, with MiniMax H3 as their first engines. The model has already been run through
-ComfyUI in `msvc/experimental/h3`, and its `remote/gen.py` "base" graph is the reference.
+ turboCLI makes images only. Video is the next step: two new modes, `text-to-video` and
+`reference-to-video`, with MiniMax H3 as their first engines. The model has already been run
+through ComfyUI in `msvc/experimental/h3`, and its `remote/gen.py` "base" graph is the reference.
 `comfy-minimax-h3-quality` must give the same video as that graph for the same seed. Every comfy
 engine must match its ComfyUI graph and be as fast as ComfyUI. Upscaling comes later. Measured on
 Modal, keeping the spend low.
@@ -47,7 +46,7 @@ What the experiment's base graph runs (FL2VA, no references, no hires), and what
 - **`bash/turbo/text-to-video.sh <engine> <renderer> <output video> [prompt] [duration] [width]
   [height] [seed] [inference] [offload] [slicing] [loras] [server]`**: text-to-image.sh's
   arguments, with `duration` (seconds, default 5) right after the prompt.
-- **`bash/turbo/image-to-video.sh <engine> <renderer> <input images> <output video> [prompt]
+- **`bash/turbo/reference-to-video.sh <engine> <renderer> <input images> <output video> [prompt]
   [duration] [width] [height] [seed] [inference] [offload] [slicing] [loras] [options] [server]`**:
   image-to-image.sh's arguments plus `duration`. The first input image is the first frame, an
   optional second one the last frame. The `options` slot is kept for parity; no option exists
@@ -59,8 +58,8 @@ What the experiment's base graph runs (FL2VA, no references, no hires), and what
 
 ## turboCLI core (`runner/core.py`), video out
 
-- **Inputs:** `image-to-video` loads its input images as `image-to-image` does, through one shared
-  branch (`mode in IMAGE_INPUT`).
+- **Inputs:** `reference-to-video` loads its input images as `image-to-image` does, through one
+  shared branch (`mode in IMAGE_INPUT`).
 - **Pipe call:** a video mode passes `duration=float(params["duration"])`. The engine turns it into
   frames, since the frame grid is the model's.
 - **Result:** a video engine returns `SimpleNamespace(videos=[frames], audio=(waveform, rate),
@@ -117,7 +116,7 @@ encoder (`text_encoders/minimax.py`) are already vendored, byte-identical to v0.
 **`runner/engine/comfy_minimax_h3.py`** (the template):
 - Symbols:
   - `ID comfy-minimax-h3`, `TYPE minimax-h3`, `TRANSFORMER` (offload-wired marker).
-  - `MODES ("text-to-video", "image-to-video")`, `CFG ("guidance_scale", 1.0)`, `INFERENCE 20`.
+  - `MODES ("text-to-video", "reference-to-video")`, `CFG ("guidance_scale", 1.0)`, `INFERENCE 20`.
   - `COMFY`: Comfy-Org/MiniMax-H3 at a pinned revision, four roles (transformer, text_encoder,
     vae, audio_vae), the template's files.
 - `_pipeline_class(crop=None)` builds a `ComfyH3VideoPipe`. Each step mirrors one node:
@@ -181,7 +180,7 @@ encoder (`text_encoders/minimax.py`) are already vendored, byte-identical to v0.
 
 - `doc/minimax-h3-video-plan.md` (this plan, copied first; results after).
 - `MANUAL.md`: "Generating a video".
-- `engine.md`: Text-to-video and Image-to-video tables, with size, steps and requirements (the
+- `engine.md`: Text-to-video and Reference-to-video tables, with size, steps and requirements (the
   MiniMax license terms checked on the repos).
 - `implementation.md`: the modes, the params `duration`, the generate steps, `runner/video.py`, the
   engine rows, the tests.
@@ -219,7 +218,7 @@ checked first.
 ## As built
 
 - The plan as written, measured on Modal's L40S with 224 GiB of RAM (`run --big`), 512x512, 5 s
-  (124 frames), seed 42, the knight as image-to-video's first frame.
+  (124 frames), seed 42, the knight as reference-to-video's first frame.
 - **comfy-minimax-h3 against ComfyUI running the template**: identical in both modes, frames and
   sound decoded. With `--warmup --repeat 2`, sampling 38.36 s against 38.86 s (-1%) for text to
   video and 41.69 s against 41.39 s (+0%) for image to video; from launch to the saved video 60.3 s

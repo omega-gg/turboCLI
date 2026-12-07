@@ -81,7 +81,7 @@ A video with its soundtrack, as an mp4. The duration comes after the prompt, 5 s
 | `comfy-minimax-h3` | MiniMax H3 as ComfyUI's template runs it: int8 transformer and video VAE, NVFP4 text encoder | 40 GB | 20 | offloader, MiniMax H3 license |
 | `comfy-minimax-h3-quality` | MiniMax H3 from ComfyUI's highest precision files (bf16), its text encoder in bf16, saved at crf 12 | 98 GB | 20 | offloader, MiniMax H3 license |
 
-## Image-to-video
+## Reference-to-video
 
 Its inputs are references tagged by role: `first=` and `last=` frames, `image=` and `audio=`
 references (the engine's reference model), `guide=<audio>@<seconds>` for an exact recording.

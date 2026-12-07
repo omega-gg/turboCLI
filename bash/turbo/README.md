@@ -122,11 +122,11 @@ engine: an installed id, reports whether it is installed
 
 MODES: list the installed engine id(s) supporting ANY of the listed modes, an
        upscaler's followed by 'upscaler'
-       (text-to-image, image-to-image, text-to-video, image-to-video)
+       (text-to-image, image-to-image, text-to-video, reference-to-video)
 
 ENGINES: every engine supporting the mode, with 'installed' or 'absent', and 'gated'
          when its download needs a Hugging Face token
-         (text-to-image, image-to-image, text-to-video, image-to-video,
+         (text-to-image, image-to-image, text-to-video, reference-to-video,
          image-to-mask, image-adjust)
 
 SETTINGS: the run settings an engine was installed with, one 'key: value' per line
@@ -313,16 +313,16 @@ examples:
     text-to-video comfy-minimax-h3 cuda output.mp4 "a knight walks into the mist" 5 1344 768 -1 -1 offloader none none "" 8080
 ```
 
-### [image-to-video.sh](image-to-video.sh) - Generate a video from a text prompt and its references
+### [reference-to-video.sh](reference-to-video.sh) - Generate a video from a prompt and its references
 
 ```
-Usage: image-to-video <engine> <renderer> <input references> <output video>
-                      [prompt = none] [duration = 5]
-                      [width = 512] [height = 512]
-                      [seed = -1] [inference = -1]
-                      [offload = offloader] [slicing = none]
-                      [loras = none]
-                      [options] [server]
+Usage: reference-to-video <engine> <renderer> <input references> <output video>
+                          [prompt = none] [duration = 5]
+                          [width = 512] [height = 512]
+                          [seed = -1] [inference = -1]
+                          [offload = offloader] [slicing = none]
+                          [loras = none]
+                          [options] [server]
 
 engine: minimax-h3
         comfy-minimax-h3
@@ -366,10 +366,14 @@ options (comfy-minimax-h3 engines), comma separated:
 server: host:port (or port for 127.0.0.1) of a rendering server
 
 examples:
-    image-to-video comfy-minimax-h3 cuda frame.png output.mp4 "the camera pushes in"
-    image-to-video comfy-minimax-h3 cuda first.png,last.png output.mp4 "the camera pushes in" 10 1344 768
-    image-to-video comfy-minimax-h3-quality cuda first=fedora.png,audio=voice.wav output.mp4 "he speaks in the voice of <Audio 1>" 5 1376 576
-    image-to-video comfy-minimax-h3-quality-upscale cuda latent=output.video.latent output-2x.mp4
+    reference-to-video comfy-minimax-h3 cuda frame.png output.mp4 \
+                       "the camera pushes in"
+    reference-to-video comfy-minimax-h3 cuda first.png,last.png output.mp4 \
+                       "the camera pushes in" 10 1344 768
+    reference-to-video comfy-minimax-h3-quality cuda first=fedora.png,audio=voice.wav \
+                       output.mp4 "he speaks in the voice of <Audio 1>" 5 1376 576
+    reference-to-video comfy-minimax-h3-quality-upscale cuda latent=output.video.latent \
+                       output-2x.mp4
 ```
 
 ### [image-to-mask.sh](image-to-mask.sh) - Generate a mask / matte

@@ -66,7 +66,7 @@ usage()
     echo "--tolerance <P>            percent slower still passing (default $tolerance)"
     echo "--comfy <dir>              also run the comfy engines through the ComfyUI in <dir>"
     echo "--comfy-only <dir>         run the comfy engines through the ComfyUI in <dir> alone"
-    echo "--mode <case>              only that case: a mode, or image-to-video-ref and kin"
+    echo "--mode <case>              only that case: a mode, or reference-to-video-ref and kin"
     echo "--video                    the video cases instead, a suite of their own (MiniMax H3:"
     echo "                           a GPU that holds it, modal.sh run --video); a video --mode"
     echo "                           implies it"
@@ -250,27 +250,28 @@ wait_cool()
 
 # Every installed engine, stock and comfy, in each of its modes, "engine mode" per line.
 # image-adjust-night is a second case of image-adjust's engines: a night, whose colors stay;
-# image-to-video-ref one of image-to-video's: the knight as a picture reference, an H3 upscaler
-# left out (its one case is its take's 2x); image-to-video-video the knight's video as a reference
-# video, which ComfyUI's H3 engines alone take.
+# reference-to-video-ref one of reference-to-video's: the knight as a picture reference, an H3
+# upscaler left out (its one case is its take's 2x); reference-to-video-video the knight's video as
+# a reference video, which ComfyUI's H3 engines alone take.
 turbo_cases()
 {
-    for mode in text-to-image image-to-image text-to-video image-to-video image-to-video-ref \
-                image-to-video-video image-to-mask image-adjust image-adjust-night; do
+    for mode in text-to-image image-to-image text-to-video reference-to-video \
+                reference-to-video-ref reference-to-video-video image-to-mask image-adjust \
+                image-adjust-night; do
 
         bash "$turbo/check-model.sh" ENGINES:$(base $mode) | tr -d '\r' | awk -v m=$mode '
-            $2 == "installed" && !(m ~ /^image-to-video-/ && $1 ~ /-upscale$/) \
-            && !(m == "image-to-video-video" && $1 !~ /^comfy-/) { print $1, m }'
+            $2 == "installed" && !(m ~ /^reference-to-video-/ && $1 ~ /-upscale$/) \
+            && !(m == "reference-to-video-video" && $1 !~ /^comfy-/) { print $1, m }'
     done
 }
 
-# The mode a case runs: image-adjust-night runs image-adjust, image-to-video-ref and
-# image-to-video-video image-to-video.
+# The mode a case runs: image-adjust-night runs image-adjust, reference-to-video-ref and
+# reference-to-video-video reference-to-video.
 base()
 {
     case "$1" in
-        image-to-video-*) echo image-to-video;;
-        *)                echo "${1%-night}";;
+        reference-to-video-*) echo reference-to-video;;
+        *)                    echo "${1%-night}";;
     esac
 }
 
@@ -280,7 +281,7 @@ comfy_cases()
     "$python" -s "$test/comfy.py" cases | tr -d '\r'
 }
 
-# An H3 upscaler's take, made once a run: its base engine's image-to-video case, turbo's, with
+# An H3 upscaler's take, made once a run: its base engine's reference-to-video case, turbo's, with
 # latent=save, so both sides render the same latents again. <engine>; the take's latents at
 # $results/take-<engine>.video.latent and .audio.latent.
 take()
@@ -289,9 +290,9 @@ take()
 
     if [ -f "$stem.video.latent" ]; then return; fi
 
-    bash "$turbo/image-to-video.sh" "${1%-upscale}" $renderer "$images/knight.png" "$stem.mp4" \
-         "$film" $duration $width $height $seed -1 ${offload:-offloader} none none latent=save \
-         > "$stem.log" 2>&1
+    bash "$turbo/reference-to-video.sh" "${1%-upscale}" $renderer "$images/knight.png" \
+         "$stem.mp4" "$film" $duration $width $height $seed -1 ${offload:-offloader} \
+         none none latent=save > "$stem.log" 2>&1
 }
 
 # Whether the ComfyUI in $comfy has every file of an engine.
@@ -321,7 +322,7 @@ run_turbo()
             case "$engine" in
                 *-upscale) input="$images/knight-small.png" prompt=none target=$upscaled;;
             esac;;
-        image-to-video)
+        reference-to-video)
             input="$images/knight.png"
 
             # NOTE: An H3 upscaler renders its take again from its latents alone, at twice its
@@ -330,9 +331,9 @@ run_turbo()
                 *-upscale) take $engine || return 1
                            input="latent=$results/take-$engine.video.latent";;
             esac;;
-        image-to-video-ref)
+        reference-to-video-ref)
             input="image=$images/knight.png";;
-        image-to-video-video)
+        reference-to-video-video)
             input="video=$images/knight.mp4";;
         image-adjust)
             input="$images/knight-drift.png"
@@ -354,13 +355,13 @@ run_turbo()
         text-to-video)
             bash "$turbo/text-to-video.sh" "$engine" $renderer "$output" "$film" $duration \
                  $width $height $seed -1 ${offload:-offloader};;
-        image-to-video*)
+        reference-to-video*)
             if [[ $input == latent=* ]]; then
 
-                bash "$turbo/image-to-video.sh" "$engine" $renderer "$input" "$output"
+                bash "$turbo/reference-to-video.sh" "$engine" $renderer "$input" "$output"
             else
-                bash "$turbo/image-to-video.sh" "$engine" $renderer "$input" "$output" "$film" \
-                     $duration $width $height $seed -1 ${offload:-offloader}
+                bash "$turbo/reference-to-video.sh" "$engine" $renderer "$input" "$output" \
+                     "$film" $duration $width $height $seed -1 ${offload:-offloader}
             fi;;
         image-to-mask)
             if [ "$engine" = "mask" ]; then
@@ -404,12 +405,12 @@ run_comfy()
 
     case "$mode" in
         text-to-video)  prompt="$film";;
-        image-to-video-video) prompt="$film" input="$images/knight.mp4";;
-        image-to-video*)      prompt="$film" input="$images/knight.png";;
+        reference-to-video-video) prompt="$film" input="$images/knight.mp4";;
+        reference-to-video*)      prompt="$film" input="$images/knight.png";;
     esac
 
     # An H3 upscaler renders its take's latents again at twice its size, from ComfyUI's input/.
-    if [ "$mode" = "image-to-video" ] && [[ $engine == *-upscale ]]; then
+    if [ "$mode" = "reference-to-video" ] && [[ $engine == *-upscale ]]; then
 
         take $engine || return 1
 
