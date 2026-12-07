@@ -39,6 +39,7 @@
 # IMPORTANT (see engine/__init__.py): no torch/diffusers import at top level, discovery stays
 # cheap. The heavy imports live inside load().
 
+import math
 import os
 from . import _comfy  # cheap: no torch at top level
 
@@ -135,7 +136,12 @@ def load(ctx, params):
 
     from diffusers import FlowMatchEulerDiscreteScheduler, QwenImageTransformer2DModel
 
-    scheduler = FlowMatchEulerDiscreteScheduler.from_pretrained(scaffold, subfolder="scheduler")
+    # ComfyUI's template samples with ModelSamplingAuraFlow(shift 3.1) and the "simple" scheduler:
+    # the default linspace(1, 1/N, N) under the exponential time shift at a FIXED mu of log(3.1)
+    # (base == max, so mu no longer depends on the resolution) and no terminal stretch.
+    mu = math.log(3.1)
+    scheduler = FlowMatchEulerDiscreteScheduler.from_pretrained(
+        scaffold, subfolder="scheduler", base_shift=mu, max_shift=mu, shift_terminal=None)
 
     vae = _comfy.comfy_vae(scaffold, files["vae"], ctx.backend)  # ComfyUI's own
 

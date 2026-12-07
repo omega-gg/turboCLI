@@ -227,6 +227,34 @@ def qwen21(engine, f, prompt, seed, width, height, image):
     })
 
 
+def qwen_edit(engine, f, prompt, seed, width, height, image):
+    # image_qwen_image_edit_2511.json, the Lightning LoRA when the engine has one. Left out: its
+    # FluxKontextMultiReferenceLatentMethod (the file's marker already makes index_timestep_zero
+    # the default) and CFGNorm (a no-op at cfg 1). The latent is the output's size, as turbo's
+    # (the template's encodes the scaled reference).
+    graph = loaders(f, "qwen_image")
+    model = ["1", 0]
+    if "lora" in f:
+        graph["5"] = ("LoraLoaderModelOnly", {"lora_name": f["lora"], "strength_model": 1.0,
+                                              "model": model})
+        model = ["5", 0]
+
+    def encode(text):
+        return ("TextEncodeQwenImageEditPlus", {"clip": ["2", 0], "prompt": text, "vae": ["3", 0],
+                                                "image1": ["13", 0]})
+
+    return dict(graph, **{
+        "13": ("LoadImage", {"image": image}),
+        "4": ("ModelSamplingAuraFlow", {"model": model, "shift": 3.1}),
+        "6": encode(prompt),
+        "7": encode(""),
+        "8": ("EmptySD3LatentImage", {"width": width, "height": height, "batch_size": 1}),
+        "11": ksampler(seed, declaration(engine).INFERENCE, ["4", 0], ["6", 0], ["7", 0],
+                       ["8", 0]),
+        "12": ("VAEDecode", {"samples": ["11", 0], "vae": ["3", 0]}),
+    })
+
+
 def moss(engine, f, prompt, seed, width, height, image):
     # image_moss_image_t2i.json and _edit.json, the prompt upsampler off, with the engine's own
     # settings for each (TEMPLATE). The latent is the output's size, as turbo's (the edit
@@ -447,6 +475,8 @@ GRAPHS = {
     ("comfy-krea2-turbo-edit-general", "image-to-image"): krea2_edit,
     ("comfy-qwen-image-2-1-turbo", "text-to-image"): qwen21,
     ("comfy-qwen-image-2-1-turbo", "image-to-image"): qwen21,
+    ("comfy-qwen-image-edit-2511", "image-to-image"): qwen_edit,
+    ("comfy-qwen-image-edit-2511-lightning", "image-to-image"): qwen_edit,
     ("comfy-moss-image", "text-to-image"): moss,
     ("comfy-moss-image", "image-to-image"): moss,
     ("comfy-minimax-h3-image", "text-to-image"): h3_image,

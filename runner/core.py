@@ -34,8 +34,12 @@ import os
 import gc
 import glob
 import importlib
+import importlib.abc
+import importlib.machinery
 import importlib.metadata
 import functools
+import re
+import sys
 import time
 import traceback
 
@@ -43,6 +47,39 @@ import traceback
 #       (packages_distributions, ~1.7 s on Windows); one scan serves both.
 importlib.metadata.packages_distributions = functools.cache(
     importlib.metadata.packages_distributions)
+
+
+class _LazyModels(importlib.abc.MetaPathFinder, importlib.abc.Loader):
+    """diffusers' models/transformers and models/autoencoders packages import every model they
+    hold (over a hundred, more each release) where a run uses one or two: their `from .x import
+    Name` lines become a name map instead, each module imported on first use."""
+
+    PACKAGES = ("diffusers.models.transformers", "diffusers.models.autoencoders")
+
+    def find_spec(self, name, path, target=None):
+        if name not in self.PACKAGES:
+            return None
+
+        spec = importlib.machinery.PathFinder.find_spec(name, path)
+        spec.loader = self
+        return spec
+
+    def exec_module(self, module):
+        with open(module.__spec__.origin, encoding="utf-8") as f:
+            names = {name: source for source, line in
+                     re.findall(r"^\s*from \.(\w+) import ([\w, ]+)$", f.read(), re.M)
+                     for name in re.findall(r"\w+", line)}
+
+        def lazy(name):
+            if name not in names:
+                raise AttributeError("module %r has no attribute %r" % (module.__name__, name))
+
+            return getattr(importlib.import_module("." + names[name], module.__name__), name)
+
+        module.__getattr__ = lazy
+
+
+sys.meta_path.insert(0, _LazyModels())
 
 #--------------------------------------------------------------------------------------------------
 # Offload backend discovery -- MUST run before `import torch`
