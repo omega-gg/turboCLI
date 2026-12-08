@@ -258,7 +258,8 @@ options: key=value,... both fixes below work against the first input image:
          align undoes the zoom and shift an engine adds to its result, unless over
          3% (align=<percent> for another limit).
          color matches the result's colors to the input, the detail kept, unless they
-         moved over 16 levels (color=<levels> for another limit).
+         moved over 16 levels (color=<levels> for another limit) or the result
+         shows another picture.
          comfy-minimax-h3-fizgig[-turbo] also takes reference=match, the images at
          their own shape on the ref2va transformer, as the reference workflows run
          them (a character sheet), and scheduler=simple|beta, attention=cudnn.
@@ -454,6 +455,7 @@ fixes: align        the zoom and shift an engine added are measured and undone,
                     unless over 3% (align=<percent> for another limit)
        color        the colors are matched to the reference, the detail kept,
                     unless they moved over 16 levels (color=<levels> for another)
+                    or the result shows another picture
        align,color  both, in that order
        transfer     graded toward the reference, which need not show the same
                     picture: each L*a*b* channel takes its mean and spread

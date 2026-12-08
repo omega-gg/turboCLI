@@ -54,6 +54,13 @@ FLOOR  = 8.0
 # NOTE: With fewer pixels than this left alone there is nothing to fit.
 MIN_KEPT = 100
 
+# NOTE: Under this rank correlation of the two lightnesses, the result is another picture, a new
+#       shot rather than an edit: a tone curve keeps the order of the levels, a new view scrambles
+#       it. A drift or a night 0.94 to 0.97 on the measures, a new shot of the same room 0.15 to
+#       0.41, which a dark room otherwise lets through: most of its pixels sit near their
+#       reference anyway.
+MIN_SAME = 0.7
+
 # NOTE: Under this mean move, in levels, the curves would rewrite the image for nothing.
 MIN_CHANGE = 1.0
 
@@ -69,6 +76,13 @@ def _pixels(image, color, size):
     image = image.resize(size, Image.BOX).convert(color).filter(ImageFilter.GaussianBlur(1.5))
 
     return np.asarray(image, np.float64).reshape(size[0] * size[1], -1)
+
+
+def _same(source, target):
+    """The rank correlation of two images' lightnesses, 1 for the same picture."""
+    order = [np.argsort(np.argsort(pixels.mean(1))) for pixels in (source, target)]
+
+    return np.corrcoef(order)[0, 1]
 
 
 def _fit(source, target, keep):
@@ -101,7 +115,8 @@ def _fit(source, target, keep):
 
 def run(image, reference, emit, limit=None):
     """The result's colors matched to the reference, or as they were, with one line saying
-    which. A mean move over limit levels (MAX_CHANGE by default) was asked for and stays."""
+    which. A mean move over limit levels (MAX_CHANGE by default) was asked for and stays, and
+    another picture is not matched."""
     limit = limit or MAX_CHANGE
 
     if image.mode not in ("RGB", "RGBA", "L", "LA"):
@@ -123,6 +138,13 @@ def run(image, reference, emit, limit=None):
     # NOTE: A cutout's transparent pixels say nothing about its colors.
     if image.has_transparency_data:
         shown = np.asarray(image.getchannel("A").resize(size, Image.BOX)).ravel() > 0
+
+    same = _same(source[shown], target[shown])
+
+    if same < MIN_SAME:
+        emit("color: skipped, another picture (%.2f)" % same)
+
+        return image
 
     levels = np.clip(np.rint(source), 0, 255).astype(int)
 

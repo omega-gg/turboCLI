@@ -531,9 +531,13 @@ patches use >1 and negative, matching ComfyUI).
    neither steer it nor get undone. Applied with `Image.point`, the alpha untouched, about 0.1 s
    at 16 MP. A mean move over 16 levels (or the given limit) was asked for ("make it night", 20
    at least on the bench, a drift 11.7 at most) and under 1 level is nothing: both are left as
-   is. One `color:` line gives the mean move of each channel. Each step (`engine/adjust.step`)
-   has its own `try`: a failure logs, says `<step>: failed, left as is`, and the next step still
-   runs (`doc/image-adjust-plan.md`).
+   is. Another picture, a new shot rather than an edit, is skipped first: a tone curve keeps the
+   order of the levels, so under a rank correlation of 0.7 between the two lightnesses
+   (`MIN_SAME`; a drift or a night 0.94 to 0.97, a new shot of barnett's dark attic 0.15 to 0.41,
+   which otherwise fitted on its many pixels near their reference) the line says `skipped,
+   another picture`. One `color:` line gives the mean move of each channel. Each step
+   (`engine/adjust.step`) has its own `try`: a failure logs, says `<step>: failed, left as is`,
+   and the next step still runs (`doc/image-adjust-plan.md`).
    reference-to-video (image-to-video until 2026-12-07; an older server refuses the new name, and
    `_take` never reads a take's saved mode) takes references tagged by role
    (`engine/_options.parse_references`): `first=` / `last=` frames (an untagged image a frame),

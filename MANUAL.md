@@ -145,8 +145,10 @@ deep blue frame, MiniMax-H3-Image lifts the shadows and warms it, Qwen-Image 2.1
 `color` matches the result's colors to the first input image, one curve per channel, so the new
 detail stays. The curve is measured on what the edit left alone, so a shirt the prompt made red
 stays red. A change of more than 16 levels on average was asked for ("make it night") and is
-left as is; `color=24` moves that limit to 24. It runs after `align` when both are given
-(`align,color`), and its line `color: ...` gives the mean move of each channel and what it did.
+left as is; `color=24` moves that limit to 24. A result showing another picture, a new shot
+rather than an edit, is left as is too (`skipped, another picture`). It runs after `align` when
+both are given (`align,color`), and its line `color: ...` gives the mean move of each channel
+and what it did.
 
 **LoRAs.** A LoRA adds a style or a subject to an engine that supports it. Give its file and a
 strength after an `@`, several separated by a comma; a missing strength is 1.

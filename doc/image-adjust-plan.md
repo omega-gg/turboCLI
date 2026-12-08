@@ -239,3 +239,32 @@ bit, and its round trip alone greyed a dark picture (indy's barnett aerial, satu
 first shot, 0.5 took blue minus red from 21.4 to 15.0 (the reference 10.3) and the saturation from
 0.70 to 0.63 (0.61), the brightness as it was. Alpha goes through as it is.
 
+
+## Revised: another picture
+
+`color` fitted a new shot too. In a dark room most pixels of another view still sit within 48
+levels of the reference (barnett's attic: 80 to 90% kept on a new shot), so the fit found plenty
+of pixels "left alone" and a curve that means nothing went on the shot under the 16 level cap.
+`color.run` now checks first that the result shows the same picture: a tone curve keeps the
+order of the levels, an edit lowers it by its area and a new view scrambles it, so `_same` takes
+the rank correlation of the two lightnesses (the channels' mean) on the 256 px copies, and under
+`MIN_SAME` (0.7) the line reads `color: skipped, another picture (<value>)`. About a millisecond,
+numpy alone, as align's `too few edges match`.
+
+| pair | rank correlation | before | now |
+| --- | --- | --- | --- |
+| knight drift, the suite's (warmer, zoomed) | 0.94 | matched | matched |
+| knight night, the suite's | 0.94 | left as is (over 16) | left as is (over 16) |
+| a Qwen repair against its splat render, same view | 0.95 | matched | matched |
+| three new shots of the attic against its frame | 0.15 to 0.37 | two matched | skipped |
+| a Qwen repair of a moved splat render against that render | 0.22, 0.44 | matched | skipped |
+
+The suite's adjust cases give the same lines and bytes. The splat repairs are skipped too: the
+render they repair has holes and smears the repair fills, so it is not the same picture either.
+
+Local edits of growing area (synthetic: a centered region recolored red or redrawn with another
+picture, then warmed and a gamma of 0.85 over the frame, on the knight and the attic frame at
+512 px): a recolor keeps its shapes, 0.82 to 0.99 up to half the frame; a region redrawn scores
+0.91 to 0.96 at 10%, 0.80 to 0.86 at 25%, 0.58 to 0.79 at 50%. Every edit up to a quarter of the
+frame is matched; half of it redrawn is about a new picture, and skipping it leaves the result
+as the engine gave it.

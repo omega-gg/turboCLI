@@ -120,6 +120,7 @@ if [ $# -lt 4 -o $# -gt 5 ] || [ -z "$fixes" ]; then
     echo "                    unless over 3% (align=<percent> for another limit)"
     echo "       color        the colors are matched to the reference, the detail kept,"
     echo "                    unless they moved over 16 levels (color=<levels> for another)"
+    echo "                    or the result shows another picture"
     echo "       align,color  both, in that order"
     echo "       transfer     graded toward the reference, which need not show the same"
     echo "                    picture: each L*a*b* channel takes its mean and spread"
