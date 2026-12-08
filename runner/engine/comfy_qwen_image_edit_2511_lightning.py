@@ -40,11 +40,11 @@ INFERENCE = 4  # the lightning LoRA's design step count (vs the base engine's 40
 # commit the stock qwen-image-edit-2511-lightning uses.
 LIGHTNING = "Qwen-Image-Edit-2511-Lightning-4steps-V1.0-bf16.safetensors"
 
+LORA = {"role": "lora", "repository": "lightx2v/Qwen-Image-Edit-2511-Lightning",
+        "revision": "d74eba145674fd7e31b949324e148e21e7118abd",
+        "filename": LIGHTNING, "path": "loras/" + LIGHTNING}
+
 # Extend the base's three reused single files with the lightning LoRA (4th component). The base
 # load() applies the "lora" role to the streamed transformer. dict(base.COMFY, ...) is a shallow
 # copy that overrides `components` while inheriting `revision` -- it never mutates base.COMFY.
-COMFY = dict(base.COMFY, components=base.COMFY["components"] + [
-    {"role": "lora", "repository": "lightx2v/Qwen-Image-Edit-2511-Lightning",
-     "revision": "d74eba145674fd7e31b949324e148e21e7118abd",
-     "filename": LIGHTNING, "path": "loras/" + LIGHTNING},
-])
+COMFY = dict(base.COMFY, components=base.COMFY["components"] + [LORA])

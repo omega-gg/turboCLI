@@ -41,6 +41,8 @@ engine: flux2-4b
         comfy-minimax-h3-fizgig-turbo
         comfy-qwen-image-edit-2511
         comfy-qwen-image-edit-2511-lightning
+        comfy-qwen-image-edit-2511-quality
+        comfy-qwen-image-edit-2511-quality-lightning
         qwen-image-edit-2511
         qwen-image-edit-2511-lightning
         qwen-image-edit-2511-lightning-angles
@@ -230,6 +232,8 @@ engine: flux2-4b
         comfy-minimax-h3-fizgig-turbo
         comfy-qwen-image-edit-2511
         comfy-qwen-image-edit-2511-lightning
+        comfy-qwen-image-edit-2511-quality
+        comfy-qwen-image-edit-2511-quality-lightning
         qwen-image-edit-2511
         qwen-image-edit-2511-lightning
         qwen-image-edit-2511-lightning-angles

@@ -44,9 +44,18 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
 def declaration(engine):
-    """The engine module (cheap: no torch at top level)."""
+    """The engine module (cheap: no torch at top level), its BASE chain folded in as discovery
+    folds it (runner/engine/_inherit.py)."""
     sys.path.insert(0, ROOT)
-    return importlib.import_module("runner.engine." + engine.replace("-", "_"))
+    from runner.engine import _inherit
+
+    chain = {}
+    while engine is not None and engine not in chain:
+        chain[engine] = importlib.import_module("runner.engine." + engine.replace("-", "_"))
+        engine = getattr(chain[engine], "BASE", None)
+
+    _inherit.resolve(chain)
+    return next(iter(chain.values()))
 
 
 def files(engine):
@@ -477,6 +486,8 @@ GRAPHS = {
     ("comfy-qwen-image-2-1-turbo", "image-to-image"): qwen21,
     ("comfy-qwen-image-edit-2511", "image-to-image"): qwen_edit,
     ("comfy-qwen-image-edit-2511-lightning", "image-to-image"): qwen_edit,
+    ("comfy-qwen-image-edit-2511-quality", "image-to-image"): qwen_edit,
+    ("comfy-qwen-image-edit-2511-quality-lightning", "image-to-image"): qwen_edit,
     ("comfy-moss-image", "text-to-image"): moss,
     ("comfy-moss-image", "image-to-image"): moss,
     ("comfy-minimax-h3-image", "text-to-image"): h3_image,

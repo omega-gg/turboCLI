@@ -68,8 +68,10 @@ Image-to-image: the prompt describes the change, applied to one or more referenc
 | `qwen-image-edit-2511` | Qwen-Image-Edit-2511, a 20B model made for editing (diffusers weights) | 58 GB | 40 | |
 | `qwen-image-edit-2511-lightning` | Qwen-Image-Edit-2511 with the Lightning LoRA | 59 GB | 4 | |
 | `qwen-image-edit-2511-lightning-angles` | Lightning plus fal's Multiple-Angles LoRA, for prompts starting with `<sks>` | 59 GB | 4 | |
-| `comfy-qwen-image-edit-2511` | Qwen-Image-Edit-2511 from ComfyUI's files | 51 GB | 40 | offloader |
-| `comfy-qwen-image-edit-2511-lightning` | Qwen-Image-Edit-2511 from ComfyUI's files, with the Lightning LoRA | 51 GB | 4 | offloader |
+| `comfy-qwen-image-edit-2511` | Qwen-Image-Edit-2511 as ComfyUI's template runs it: fp8mixed transformer | 30 GB | 40 | offloader |
+| `comfy-qwen-image-edit-2511-lightning` | The same with the Lightning LoRA | 31 GB | 4 | offloader |
+| `comfy-qwen-image-edit-2511-quality` | Qwen-Image-Edit-2511 on ComfyUI's bf16 transformer: the same layout as fp8mixed for a seed, other fine details | 51 GB | 40 | offloader |
+| `comfy-qwen-image-edit-2511-quality-lightning` | The same with the Lightning LoRA | 51 GB | 4 | offloader |
 
 ## Text-to-video
 
