@@ -650,18 +650,18 @@ the case list either way: MiniMax H3 wants a GPU that holds it, so `modal.sh run
 B200 containers (`gpu_b200`), and a plain run stays on the image engines.
 
 `--comfy <dir>` also runs each comfy engine through a ComfyUI install (`test/comfy.py`: the
-template graph, its files from the engine's `COMFY` declaration), alternating with turbo, each
-repeat swapping which goes first, so neither always reads the files cold. With one repeat the first
-side still reads them cold, so an engine whose model streams off the Volume in its first step (the
-Qwen-Image-Edit-2511 pair) is recorded and checked with `--warmup`. ComfyUI's time runs from its
-server's launch to the image it returns, started with the flags its engine's graph asks for
-(`comfy.py args`: `--bf16-text-enc` for comfy-minimax-h3-quality), and `--disable-pinned-memory`
-when turbo runs without the pinned copy (`OFFLOADER_DISABLE_PINNED_MEMORY=1`, the B200 containers).
-It compares the two, a video's frames and sound decoded (its metadata differs);
-`--comfy-only <dir>` runs ComfyUI alone, for a re-sync of the vendored ComfyUI. ComfyUI's progress
-bar shifts its start after the second step (`model_trange`), so its sampling is timed by the same
-stamps, from the bar's `0/N` to its `N/N`. `test/README.md` has the usage and
-`doc/test-suite-plan.md` the design.
+template graph, its files from the engine's `COMFY` declaration, its BASE's folded in), alternating
+with turbo, each repeat swapping which goes first, so neither always reads the files cold. With one
+repeat the first side still reads them cold, so an engine whose model streams off the Volume in its
+first step (the Qwen-Image-Edit-2511 family) is recorded and checked with `--warmup`. ComfyUI's
+time runs from its server's launch to the image it returns, started with the flags its engine's
+graph asks for (`comfy.py args`: `--bf16-text-enc` for comfy-minimax-h3-quality), and
+`--disable-pinned-memory` when turbo runs without the pinned copy
+(`OFFLOADER_DISABLE_PINNED_MEMORY=1`, the B200 containers). It compares the two, a video's frames
+and sound decoded (its metadata differs); `--comfy-only <dir>` runs ComfyUI alone, for a re-sync of
+the vendored ComfyUI. ComfyUI's progress bar shifts its start after the second step
+(`model_trange`), so its sampling is timed by the same stamps, from the bar's `0/N` to its `N/N`.
+`test/README.md` has the usage and `doc/test-suite-plan.md` the design.
 
 `test/modal.sh` runs it on Modal L40S GPUs, one container per engine at once. A case runs only for
 an engine installed on the Volume: one that is not ends its container with no case and no error
