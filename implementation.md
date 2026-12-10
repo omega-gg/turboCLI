@@ -374,8 +374,8 @@ answer is derivable.
 | `comfy-flux2-9b-distilled` | BASE = comfy-flux2-9b (scaffold, pipeline); delta: its files + `_build_vae`. ComfyUI's distilled Klein 9B template, file for file: fp8 DiT (`flux-2-klein-9b-fp8`) + fp8-mixed Qwen3-8B TE, loaded by ComfyUI's own models as they are, + BFL's small decoder VAE (`full_encoder_small_decoder`, decoder widths 96/192/384/384, same encoder and latents; BFL layout, remapped by diffusers' `convert_ldm_vae_checkpoint`), ~18 GB; offloader-only. Against ComfyUI at 1024² (seed 42): 48.3 dB, sampling at parity (25.0 s against 25.5 s). **Gated** (DiT + scaffold): install takes an HF token |
 | `comfy-flux3-6b` | FLUX.3 Image Klein (5.6B), its 16-step distilled flow-map checkpoint (no CFG): text-to-image + image-to-image as ComfyUI's distilled templates, file for file: int8 ConvRot DiT + int8 ConvRot Qwen3-VL 4B TE (both ComfyUI's own models on the offloader) + the FLUX.2 VAE shared with comfy-flux2-4b, ~11 GB. **Gated** (FLUX Kommunity License, both BFL repos). its pipeline is flux3-6b's `Flux3Pipe`, the classic face over diffusers' modular FLUX.3 (`Flux3DistilledAutoBlocks`), encoding through ComfyUI's text encoder: an `encode_prompt` the offloader wraps (encode bridge, node boundary, cache; FLUX.3's own 80-token padding is kept, `install_unpadded_encode` only touching an (embeds, mask) pair), a `progress_bar` the runner hooks, the step callback for cancel, `.images`. The transformer is ComfyUI's own model, which the offloader runs behind the pipeline's calls (`{model: "flux3", file, config}`), its `comfy_attention.config` keys keeping ComfyUI's int8 attention. LoRAs bind as in ComfyUI (its FLUX.3 key map, q/k/v LoRAs on thirds of the fused qkv), and by their diffusers names too (`_lora_names`, BFL's table inverted). References at their own size (the pipeline's, up to 4096²), not ~1 MP as `ReferenceMultiLatent` does. No prompt upsampler yet (BFL recommends one: short edit prompts barely edit, in ComfyUI too). The scaffold is a modular repo (`modular_model_index.json`, which `_engine_installed` accepts). Needs diffusers 7ecb1e1+; offloader-only (`doc/comfy-flux3-6b-plan.md`) |
 | `comfy-qwen-image-edit-2511` | the fp8mixed DiT of ComfyUI's template (20.5 GB) + scaled-fp8 Qwen2.5-VL TE, ComfyUI's own models on the offloader (`{model: "qwen_image", ...}`); components span three Comfy-Org repos; the VAE is ComfyUI's own (`comfy_vae`). The edit is ComfyUI's TextEncodeQwenImageEditPlus: each image seen by the TE at about 384² with the prompt and VAE-encoded at about 1024² as a reference (the transformer's `edit`), the references encoded before the text as the node does; then a short loop of its own on the offloader's `comfy_sampler` (KSampler's euler + simple under the template's ModelSamplingAuraFlow(shift 3.1)), VAEDecode and SaveImage. **Offloader-only**. Against ComfyUI (test/comfy.py `qwen_edit`, the 2511 template, Modal L40S, `--warmup`, 2026-12-08) the four 2511 engines are identical, sampling at par: 51.4 s against 51.9, -lightning 11.7 against 11.9, -quality 52.5 against 53.6, -quality-lightning 14.8 against 15.4. Two fixes got there: the reference framed as sd.py frames it (offloader, see its implementation.md), and ComfyUI's sampler, on diffusers' `QwenImagePipeline` and scheduler 37.8 dB (31.0 before the framing). Both recorded in the L40S reference with `--warmup`. Measured on the bf16 transformer (now -quality's): without it the side that runs first reads the transformer cold in its first step (turbo 28.0 s against ComfyUI's 14.8, +89%). Cold, each side in a fresh container: level, 56.8 s from launch to image against 57.9 in one paired run. Both stream the same bytes to the GPU at the Volume's rate (the text encoder's 8 GB in about 8 s, then the transformer's 36 GB over the first step at about 1.4 GB/s), so the first step swings about 1 s either way between runs (turbo 26.0 to 26.9 s, ComfyUI 25.1 to 27.2). Turbo starts faster (7.6 s to its first log line against ComfyUI's 14.9 s server start), then load() takes about 10 s: 8.7 s of it importing diffusers, peft and scipy (see the backend seam), the model setup itself 1.9 s (the transformer mapped 0.3 s, the text encoder built 0.7 s, the LoRA 0.5 s). So the first weight read starts 17.5 s after launch against ComfyUI's 16.2. The Volume is read only from the text encoder's first read, and the transformer only in the first step (read_file_slice, about 25 s); a prefetch from launch lost more in the imports than it saved (see the backend seam). It first gave the input back unedited with blocky artifacts (9.2 dB): the offloader's `load_clip_sd` read the scaled-fp8 Qwen2.5-VL without its scales (no `convert_old_quants`), so the prompt was lost |
-| `comfy-qwen-image-edit-2511-lightning` | BASE = the above; entire delta = one extra COMFY component (the LoRA, `LORA`) + 4 steps. On an RTX A1000 Laptop (4 GB, sm_86: the fp8 dequant emulated, 2026-12-07), indy's splat LoRA recipe (10 steps, 1376x576): about 36 s a step, 411 s cold and 399 s warm from launch to image, ComfyUI v0.46.4 403 s (35.8 s a step); two runs 30.4 dB apart, not bit-exact as on the L40S, and 22.6 dB from the L40S's fp8 image, the same layout. Against ComfyUI v0.46.4 there (test/comfy.py `qwen_edit`, 512, one run a side, turbo first): 29.4 dB, 32.5 to 36.1 once the offloader frames the reference as ComfyUI does: within ComfyUI's own spread there, two of its runs 33.8 dB apart (with part of the model resident, which LoRA-patched weights are requantized follows the free VRAM, see the offloader's implementation.md; two turbo runs differ for the same reason), the same 13.6 s a step from the second on; turbo 79.9 s from launch to image against 114.6, its first step 18.7 s against 26.6 (ComfyUI's "Model Initializing") and no 12 s server start |
-| `comfy-qwen-image-edit-2511-quality` | BASE = comfy-qwen-image-edit-2511; delta: the bf16 DiT (40.9 GB), as comfy-minimax-h3-quality is to comfy-minimax-h3. On indy's splat LoRA recipe (two images, 10 Lightning steps, 1376x576, Modal L40S, 2026-12-07), fp8mixed against bf16: the same layout, lighting and objects, other fine details (22.0 dB: few steps and two LoRAs let the weights' small differences grow); each run reproducible to the bit; a fresh process 45.8 s then 39.5 s warm, against 65.2 and 44.1 |
+| `comfy-qwen-image-edit-2511-lightning` | BASE = the above; entire delta = one extra COMFY component (the LoRA, `LORA`) + 4 steps. On an RTX A1000 Laptop (4 GB, sm_86: the fp8 dequant emulated, 2026-12-07), a splat LoRA recipe (10 steps, 1376x576): about 36 s a step, 411 s cold and 399 s warm from launch to image, ComfyUI v0.46.4 403 s (35.8 s a step); two runs 30.4 dB apart, not bit-exact as on the L40S, and 22.6 dB from the L40S's fp8 image, the same layout. Against ComfyUI v0.46.4 there (test/comfy.py `qwen_edit`, 512, one run a side, turbo first): 29.4 dB, 32.5 to 36.1 once the offloader frames the reference as ComfyUI does: within ComfyUI's own spread there, two of its runs 33.8 dB apart (with part of the model resident, which LoRA-patched weights are requantized follows the free VRAM, see the offloader's implementation.md; two turbo runs differ for the same reason), the same 13.6 s a step from the second on; turbo 79.9 s from launch to image against 114.6, its first step 18.7 s against 26.6 (ComfyUI's "Model Initializing") and no 12 s server start |
+| `comfy-qwen-image-edit-2511-quality` | BASE = comfy-qwen-image-edit-2511; delta: the bf16 DiT (40.9 GB), as comfy-minimax-h3-quality is to comfy-minimax-h3. On a splat LoRA recipe (two images, 10 Lightning steps, 1376x576, Modal L40S, 2026-12-07), fp8mixed against bf16: the same layout, lighting and objects, other fine details (22.0 dB: few steps and two LoRAs let the weights' small differences grow); each run reproducible to the bit; a fresh process 45.8 s then 39.5 s warm, against 65.2 and 44.1 |
 | `comfy-qwen-image-edit-2511-quality-lightning` | BASE = -quality; delta: -lightning's `LORA` + 4 steps |
 | `comfy-krea2-turbo` | both DiT and TE scaled-fp8, both ComfyUI's own models, which the offloader runs behind the pipeline's calls (its "krea2" model), the files loaded as they are; the pipeline encodes through ComfyUI's text encoder as `CLIPTextEncode` does (`_pipeline_class`), unpadded, and LoRAs bind through ComfyUI's own key map (every published naming); the VAE is ComfyUI's own (the offloader's `comfy_vae`); offloader-only; **Gated** (only the scaffold's krea/Krea-2-Turbo, the Comfy-Org weights are open); the scaffold is the scheduler and configs (`doc/comfy-krea2-turbo-plan.md`) |
 | `comfy-krea2-turbo-edit-identity` | BASE = the above, image-to-image; delta = conradlocke's Identity Edit V2 LoRA as a COMFY component (1.83 GB, ComfyUI-native keys; prepended at 1.0) + `Krea2EditPipe` on the base's pipeline: the size snapped down to the stock call's 16 grid, which it requires, the references to the offloader's text encoder with the prompt (the node pack's grounded encode) and to its transformer (`edit`: the pack's pixel fit, VAE encode and edit forward), the subject beside the target by default (`REF_POSITION`, since `aligned` holds the source's pose) and boosted by 2; the denoise is stock (`doc/comfy-krea2-turbo-edit-identity-plan.md`) |
@@ -386,7 +386,7 @@ answer is derivable.
 | `comfy-minimax-h3-image` | MiniMax-H3-Image as ComfyUI's two templates run it, file for file: int8 ConvRot DiT + Qwen3-VL 32B int8 ConvRot TE (both ComfyUI's own models on the offloader, `{model: "minimax_h3_image", ...}`) + the fp16 image VAE, ComfyUI's own too (`comfy_vae`), ~49 GB, ungated. Its pipeline, `ComfyH3Pipe`, is a short loop of its own (MiniMaxH3ImageConditioning, KSampler, VAEDecode): 6 steps, CFG 1 (one pass), euler + simple on the PDD grid the file's metadata declares (`comfy_sampler` reads it off the transformer's file), the schedule passed to the transformer for its heads. An edit's source, at 4 MP on the 32 grid as the edit template sizes it, is `<Picture 1>`: the text encoder sees it at a 1024 short edge, the VAE at a 1024 to 2048 short edge, after the text encoder and before sampling (sized once by the transformer's `edit`, encoded in its `extra_conds`: the H3 VAE sizes its tiles to the free VRAM, and this order gives ComfyUI's images exactly). No prompt expander; an edit renders at the requested size (the template takes the scaled source's). Tested on Modal only, on the 224 GiB container (`modal.sh run --big`); its images run on the 64 GiB one (`--gpu`). MiniMax-H3-Image Community License. Against ComfyUI on the L40S (224 GiB container), images identical at every size, sampling 5.22 s (5.19 s) at 1024², 8.07 s (8.11 s) at 2048², 19.30 s (19.32 s) at 4096²; edits 8.81 (8.76), 12.29 (12.32), 25.94 (26.53). Offloader-only (`doc/minimax-h3-image-plan.md`). `reference=match` (2026-12-06): an input image under the template's 4 MP keeps its size (only a larger one shrinks), the VAE still raising it to a 1024 short edge, so the caller sizes its references; default off, as the template. Six of 0.2 to 0.75 MP at 2816x5632, two LoRAs: sampled in 48 s against 84 (8.0 s a step against 14.0), as faithful by eye. Four seeds of a medium close-up on them, warm: 54 s an image against 91, the armor, the face and the props alike, but one take of four framed wider (full length), the subject a touch smaller in two; the references' face was small (0.75 MP), so a large face reference stays untested. It applies to every reference of a call: a main face reference sent at 4 MP or more is sized as the template does |
 | `minimax-h3` | TYPE `minimax-h3`, MiniMax H3 (33B audio-video DiT, Qwen3-VL 32B TE, video and audio VAEs; no CFG) from MiniMaxAI/MiniMax-H3's diffusers layout, the t2va/fl2va half (`transformer/`, not `transformer_ref/`), ~143 GB, text-to-video + reference-to-video: diffusers' modular `MiniMaxH3Blocks` behind `H3VideoPipe` (as minimax-h3-image's H3Pipe: the text encoder split out behind `encode_prompt`, the denoise bar rerouted), its defaults and limits (50 steps, 5 to 15 s at 24 fps, the first input stretched as the first frame, a second cover-cropped as the last); the frames to 8 bits as ComfyUI's save_to does |
 | `comfy-minimax-h3` | MiniMax H3 as ComfyUI's templates run it (`video_minimax_h3_t2v` / `_i2v`, the Turbo LoRA off), file for file: int8 ConvRot fl2va DiT + Qwen3-VL 32B NVFP4 TE + int8 ConvRot video VAE + fp32 audio VAE (~40 GB), ComfyUI's own models on the offloader (its `minimax_h3` model, two `comfy_vae`, `comfy_sampler` res_multistep/simple at shift 12): MiniMaxH3ImageToVideo (the duration snapped to the 17k+5 grid, the keyframes sized by the node and encoded by the video VAE), RandomNoise, 20 steps on the flat pack of the video and audio latents, VAEDecode + VAEDecodeAudio (its loudness cap), crf 18; with references `video_minimax_h3_r2v`: the int8 ref2va transformer (`transformer_ref`, ~61 GB in all), MiniMaxH3ReferenceToVideo (`MiniMaxH3.reference_to_video`: pictures, `video=` reference videos as its 330-366 take them, the file's soundtrack as `ref_video_audio`, audio), the frames and an audio guide pinned by MiniMaxH3AddGuide (`add_guide`). Against ComfyUI on the L40S at 512², 5 s: identical, sampling −1% (t2v) and +0% (i2v) (`doc/minimax-h3-video-plan.md`) |
-| `comfy-minimax-h3-quality` | BASE = comfy-minimax-h3; delta: Comfy-Org's highest precision files (bf16 DiT and TE, fp16 video VAE, ~98 GB), the TE in bf16 (`--bf16-text-enc`), crf 12; with references the bf16 ref2va file and the beta scheduler (the default `scheduler=` overrides): the base and Ref2VA graphs of the experimental H3 (`msvc/experimental/h3`, `remote/gen.py`), the keyframes as given (gen.py's ImageScale center crop left to the source); identical with that graph in ComfyUI. References on the fl2va transformer instead were tried and dropped: `comfy-minimax-h3-fl2va-quality` and its `-upscale` (ab86963, reverted), its files without `transformer_ref`, identical to ComfyUI's Ref2VA graph with its unet swapped for fl2va's (B200, 5 s at 1376x576: 44.4 dB). On Indy's car shot its takes were crisper and no longer showed Ref2VA's pinned first frame standing out, but glitchier: Ref2VA's take was the better by eye (fine detail counts rain and noise too). A bf16 hybrid, fl2va with ref2va's `adaln_proj` in blocks 25 to 49 (smhfacct's merge), rendered as fl2va. Its transformers swapped for the pruned int8 ConvRot files (the rest its own, 2026-12-04, B200, Indy's car shot, 5 s at 1376x576, `attention=cudnn`): the same take (30.9 dB, by eye only the wet street's reflections a touch dimmer), but no faster, 2.89 s a step against 2.33 and 2:16 against 2:19 from a cold container: the engine keeps bf16 |
+| `comfy-minimax-h3-quality` | BASE = comfy-minimax-h3; delta: Comfy-Org's highest precision files (bf16 DiT and TE, fp16 video VAE, ~98 GB), the TE in bf16 (`--bf16-text-enc`), crf 12; with references the bf16 ref2va file and the beta scheduler (the default `scheduler=` overrides): the base and Ref2VA graphs of the experimental H3 (`msvc/experimental/h3`, `remote/gen.py`), the keyframes as given (gen.py's ImageScale center crop left to the source); identical with that graph in ComfyUI. References on the fl2va transformer instead were tried and dropped: `comfy-minimax-h3-fl2va-quality` and its `-upscale` (ab86963, reverted), its files without `transformer_ref`, identical to ComfyUI's Ref2VA graph with its unet swapped for fl2va's (B200, 5 s at 1376x576: 44.4 dB). On a car shot its takes were crisper and no longer showed Ref2VA's pinned first frame standing out, but glitchier: Ref2VA's take was the better by eye (fine detail counts rain and noise too). A bf16 hybrid, fl2va with ref2va's `adaln_proj` in blocks 25 to 49 (smhfacct's merge), rendered as fl2va. Its transformers swapped for the pruned int8 ConvRot files (the rest its own, 2026-12-04, B200, a car shot, 5 s at 1376x576, `attention=cudnn`): the same take (30.9 dB, by eye only the wet street's reflections a touch dimmer), but no faster, 2.89 s a step against 2.33 and 2:16 against 2:19 from a cold container: the engine keeps bf16 |
 | `comfy-minimax-h3-upscale` | BASE = comfy-minimax-h3; delta: reference-to-video only, the community MiniMax H3 Latent Upscaler (3D)'s file (`upscaler` role, LBH-123-AI's repo, ~0.7 GB), 8 steps, `UPSCALE`, `check` requiring `latent=`: a take's latents (`latent=save`), the request made of its saved settings (`core._take`), enlarged by the node's network (offloader `minimax_h3_upscaler`), then refined by the base pipe at the output size, denoise 0.45 (`REFINE_DENOISE`; option `denoise=` 0 to 1 in its place, `OPTIONS` declaring the range `(0.0, 1.0)`, which core checks as a number (`_options.allowed`); 0 skips the refine and decodes the enlarged take, as ComfyUI's BasicScheduler gives no sigmas at 0; run on a B200 since, 2026-12-04: with `source=` alone, `scale=1` and `latent=save`, an encode and a decode), the take's inputs re-applied, its audio latent decoded as it is: the experimental H3's `--from-latent --hires 2`; `scale=1` (`OPTIONS`) renders it at the take's own size, the upscaler skipped (the latent already the target's shape), and a prompt given replaces the take's: the same take, its motion kept, its fine detail redrawn; such a take goes to a 2x as any (`_take`: the upscale engine's own takes accepted, their latent=, scale and denoise left out) |
 | `comfy-minimax-h3-quality-upscale` | BASE = comfy-minimax-h3-quality; the same delta, for its takes |
 | `comfy-minimax-h3-fizgig` | BASE = comfy-minimax-h3; delta: text-to-image + image-to-image, a still as ComfyUI-Fizgig-H3-Still renders it (shootthesound's node pack, MIT, @ 10d5171, `test/comfyui.sh` installs it): the 8 MP workflow without its Turbo LoRA, 50 steps, the base's transformers (fl2va, and ref2va for `reference=match`), text encoder and video VAE (~60 GB, no audio VAE). The base's pipe on no duration: FizgigH3StillLatent's one video latent frame (and two audio ones, sampled and dropped, `own` skipping the audio VAE), er_sde + simple (`load`'s `sampler`); input images MiniMaxH3ReferenceToVideo's `<Picture n>` on the fl2va transformer, as the edit workflow, each stretched to the output's size (`_scale`, its AILab_ImageResize; ImageScale in the reference graph). FizgigH3StillDecode, a lone latent decoded as five copies and its fourth frame kept, is ComfyUI v0.46.4's own VAEDecode (`vae.py:1000-1012`): no offloader change. Against ComfyUI on the L40S at 1024² (`--warmup`): identical, sampling 10.74 s (10.86 s) t2i, 24.01 s (24.28 s) i2i. An edit at 2688x1120 (2026-12-04, an original explorer into a temple): a cinematic wide shot, but the subject turned away, the source a casting reference; comfy-minimax-h3-image kept her face and props, more photographic, in 15 s against 1:20. Its text to image is where it shines (`doc/minimax-h3-fizgig-plan.md`). `reference=match` (2026-12-04) is the community's reference workflows: ref2va, each reference at its own shape (`extra_key` picks the transformer, the base's `load` takes it as `ref`), "match" as the offloader sizes them; an image engine's declared options reach its pipe as a video's do (`core.py`). four references of 0.2 to 0.7 MP at 4096x1536, 18 steps of er_sde + beta: sampled in 15 s on the B200 (cudnn) |
@@ -413,6 +413,195 @@ What was not good:
 
 Untested: a 768-row take (IC's training size), its 4-step sampler, and NVIDIA's own CLI on the
 same take, which would tell a gap in the port from IC itself.
+
+**Not adopted: the LMS / Sharpness LoRA** (Alissonerdx/Minimax-H3-ComfyUI,
+`minimax_h3_lms_v1.0_r64`, 2026-12-08, read only). A ref2va LoRA (rank 64, full-width AdaLN)
+that re-renders a take with the take as a guide over every frame (MiniMaxH3AddGuide at frame 0),
+8 steps under a 4-step turbo LoRA. It is a second pass over a take, as the upscale engines are,
+and IC's Sharp already over-sharpened skin, so it was left out. turboCLI's guides pin frames
+and audio only, so it would need a whole-take guide.
+
+**Not adopted: fal's Realism People LoRA** (fal/MiniMax-H3-Realism-People-LoRA, rank 32, attention
+only, 131 MB, trained on fl2va for text to video). It needs no code: `loras=` takes it, and on
+comfy-minimax-h3-quality's bf16 ref2va all 104 patches apply. A fedora take with
+`in_fedora.png` as an image reference (2026-12-08, B200, 1376x576, 5 s, 20 steps, seed
+1791222669, `attention=cudnn`, the trigger word `r34l1sm` in both prompts, `h3in/realism.sh`):
+the same shot and performance, the sampling unchanged (2.33 s a step); with it, the skin a little
+less glossy, its creases and stubble a little more defined, but the take worse by eye: the face
+drifts from the reference (narrower eyes, more generic features) and the picture is flatter and
+dimmer. The voice degrades too, the same words and loudness (−17.8 LUFS against −18.4) but its
+harmonics smeared and the noise floor 3 dB higher: H3's video and audio share the attention it
+patches. A LoRA trained on other people pulls a referenced face toward them.
+
+**Later: the Fun ControlNet Union 2.0** (alibaba-pai's, in Comfy-Org/MiniMax-H3's
+`model_patches/`, 2026-12-08, read only). A control video (depth, pose, canny, a 3D blockout's
+render) sets the camera and the motion, the prompt and references the look. ComfyUI 0.46.4 has it
+(`comfy/ldm/minimax/controlnet.py`, `MiniMaxH3FunControlNetApply` and its patch in
+nodes_minimax_h3.py:427-631, the loader in nodes_model_patch.py:306-336): 10 control blocks
+added to the video tokens after base blocks 0, 5 ... 45. Both 2.0 files (bf16 8.4 GB, int8
+4.5 GB) are `adaln_basis`, the pruned form, which the engines' pruned transformers match
+(`init_stream` refuses a full-width base). The vendored model.py honors `patches_replace`, so
+the offloader would vendor controlnet.py and mirror the patch; turboCLI a `control=<video>` input
+(dropped 2026-12-09: the takes below trade the picture for the camera).
+Higgsfield's Blender workflow on Seedance 2.5 is the same idea without a control net (2026-12-09,
+@adilinthewild's blog): a greybox viewport render, 1920x1080 at 24 fps, 30 s, given as a
+reference video, "SOLE authority for camera and timing", over a video-to-video pass, with stills
+for the characters and the place, and a prompt that names each proxy (a red box the hero, its red
+face the way he faces) and every beat to the half second. Its use case 1 on
+comfy-minimax-h3-quality with the previz as `video=` (2026-12-09, `h3in/blocking.sh`, B200, 10 s
+at 1344x768, the previz cut to 512x288: a reference is never enlarged, and at its 1344x768 canvas
+a 15 s previz doubled the sequence; 12.55 s a step, 6 min, about $0.80; the prompt in the six
+sections of the ref guide, `[reference generation]`, the box mapped to the Hero, the camera path
+in the guide's vocabulary): the shot's outline kept, a frontal approach, an arc behind him, a rear
+view down the gates with the six ninjas (one on a lintel) and the first attack, one take, the
+looks of the three stills held; the camera not frame-aligned, the arc a second early, the high
+rear angle and its push in lost. `h3in/blocking_score.py` (camera motion by tracked corners and
+RANSAC, take against previz) gives pan r −0.09, zoom −0.04, roll +0.16 against Seedance 2.5's
++0.93, +0.55, +0.32 over the same 10 s: a `video=` reference guides the shot, it does not pin the
+camera; that takes the control net, at 5 to 15 s. Its control from a previz without its Blender
+scene is a depth video: Depth Anything V2 frame by frame flickers (each frame its own range,
+whole-frame brightness swings of 19 to 21 levels where the camera holds), a range smoothed over
+a second halves that; Video Depth Anything Small (Apache-2.0, `h3in/blocking_depth.sh`, 39 s on
+an L40S) cuts the frame-to-frame change three to five times, normalized once over the video.
+A scene's own Z or Mist pass needs none of it. That depth through the 2.0 bf16 patch in stock
+ComfyUI (2026-12-09, `h3in/blocking_control.sh`: test/comfy.py's quality Ref2VA graph, the three
+stills, MiniMaxH3FunControlNetApply at 1 from 0 to 1, the prompt without `<Video 1>`; B200,
+12.06 s a step, 511 s with the patch's first download, about $1.15): pan r +0.93, zoom +0.39,
+roll +0.27, Seedance's adherence; the approach, the arc on its second and the rear view down the
+corridor where the previz puts them, the looks held. A depth video has no void: the tunnel
+stands from the first frame where the previz is empty. The case for the port above. But by eye
+the rest worse than the `video=` take: about ten ninjas for six, the picture flatter, the sound
+muffled (its noise floor −54 dB against −62, a half of the 200 Hz to 4 kHz energy gone; the
+control adds to the video tokens alone, `control_apply_audio = false`, but the audio shares their
+attention). At strength 0.8 from 0 to 0.7, the H3 + 3D blockout tutorial's: the sound's
+spectrum back, the floor at −58 dB, the camera looser (pan r +0.60, zoom and roll lost), the
+ninjas as many; 307 s, about $0.75; by eye much the better take, the settings to start from.
+alibaba-pai's card runs it on the base `transformer/` (t2va / fl2va, no references; ComfyUI's
+template on ref2va) at 40 steps and scale 1.0. The node fits the control video to the output by
+a center crop (nodes_minimax_h3.py:445, `common_upscale` with "center"), never a stretch: on a
+2.39 canvas a 16:9 depth gives its middle band. 15 s at 1376x576 so (`prompt_control_15s.txt`,
+13.88 s a step, 394 s, about $0.87): pan r +0.35, tilt −0.26, zoom +0.49, roll +0.41 against the
+previz cut to that band; the `video=` take beside it (377 s, about $0.84) pan +0.16, zoom −0.16,
+the blocking lost as at 10 s. By eye both far below Seedance 2.5's first 15 s: in the fight the
+bodies merge and smear from frame to frame, with no weight, where Seedance's keep their shape; 576
+rows against its 1080, and a previz framed for 16:9 cropped top and bottom. Of the two, the
+`video=` take looked the better overall. Likely why, untested: the depth holds the bodies to the
+previz's rigid boxes, where `video=` leaves the model its own motion. Set aside there: the camera
+for the picture. The card's own terms (no references, 40 steps) are no way out: without
+references nothing holds the characters' looks. A slow scene suits `video=` far better: use case
+2's diner (six men at a round table, a 2560x1080 previz, its colored figures one per man), shot
+one alone (the previz cuts at 14.0 s, sent at 512x216), the diner and the five men on screen as
+pictures (the boss off-screen, his picture left out so nothing pulls him in), the four lines as
+`<d>[English] ...</d>` with (S1) to (S4); B200, 14 s at 1376x576, 15.48 s a step, 422 s, about
+$0.94, `latent=save` (`blocking.sh` taking the folder and the pictures since). Each man in his
+previz seat, the teal back wiping the foreground left to right as in the previz, the waitress's
+pour, the frame ending on blue and green, every face held: pan r +0.59 against the tunnel's
+−0.09.
+The tunnel's 15 s on fal for scale (`h3in/blocking_fal.py`, 16:9, the previz's first 15 s at
+1920x1080 as Video 1, the Seedance-style prompt): HappyWan at 720p (about $1.50 at its half-price
+launch rate, output and reference seconds billed) pan r +0.91, zoom +0.63, roll +0.55, above
+Seedance's +0.88, +0.55, +0.33 on the same previz, its beats where Seedance's are; Magi 2 at
+1080p ($1.50, output only, 25 fps) +0.49, +0.44, +0.07, the beats kept, its opening near black.
+The diner on HappyWan for the same comparison (its own prompt, our take's beats
+in its Image/Video wording; the same 6 pictures, the previz's first 14 s at 1280x540; 21:9, 720p,
+14 s): 1470x630, 337 frames, about 12 min from upload to result, $1.40 at the launch rate.
+By eye the closest to the previz of the three: the teal back fills the foreground at 3 s and has
+wiped to frame right by 5.5 s as in the previz, as in Seedance's, where H3's crosses about 2.5 s
+late, at 8 s; the waitress's pour at 10.5 s and the end on blue and green in all three. The pan
+score says otherwise (H3 +0.59, Seedance +0.01, HappyWan -0.30): here the big foreground back
+carries the corners, so the fitted motion is the wipe's as much as the camera's; on this shot the
+score is not a ranking, the sheet is (Desktop/image/h3-blocking/diner).
+Prompt adherence of the three on the diner (frames every second and the
+transcripts, faster-whisper on Modal's CPU since Hugging Face is blocked here): H3 the closest to
+its prompt: every line verbatim, one at a time, each beat in its place (Yellow jabbing the
+tabletop, Purple's glass, steam off the cups, Green in from frame right with his toast, the
+waitress topping up his cup, the boss off-screen, the end on Blue centred and Green right, the old
+man's newspaper, the film look), its misses the boss's line at 8 s over the pour instead of after
+it at 10.5 s and the wipe late against the previz. HappyWan the blocking's timing but not the
+acting or the look: Yellow sits back smiling instead of jabbing, Green there from the start, the
+lines run together from 7 s with no quiet beat, a bright clean image without the 500T grain.
+Seedance (its own, longer 30 s prompt) the wipe, the red shoulder sliding out and the lines, the
+boss too over the waitress, the first two lines rushed into 6.7 s. HappyWan's price is fal's
+launch half: its list rate is $0.10 a second at 720p on output and reference seconds alike, $2.80
+for this take (3.0x our $0.94).
+HappyWan's take judders: its motion steps every 4 frames (in its busiest second 3.6, 1.4, 1.6,
+1.4 px a frame, repeating: the 4th change about 2.5 times the others, a 6 Hz beat), the
+timestamps an even 24 fps and no frame repeated; likely its latents' 4 frames each, the jump at
+each hand-over. H3's motion is even (frame-to-frame unevenness 0.03 of the motion, HappyWan's
+0.55).
+The diner take's 2x without its previz (its latents with the saved
+settings rewritten, the `video=` input dropped, a prompt without `<Video 1>`; no turboCLI change):
+14 s at 2752x1152, 146 s a step, 1,284 s, about $2.85, 131 of 183 GB. Topaz's Iris 3 run on it
+by the user (a 2x to 5504x2304, HEVC at 106 Mb/s): faces crisper (eyes, teeth, a name tag
+readable), the film grain the prompt asked for cleaned away, contrast and saturation up a touch.
+A script renders the whole workflow on the diner as a 139 s explainer (the
+frames composed in Python, piped to the Sky runtime's ffmpeg, the take's sound under its plays, the
+take's and the 2x's turboCLI command lines on their own slides as we ran them, ComfyUI credited for
+the H3 workflow and the offloader, in omega.gg/turbopixel's colors: its #161624 ground, white on
+its #008cdc highlight, its wheat (#f5deb3) accent; one line a slide), with the post's Seedance 2.5
+render and HappyWan's beside the H3 take, each priced, then each full frame with the previz inset.
+No blocking score card (the pan score undersold a take that held its blocking), no URL on screen
+(credits name the post, its author and the blog), the final 2x titled. Seedance's: no file of it in
+the blog, it is cropped from the post's YouTube video (OiULPvTJ-0E at 8:27, a 1204x504 panel over
+its previz, frame for frame with our previz from 507.125 s) into
+a 14 s clip with yt-dlp (pip, ffmpeg from the Sky runtime), its sound
+under the comparison (each track brought to one loudness: the YouTube mix is about 7 dB louder than
+the take). Seedance's price beside ours, at BytePlus's list rates as third-party pages quote them
+(the ModelArk table does not come through a fetch): with a video input $6.40 (720p) and $7.00
+(1080p) per million tokens, width x height x 24 / 1,024 tokens a second, the output and reference
+seconds billed, so a 15 s take with a 15 s reference is about $4.15 at 720p (4.4x our $0.94) and
+$10.20 at 1080p (2.7x our $3.79 with the 2x); resellers quote $0.35 to $0.81 a second at 1080p,
+Higgsfield 105 credits for 15 s at 720p.
+An upscale in windows to
+save on the superlinear cost (2026-12-09, the first 10 s): H3's video latent is a 2-latent head
+for 5 frames, then 5 latents per 17 frames (ComfyUI nodes_minimax_h3.py:50-63), so a window is
+whole blocks behind the take's own head (the take's latents cut there), two
+of 158 frames (6 s to H3) overlapping 68 frames, each 2x on its own B200 (40.5 s a step, 434 and
+458 s), joined in frames, or in 2x latents (the windows' 2x latents,
+then one decode at `scale=1,denoise=0`, 118 s). Aligned to the frame, no jump in the frame-to-frame
+change, but not invisible: at denoise 0.45 each refine redraws its own shot (every 2x, the baseline
+too, about 5.5 levels from the take at 1/16 size: a head a few pixels over, a background figure
+there or not), so the windows disagree in the overlap. The frame crossfade doubles the head and
+dips sharpness 35%; the latent one smears it, a 5% dip, the face soft for half a second. Both
+windows about 11% less sharp than the baseline on either side (the shift a fixed 12, not the
+cause; unexplained).
+And no saving at 10 to 15 s: 13.2 s upscaled for 10 s plus a load per run, about $2.24 against
+about $2.85 for 14 s, more a second. Invisible joins would take windows inside one sampling run,
+their predictions averaged in the overlaps each step (the audio split with the video): an engine
+change. sfumato-ai's tela (a C++/CUDA H3 engine, BUSL-1.1, read 2026-12-09) has them
+("MultiDiffusion", its plain average measured with a seam jump) but no 2x refine, no B200
+(RTX 30 to 50, RTX PRO 6000, DGX Spark only) and no bf16: dense int8 is its best, 4-bit 24.7 dB
+from that. Estimated from specs, the diner take on Modal's RTX PRO 6000 in dense int8 about $0.80
+against $0.94 here, the gain its 21 GB load against 98 (unconfirmed: our int8 on the B200 started
+no faster, 2:16 against 2:19), on the L40S about $1.15; its speed past that is sparse attention
+and skipped steps, a quality trade. Not pursued: at bf16 the B200 is the floor, and the savings
+are in the workflow (upscale only the takes kept, batch takes to load once).
+tela read again 2026-12-10: still no bf16 H3 DiT (its INT8 the oracle its quants are measured
+against, attention fp8 by default), still RTX 30 to 50, RTX PRO 6000 (sm_120) and DGX Spark only,
+BUSL-1.1 (free under $1M of revenue; a hosted inference offer needs a license). New: native
+SeedVR2 (3B, 7B; INT8, the 7B in bf16 too) and RelayVSR upscalers, 1-step restorers rather than
+H3's redraw at 2x. At dense int8 its base take should be near ours (our int8 transformers 30.9 dB
+from bf16, the same take by eye), for about 15% less; its larger speedups (NVFP4 24.7 dB from its
+INT8, Spark sparse attention, reference token pruning, 4-bit or small text encoders) trade
+quality. Not the 2x ($2.85 of the diner's $3.79): it has no H3 redraw at 2x, and SeedVR2
+upscales below ours (tested before, by the user). On an RTX PRO 6000 ($3.39/h) the base take
+would run about 12 min against 7 on the B200; the 2x, compute bound at 4x the tokens, about
+3 to 4x slower than the B200's bf16 for half its price an hour: no saving there either.
+Seedance 2.5 on fal (2026-12-10, the diner like for like): $0.0128 per
+1,000 tokens at 720p with a reference video, about twice BytePlus's list rate: $7.78 for 14 s at
+1470x630 with the 14 s previz, 8.3x our base take.
+The diner's 2x by its log (2026-12-10): 19.5 of its 21.4 min the 8 steps' sampling (91%), the
+load, encode and decode about 2 min (about $0.25): several 2x in one container save that much
+each after the first; a slower Modal GPU saves nothing (the B200 the cheapest compute an hour,
+the 2x needing 131 GB besides). Parallel containers (a batch spread over N B200s) cut the wait,
+not the price; one take over several GPUs (sequence parallel) neither, and is engine work.
+Untested, to decide before any overnight batch on owned cards (an RTX 4090, 24 GB, int8 about
+4x its bf16): the int8 2x (comfy-minimax-h3-upscale) against the bf16 2x of the same latents at
+full size (only its 512 to 1024 identity with ComfyUI was run, 2026-11-23); whether a 15 s 2x
+(about 330k video tokens) fits in 24 GB with the weights streamed (a layer's activations about
+20 to 30 GB unless the feed-forward runs in token chunks); the NVFP4 text encoder against bf16
+(a smaller cold load, a risk to prompt adherence). Estimated from specs: an int8 15 s 2x about
+1.5 to 2.5 h on a 4090, 4 to 6 a card a night; bf16 streamed about 6 to 10 h.
 
 ## The backend seam (runner side)
 

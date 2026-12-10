@@ -265,7 +265,8 @@ reference-to-video comfy-minimax-h3-quality-upscale cuda source=take.mp4 take-2x
 
 The 2x costs more than the take: on a B200, a 5 s take at 1376x576 is about $0.19 and its
 2x about $0.40; at 10 s, $0.40-0.52 and $1.22-1.49 as billed, 3.3-4.3 and 10-12.5 min of B200
-(twice the frames, four times the attention).
+(twice the frames, four times the attention); at 14 s, about $0.94 (with a reference video) and
+$2.85, 7 and 21 min, 131 GB of the B200's 183 for the 2x.
 Upscale only the takes you keep. These are with `attention=cudnn`, which a take passes on to its
 2x with its other options: without it, the 2x's steps take 2.75 times as long. The B200 is the
 cheapest card per video on Modal: a B300's 2x took 226 s against 201, at 14% more a second.

@@ -3,7 +3,7 @@
 ## Context
 
 The H3 video engines do the experiment's FL2VA workflow (text, first and last frames). The
-experiment's Indy take, `msvc/experimental/h3/out/20261005-195354-scope1376-native-c.mp4`
+experiment's fedora take, `msvc/experimental/h3/out/20261005-195354-scope1376-native-c.mp4`
 (`scope_native_c_job.json`), is its other workflow, Ref2VA: the `minimax_h3_ref2va_pruned_bf16`
 transformer, a voice reference read as `<Audio 1>` (`neutral_30s_10s_clean.wav`, 44.1 kHz),
 `MiniMaxH3ReferenceToVideo` (ref_image_size match), the first frame pinned by `MiniMaxH3AddGuide`,
@@ -48,8 +48,8 @@ What ComfyUI runs (v0.45.4, `comfy_extras/nodes_minimax_h3.py`):
   - `guide=<audio>@<seconds>`: an exact recording pinned at that time of the soundtrack;
   - an untagged path is a frame, as today: the first, then the last.
 - With an `image=` or `audio=` the engine runs its Ref2VA workflow, else its FL2VA one; the frames
-  and the guide go with either. The Indy take: `reference-to-video.sh comfy-minimax-h3-quality cuda
-  first=in_fedora.png,audio=voice.wav out.mp4 "..." 5 1376 576 1791222669`.
+  and the guide go with either. The fedora take: `reference-to-video.sh comfy-minimax-h3-quality
+  cuda first=in_fedora.png,audio=voice.wav out.mp4 "..." 5 1376 576 1791222669`.
 - The wrapper converts each path as it does the LoRAs' (keeping the `role=` and `@seconds`);
   usage, README and MANUAL say "input references". No new script, no new mode; text-to-video
   unchanged.
@@ -115,13 +115,13 @@ torch in engines. Commits on request only, no Claude attribution.
 ## Verification (Modal, lean, incremental: one run per failure, ask before step 4)
 
 1. **Locally**: lint; `comfy.audio.resample` and `adapter.load_audio` against ComfyUI's on the
-   Indy wav (bit for bit, ComfyUI's python); the beta schedule against `beta_scheduler`; the
+   fedora wav (bit for bit, ComfyUI's python); the beta schedule against `beta_scheduler`; the
    wrapper and core parsing of `<inputs>` with a fake engine.
 2. **Install** the three ref2va files on Modal (`test/modal.sh install`, CPU, +127 GB).
 3. **Identity at 512x512, 5 s**, one run per side: comfy-minimax-h3 against the r2v template with
    the knight as reference; comfy-minimax-h3-quality against gen.py's Ref2VA graph with the knight
    as first frame, a short voice reference and an audio guide. Both `identical`.
-4. **The Indy take** with comfy-minimax-h3-quality at its own settings (1376x576, 5 s, seed
+4. **The fedora take** with comfy-minimax-h3-quality at its own settings (1376x576, 5 s, seed
    1791222669, `first=in_fedora.png,audio=neutral_30s_10s_clean.wav`): turbo once, next to the
    original B200 clip (same scene and voice, not the same bits: B200, v0.38.0, cuDNN attention).
    Copied to Desktop\image\minimax-h3-video.
@@ -137,8 +137,8 @@ torch in engines. Commits on request only, no Claude attribution.
 - **Identity (step 3)**: comfy-minimax-h3 against the r2v template with the knight as
   reference, and comfy-minimax-h3-quality against gen.py's Ref2VA graph (the knight as first frame,
   a voice reference, an audio guide): both identical. Loading, resampling and the beta schedule
-  are bit for bit ComfyUI's on the Indy voice (step 1).
-- **The Indy take (step 4)**: 13.7 s a step on the L40S, 4.6 on a B200. The experiment loaded
+  are bit for bit ComfyUI's on the fedora voice (step 1).
+- **The fedora take (step 4)**: 13.7 s a step on the L40S, 4.6 on a B200. The experiment loaded
   a node putting cuDNN attention first: with it (`attention=cudnn`, a per-video option that
   replaced a planned separate engine) 2.23 s a step, and the soundtrack bit-identical to the
   experiment's original B200 clip, the picture 45.2 dB from it (37.3 dB with flash, the sound
@@ -149,11 +149,11 @@ torch in engines. Commits on request only, no Claude attribution.
   latents beside it as SaveLatent does, the request's settings in their metadata, as the experiment
   kept them (`.latent` files and a `.json`) for its upscale. A `crop=none|center` option and
   comfy-minimax-h3-quality's center crop were removed: both engines give the node the frames as
-  they are, a frame cropped to the video's proportions beforehand if need be. The Indy take from a
-  pre-cropped frame (2912x1220, rows 206 to 1426) is the same file as from in_fedora.png: AddGuide
-  center-crops it again, 1 row off each edge, onto the region it cut from the original (rows 207 to
-  1425; a 2912x1218 file would lose a column a side).
-- **Cost on a B200** (Indy, cuDNN): 138 s for the first video in a process, 52.5 s for the
+  they are, a frame cropped to the video's proportions beforehand if need be. The fedora take from
+  a pre-cropped frame (2912x1220, rows 206 to 1426) is the same file as from in_fedora.png:
+  AddGuide center-crops it again, 1 row off each edge, onto the region it cut from the original
+  (rows 207 to 1425; a 2912x1218 file would lose a column a side).
+- **Cost on a B200** (fedora, cuDNN): 138 s for the first video in a process, 52.5 s for the
   next, the RAM at 189 GiB (the weights mapped and comfy-aimdo's pinned copy of them).
   `--disable-pinned-memory` (`OFFLOADER_DISABLE_PINNED_MEMORY=1`): 94 s and 51 s, 100 GiB,
   the same videos. `--highvram` (10 GiB once loaded, 140 s cold, other videos) is not

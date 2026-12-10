@@ -55,7 +55,7 @@ INFERENCE = 8  # the refine's steps (gen.py --hires-steps)
 #       0.3 at 0.84 and 0.25 at 0.8 (beta, with references: 0.79 and 0.72): it tells from 0.25
 #       down, and above 0.45 barely (0.6 at 0.94). scale=1 renders the take again at its own size,
 #       the upscaler skipped: its motion kept, its fine detail redrawn (with a new prompt, the
-#       steam, rain and lights reworked; indy's entrance4-rework, 0.5 and 0.65).
+#       steam, rain and lights reworked; a night entrance reworked, 0.5 and 0.65).
 OPTIONS = dict(base.OPTIONS, denoise=(0.0, 1.0), scale=("1", "2"))
 
 UPSCALE = True  # it enlarges its input, as the image upscalers do (check --modes)

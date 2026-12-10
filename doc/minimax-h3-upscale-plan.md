@@ -145,7 +145,7 @@ per step, the latent upscale and the decode apart.
 3. **Small identity on a B200** (~$0.40), turbo against ComfyUI, on comfy-minimax-h3 (its 40 GB
    int8 files load faster than -quality's 98 GB, three cold loads; the same code, the int8
    upscale engine covered too, -quality's identity checked at full size in step 4):
-   - a 512x512, 1 s comfy-minimax-h3 take with `latent=save`, in the Indy workflow (a first
+   - a 512x512, 1 s comfy-minimax-h3 take with `latent=save`, in the fedora workflow (a first
      frame, the knight, and a voice reference);
    - comfy-minimax-h3-upscale on `latent=` alone, to 1024x1024;
    - ComfyUI's graph on the same latents (gen.py's `--from-latent --hires 2`: two LoadLatent,
@@ -154,14 +154,14 @@ per step, the latent upscale and the decode apart.
      stage 1's audio): frames and sound identical. It also runs `latent=save` and `_take` for
      real;
    - both on ComfyUI's default attention (flash), timed: a first read of the speeds.
-4. **The Indy 2x on a B200** (~$1.50), the look, the speed and the cost:
-   - the Indy take again with `latent=save` and `attention=cudnn`, 1376x576;
+4. **The fedora 2x on a B200** (~$1.50), the look, the speed and the cost:
+   - the fedora take again with `latent=save` and `attention=cudnn`, 1376x576;
    - comfy-minimax-h3-quality-upscale on its `latent=`: 2752x1152;
    - ComfyUI's graph of step 3 on the same latents at 2752x1152, with the experiment's
      `cudnn_attention.py` node (cuDNN first, as `attention=cudnn`): compared at full size, and
      turbo's time against it, launch to saved video, the steps, the upscale and the decode;
-   - both copied to Desktop\image\minimax-h3-video, next to `indy_experiment-2x.mp4` (the
-     experiment's approved `20261005-215715-scope1376-native-c-2x-fp16-1pass.mp4`), compared by
+   - both copied to Desktop\image\minimax-h3-video, next to the
+     experiment's approved 2x, `20261005-215715-scope1376-native-c-2x-fp16-1pass.mp4`), compared by
      PSNR and by eye: close, not the same bits (ComfyUI v0.38.0 against v0.45.4);
    - the cold cost, launch to saved video (the experiment measured ~$0.65 for 5 s).
 5. Results into this doc and the offloader's implementation.md.
@@ -181,7 +181,7 @@ Not tested, to keep the spend down (each can be added):
 - **Step 3, small identity** (comfy-minimax-h3, 512x512 1 s, the knight and a voice reference,
   to 1024x1024, default attention): frames and sound identical with ComfyUI's; 49.1 s against
   56.7 s from launch to saved video, about 1.5 s a step on both; about $0.35.
-- **Step 4, the Indy 2x** (comfy-minimax-h3-quality, `attention=cudnn`, 1376x576 to 2752x1152):
+- **Step 4, the fedora 2x** (comfy-minimax-h3-quality, `attention=cudnn`, 1376x576 to 2752x1152):
   - the take with `latent=save` byte-identical to the earlier cuDNN take: saving changes nothing;
   - 201.2 s on both sides from launch to saved video, the steps 19.95 s against 19.88-20.04;
     about $0.40 a cold 2x (the experiment measured about $0.65);
@@ -208,7 +208,7 @@ Not tested, to keep the spend down (each can be added):
   identical with ComfyUI, its sampling 61.82 s against 61.12 (+1%), 99.8 s against 105.7 s from
   launch to saved video. The other H3 engines recorded on turbo alone, their identity with ComfyUI
   measured before.
-- **The card** (the Indy 2x on turbo, cold, Modal's prices): a B300 (Blackwell Ultra, its
+- **The card** (the fedora 2x on turbo, cold, Modal's prices): a B300 (Blackwell Ultra, its
   attention faster on paper) took 226.4 s against the B200's 201.2, the steps 18.14 s against
   19.95 but its start and decode slower; at 14% more a second, about $0.45 against $0.35 of GPU
   time. The B200 stays the cheapest per video; an H200 or smaller card is slower still for its
