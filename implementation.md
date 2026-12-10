@@ -593,13 +593,28 @@ load, encode and decode about 2 min (about $0.25): several 2x in one container s
 each after the first; a slower Modal GPU saves nothing (the B200 the cheapest compute an hour,
 the 2x needing 131 GB besides). Parallel containers (a batch spread over N B200s) cut the wait,
 not the price; one take over several GPUs (sequence parallel) neither, and is engine work.
-Untested, to decide before any overnight batch on owned cards (an RTX 4090, 24 GB, int8 about
-4x its bf16): the int8 2x (comfy-minimax-h3-upscale) against the bf16 2x of the same latents at
-full size (only its 512 to 1024 identity with ComfyUI was run, 2026-11-23); whether a 15 s 2x
-(about 330k video tokens) fits in 24 GB with the weights streamed (a layer's activations about
-20 to 30 GB unless the feed-forward runs in token chunks); the NVFP4 text encoder against bf16
-(a smaller cold load, a risk to prompt adherence). Estimated from specs: an int8 15 s 2x about
-1.5 to 2.5 h on a 4090, 4 to 6 a card a night; bf16 streamed about 6 to 10 h.
+Owned cards (an RTX 4090, 24 GB; a rebuilt RTX 4080 Super, 32 GB), read in the code 2026-12-10.
+The int8 ConvRot layers multiply in int8 on any CUDA card from sm_80: comfy-kitchen's
+`int8_linear` quantizes each activation row on the fly (rotated for ConvRot), then runs a
+CUTLASS int8 GEMM with the dequant fused (cuBLAS int32 as the fallback). On GeForce Ada that is
+about 4x bf16's fp32-accumulate rate; attention stays bf16. NVFP4 has no compute there, so the
+text encoder dequantizes (`get_disabled_quant_formats`). H3's blocks run on every token at once:
+no token chunking in `MLP` (fc1 out to 2x14336, swiglu fused into fc2) nor in the qkv
+projection (comfy/ldm/minimax/model.py). A 14 s 2x is 102 latent frames of 36x86 at patch 2x2,
+about 316k video tokens plus the references'. In bf16 a hidden-wide tensor is then 3.6 GB, so by
+calculation the feed-forward peaks around 31 to 35 GB (the residual, the block's input, fc1's
+19 GB, its activation, the output) and attention around 26 GB. About 104 KB a token: unchunked,
+roughly 8 s of 2x fits 24 GB and 11 to 12 s fits 32 GB, a 14 to 15 s 2x neither. The feed-forward
+in token chunks (exact, it is per token) drops to about 14 GB; attention keeps K and V whole
+(9.6 GB), about 18 to 22 GB with the block's input freed: 32 GB comfortable, 24 GB tight. A base
+take is a quarter of the tokens (79k) and fits either card. The blocks' attention and
+feed-forward weights alone are 19.3B (int8 about 19 GB, bf16 about 39 GB). The B200's 131 GB is
+what the offloader kept resident with room to spare, not the 2x's need.
+Untested: the int8 2x (comfy-minimax-h3-upscale) against the bf16 2x of the same latents at
+full size (only its 512 to 1024 identity with ComfyUI was run, 2026-11-23); the 2x's measured
+peak, to check the calculation; the NVFP4 text encoder against bf16 (a smaller cold load, a risk
+to prompt adherence). Estimated from specs, with the feed-forward chunked: an int8 15 s 2x about
+1.5 to 2.5 h on a 4090 (4 to 6 a card a night), 2.5 to 4 h on a 4080 Super (2 to 4).
 
 ## The backend seam (runner side)
 
