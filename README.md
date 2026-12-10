@@ -18,6 +18,7 @@ thing to do.
 - [Features](feature.md) - turboCLI feature highlights
 - [Dummy](dummy.md) - plain-English introduction, no diffusion background required
 - [Implementation](implementation.md) - architecture and implementation choices, kept up to date
+- [Observation](doc/observation.md) - measures, comparisons and things tried, as recorded
 
 ## Contribute
 

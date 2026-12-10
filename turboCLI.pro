@@ -35,6 +35,7 @@ OTHER_FILES += README.md  \
                doc/mask-tolerance-plan.md \
                doc/minimax-h3-image-plan.md \
                doc/moss-image-plan.md \
+               doc/observation.md \
                doc/reinstall-prune-plan.md \
                doc/seedvr2-plan.md \
                doc/minimax-h3-video-plan.md \
