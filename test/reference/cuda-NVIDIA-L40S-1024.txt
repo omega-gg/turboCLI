@@ -7,10 +7,6 @@ comfy comfy-flux3-6b text-to-image 9f38bda4c76bf52f79dcda1e2d9985a0 9.64 - - 3.8
 comfy comfy-krea2-turbo text-to-image 1721266e201a40b9af61010d72f39314 14.51 - - 8.54 -
 comfy comfy-krea2-turbo-edit-general image-to-image 09a5527f445606a83f83bc032986a3d7 21.21 - - 14.40 -
 comfy comfy-krea2-turbo-edit-identity image-to-image 3249e25b0e2197bae681b4b9a60571bd 20.73 - - 13.93 -
-comfy comfy-minimax-h3-fizgig image-to-image 0ce355f24bfe83c7ca261efefded01e3 44.07 - - 24.28 -
-comfy comfy-minimax-h3-fizgig text-to-image 60663bc0882e5d2148ddc120ccaa2717 30.01 - - 10.86 -
-comfy comfy-minimax-h3-fizgig-turbo image-to-image f85b6c7f8e2ae4339d0ed0e3fb272b26 31.93 - - 13.35 -
-comfy comfy-minimax-h3-fizgig-turbo text-to-image 275a57deb6cb8f055801bdfbe2e1b3ac 28.32 - - 9.31 -
 comfy comfy-minimax-h3-image image-to-image ca54e4860b7eb87aa11d04e3212e28c0 29.28 - - 8.76 -
 comfy comfy-minimax-h3-image text-to-image dad725b38514b7b1c4c5694111de39a7 23.13 - - 5.19 -
 comfy comfy-moss-image image-to-image 37c22ac46d35d889fde456cd73688503 21.01 - - 11.13 -
@@ -36,10 +32,6 @@ turbo comfy-flux3-6b text-to-image 8d16ad241c18d2cd0993205cc1235b09 19.49 10.56 
 turbo comfy-krea2-turbo text-to-image f90c2993ae936f814dbde76ee2e2ce50 21.74 7.24 2.88 8.50 0.89
 turbo comfy-krea2-turbo-edit-general image-to-image f1756bbb3adf188b6aedc1c0024a8f45 31.10 7.07 4.68 15.59 1.31
 turbo comfy-krea2-turbo-edit-identity image-to-image 144f528253ab862edc43cec2c01e7233 30.03 8.84 4.01 13.48 1.24
-turbo comfy-minimax-h3-fizgig image-to-image f68286895db279f741b30f52efc3cd55 41.37 8.83 6.90 24.01 1.60
-turbo comfy-minimax-h3-fizgig text-to-image 8f40ec7f922da017bb48a80085cb96aa 26.86 8.75 5.37 10.74 2.00
-turbo comfy-minimax-h3-fizgig-turbo image-to-image 0de82421f4021bf10383fcc0cf0fdb5d 30.29 7.46 7.56 13.50 1.73
-turbo comfy-minimax-h3-fizgig-turbo text-to-image 9b8a3889e0e9d4fe3f28b9148652beeb 25.76 7.54 6.54 9.39 2.30
 turbo comfy-minimax-h3-image image-to-image b92b08f07e5f14f60f4b61339f4ef1b5 28.32 8.19 10.48 8.81 0.81
 turbo comfy-minimax-h3-image text-to-image 0e72d80699068963317608c11988564b 22.30 8.16 7.55 5.22 1.38
 turbo comfy-moss-image image-to-image 53722c45aeb31a9e312154eba8f0388c 30.47 9.63 6.75 11.17 0.53

@@ -17,8 +17,7 @@ it has: text to image (a fox in a snowy forest), image to image (an edit of
 2048, x8 at 4096, x2 at least) and image to mask (the `mask` engine on
 [old/chest.png](old/chest.png) against [old/courtyard.png](old/courtyard.png), the matte engines on
 the knight). The ESRGAN upscalers have no steps: like a mask, their time is shown, not judged;
-SeedVR2's one step is. ComfyUI's side of MiniMax H3's stills (`comfy-minimax-h3-fizgig` and its
-`-turbo`) runs the Fizgig H3 Still nodes, which `comfyui.sh` installs.
+SeedVR2's one step is.
 
 The video cases are a suite of their own, `--video`, which a plain run leaves out: MiniMax H3
 wants a GPU that holds it, a B200 on Modal (`modal.sh run --video`). Text to video and reference to

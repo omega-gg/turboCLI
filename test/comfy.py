@@ -339,51 +339,6 @@ def h3_image(engine, f, prompt, seed, width, height, image):
     })
 
 
-def h3_still(engine, f, prompt, seed, width, height, image):
-    # ComfyUI-Fizgig-H3-Still's workflows @ 10d5171: h3_still_text_to_image-8MP-NoTurboVersion.json
-    # (comfy-minimax-h3-fizgig, the Turbo LoRA off, 50 steps) or h3_still_text_to_image.json (the
-    # -turbo, the LoRA at 0.38, 20 steps); an edit Edit_Workflow_example.json's, its source
-    # stretched to the output's size by ImageScale in place of AILab_ImageResize, as turbo's:
-    # MiniMaxH3ImageToVideo's conditioning, or MiniMaxH3ReferenceToVideo's with the source as
-    # <Picture 1>, FizgigH3StillLatent, SamplerCustomAdvanced (er_sde, simple, BasicGuider) and
-    # FizgigH3StillDecode.
-    module = declaration(engine)
-
-    graph = loaders(f, "minimax")
-    model = ["1", 0]
-
-    if "lora" in f:
-        graph["4"] = ("LoraLoaderModelOnly", {"model": model, "lora_name": f["lora"],
-                                              "strength_model": module.LORA_STRENGTH})
-        model = ["4", 0]
-
-    conditioning = {"clip": ["2", 0], "vae": ["3", 0], "prompt": prompt, "width": width,
-                    "height": height, "length": 5}
-
-    if image:
-        graph["13"] = ("LoadImage", {"image": image})
-        graph["14"] = ("ImageScale", {"image": ["13", 0], "upscale_method": "lanczos",
-                                      "width": width, "height": height, "crop": "disabled"})
-        graph["6"] = ("MiniMaxH3ReferenceToVideo", dict(
-            conditioning, length=124, ref_image_size="match",
-            **{"ref_images.ref_image_0": ["14", 0]}))
-    else:
-        graph["6"] = ("MiniMaxH3ImageToVideo", conditioning)
-
-    return dict(graph, **{
-        "5": ("RandomNoise", {"noise_seed": seed}),
-        "7": ("KSamplerSelect", {"sampler_name": "er_sde"}),
-        "8": ("BasicScheduler", {"model": model, "scheduler": "simple",
-                                 "steps": module.INFERENCE, "denoise": 1.0}),
-        "9": ("BasicGuider", {"model": model, "conditioning": ["6", 0]}),
-        "10": ("FizgigH3StillLatent", {"width": width, "height": height, "batch_size": 1}),
-        "11": ("SamplerCustomAdvanced", {"noise": ["5", 0], "guider": ["9", 0],
-                                         "sampler": ["7", 0], "sigmas": ["8", 0],
-                                         "latent_image": ["10", 0]}),
-        "12": ("FizgigH3StillDecode", {"samples": ["11", 0], "vae": ["3", 0]}),
-    })
-
-
 def h3_video(engine, f, prompt, seed, width, height, image, duration, ref=False, clip=False,
              latent=None):
     # video_minimax_h3_t2v.json and _i2v.json, the Turbo LoRA off (comfy-minimax-h3), or the base
@@ -492,10 +447,6 @@ GRAPHS = {
     ("comfy-moss-image", "image-to-image"): moss,
     ("comfy-minimax-h3-image", "text-to-image"): h3_image,
     ("comfy-minimax-h3-image", "image-to-image"): h3_image,
-    ("comfy-minimax-h3-fizgig", "text-to-image"): h3_still,
-    ("comfy-minimax-h3-fizgig", "image-to-image"): h3_still,
-    ("comfy-minimax-h3-fizgig-turbo", "text-to-image"): h3_still,
-    ("comfy-minimax-h3-fizgig-turbo", "image-to-image"): h3_still,
     ("comfy-minimax-h3", "text-to-video"): h3_video,
     ("comfy-minimax-h3", "reference-to-video"): h3_video,
     ("comfy-minimax-h3-quality", "text-to-video"): h3_video,

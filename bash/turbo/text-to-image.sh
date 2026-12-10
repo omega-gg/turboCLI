@@ -142,8 +142,6 @@ if [ $# -lt 3 -o $# -gt 12 ] \
     echo "        comfy-qwen-image-2-1-turbo"
     echo "        comfy-moss-image"
     echo "        comfy-minimax-h3-image"
-    echo "        comfy-minimax-h3-fizgig"
-    echo "        comfy-minimax-h3-fizgig-turbo"
     echo ""
     echo "renderer: cpu, cuda, mps"
     echo ""

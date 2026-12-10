@@ -37,8 +37,6 @@ engine: flux2-4b
         comfy-qwen-image-2-1-turbo
         comfy-moss-image
         comfy-minimax-h3-image
-        comfy-minimax-h3-fizgig
-        comfy-minimax-h3-fizgig-turbo
         comfy-qwen-image-edit-2511
         comfy-qwen-image-edit-2511-lightning
         comfy-qwen-image-edit-2511-quality
@@ -184,8 +182,6 @@ engine: flux2-4b
         comfy-qwen-image-2-1-turbo
         comfy-moss-image
         comfy-minimax-h3-image
-        comfy-minimax-h3-fizgig
-        comfy-minimax-h3-fizgig-turbo
 
 renderer: cpu, cuda, mps
 
@@ -228,8 +224,6 @@ engine: flux2-4b
         comfy-qwen-image-2-1-turbo
         comfy-moss-image
         comfy-minimax-h3-image
-        comfy-minimax-h3-fizgig
-        comfy-minimax-h3-fizgig-turbo
         comfy-qwen-image-edit-2511
         comfy-qwen-image-edit-2511-lightning
         comfy-qwen-image-edit-2511-quality
@@ -260,9 +254,6 @@ options: key=value,... both fixes below work against the first input image:
          color matches the result's colors to the input, the detail kept, unless they
          moved over 16 levels (color=<levels> for another limit) or the result
          shows another picture.
-         comfy-minimax-h3-fizgig[-turbo] also takes reference=match, the images at
-         their own shape on the ref2va transformer, as the reference workflows run
-         them (a character sheet), and scheduler=simple|beta, attention=cudnn.
          comfy-minimax-h3-image takes reference=match: an image under 4 MP keeps its
          size instead of growing to it, fewer tokens and a faster sampling.
 
