@@ -106,6 +106,9 @@ and venv-free so they run under the bundled python. `check-model SETTINGS:<engin
 rather than moving the engine into our own folder), `<id> installed|absent` per engine of the
 mode, plus `gated` when its download needs a token (`GATED`) so a host asks before it installs —
 which is why they are queries of their own rather than more output on the installed check.
+`check.sh` calls turboCLI installed only when the install's `.commit` equals its own pin (the
+`commit` build.sh clones too), so an install updated by hand keeps the pinned `.commit`, or a host
+reads turboCLI as not up to date.
 `INFO:<engine>` prints the engine's `DESCRIPTION` and `URL` as `description:` and `url:`,
 installed or not, so a host shows them before it installs one.
 
