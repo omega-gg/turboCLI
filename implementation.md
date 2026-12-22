@@ -302,7 +302,7 @@ lazily (`_resolve`, core.py:110), "so discovery stays cheap and an unused engine
 | `SCAFFOLD` | tiny config-only snapshot spec (`allow_patterns`, no weights); optional, `comfy-esrgan-upscale` reads its file as is |
 | `LORAS` | install-time LoRA list `[{repository, file, revision}]` |
 | `GATED` | `True` when the download needs a Hugging Face token: `check-model ENGINES:` adds `gated`. Declared by each gated engine, not inherited |
-| `DESCRIPTION` | what the engine is about, one string of at most 2 lines (about 180 characters) a host wraps: `check-model INFO:` prints it. Declared by every engine, not inherited |
+| `DESCRIPTION` | what the engine is about, one string of at most 2 lines (about 180 characters) a host wraps: `check-model INFO:` prints it, and engine.md's rows show it word for word, the engine's name linked to its `URL`. Declared by every engine, not inherited |
 | `URL` | the most relevant page: the original model's card (stock and `comfy-` alike), the LoRA's page when the LoRA is the engine's point, the MANUAL's section for an engine with no model. Declared by every engine, not inherited |
 | `loras(params)` | runtime preset hook → `[(filename, weight)]`, may be prompt-dependent |
 | `extra_key(params)` | extra tuple folded into the pipe cache key (core.py:297-301) |
