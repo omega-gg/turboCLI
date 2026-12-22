@@ -33,7 +33,7 @@
 # are not in this set and are never copied.
 _INHERITED = (
     "TYPE", "PIPELINE", "TRANSFORMER", "MODES", "CFG", "INFERENCE",
-    "MODEL", "COMFY", "SCAFFOLD", "LORAS", "UPSCALE", "CRF", "OPTIONS",
+    "MODEL", "COMFY", "SCAFFOLD", "LORAS", "UPSCALE", "ANY_SIZE", "CRF", "OPTIONS",
     "load", "loras", "extra_key", "check", "run",
 )
 

@@ -867,7 +867,15 @@ def generate(params, emit, should_stop=None):
     cfg_name, cfg_value = mod.CFG
     kwargs[cfg_name] = by_mode(cfg_value, mode)
 
-    kwargs.update(engine_options, width=int(params["width"]), height=int(params["height"]))
+    width, height = int(params["width"]), int(params["height"])
+
+    # NOTE: The models render on a 16 pixel grid, which some pipelines refuse a size off. We
+    #       round down to it, as the others do; an engine that renders any size (ANY_SIZE) keeps
+    #       the size it was given.
+    if not getattr(mod, "ANY_SIZE", False):
+        width, height = width // 16 * 16, height // 16 * 16
+
+    kwargs.update(engine_options, width=width, height=height)
 
     # NOTE: The engine turns the duration into frames, on its model's grid.
     if mode in VIDEO_MODES:

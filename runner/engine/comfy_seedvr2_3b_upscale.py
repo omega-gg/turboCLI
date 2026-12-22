@@ -64,6 +64,10 @@ TILED = (512, 128)
 # SeedVR2Preprocess pads to it (nodes_seedvr.py:62-73).
 GRID = 16
 
+# The picture is padded up to the grid and the padding is cropped off the result. So core passes
+# the size asked as it is.
+ANY_SIZE = True
+
 
 def _pipeline_class():
     """ComfySeedVR2Pipe: the template's chain behind the classic pipeline face. Built here so

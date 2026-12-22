@@ -48,6 +48,10 @@ CFG   = ("guidance_scale", 1.0)              # guidance-distilled (H3Pipe ignore
 # One output head per step: the checkpoint samples its 6 sigmas, whatever the step count.
 INFERENCE = 6
 
+# The pipeline works on a canvas of its grid and the result is sized back to the asked size. So
+# core passes that size as it is.
+ANY_SIZE = True
+
 # The diffusers layout only: the repo also carries MiniMax's own transformer and VAE at its root,
 # and their PDD heads file, which this engine does not read.
 MODEL = {

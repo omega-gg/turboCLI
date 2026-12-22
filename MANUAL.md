@@ -116,12 +116,12 @@ output file, and the prompt after it:
 sh image-to-image.sh flux2-4b cuda photo.png night.png "make it night" 1024 1024
 ```
 
-The output has the width and the height you give, rounded down to its grid by an engine that needs
-one (16 pixels for Krea 2's edits and the Qwen engines). References keep their shape and are sized
-by the engine: Qwen-Image Edit and FLUX.2 take them to about one megapixel, Qwen-Image 2.1 to the
-output's area (an image of the output's size goes as it is, so the edit does not shift), FLUX.3
-keeps them at their own size up to 4096x4096, and MiniMax-H3-Image takes them to 4 MP; with
-`reference=match` a smaller one keeps its size.
+The output has the width and the height you give, rounded down to the 16 pixel grid the models
+render on (1080 gives 1072); SeedVR2 and minimax-h3-image keep it as given. References keep their
+shape and are sized by the engine: Qwen-Image Edit and FLUX.2 take them to about one megapixel,
+Qwen-Image 2.1 to the output's area (an image of the output's size goes as it is, so the edit does
+not shift), FLUX.3 keeps them at their own size up to 4096x4096, and MiniMax-H3-Image takes them to
+4 MP; with `reference=match` a smaller one keeps its size.
 
 **Putting an edit back in place.** An edit of part of a picture has to come back where it was,
 and Qwen-Image 2.1 zooms and shifts its result a little, differently for each seed. `align`,
