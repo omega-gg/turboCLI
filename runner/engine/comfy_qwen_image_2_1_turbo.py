@@ -31,6 +31,10 @@ from . import comfy_qwen_image_2_1 as base  # cheap: base imports no torch at to
 ID   = "comfy-qwen-image-2-1-turbo"
 BASE = base.ID
 
+DESCRIPTION = ("Qwen-Image-2.1-Turbo, the 8-step distillation of Qwen-Image 2.1, in int8: "
+               "generates and edits, with RGBA output.")
+URL         = "https://huggingface.co/Qwen/Qwen-Image-2.1-Turbo"
+
 INFERENCE = 8  # Turbo's step count (Comfy-Org's README), the length of SAMPLE_SIGMAS
 
 # The schedule Turbo was distilled for, sampled as is: Qwen-Image-2.1-Turbo's model_index.json

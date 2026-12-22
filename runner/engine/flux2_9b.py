@@ -30,6 +30,10 @@ from . import flux2_4b as base
 ID   = "flux2-9b"
 BASE = base.ID
 
+DESCRIPTION = ("FLUX.2 Klein 9B, the larger Klein: more detail and better prompt following, "
+               "generates and edits, on diffusers' weights.")
+URL         = "https://huggingface.co/black-forest-labs/FLUX.2-klein-9B"
+
 # GATED (above): a host asks for the Hugging Face token before it installs this engine.
 GATED = True
 

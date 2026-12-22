@@ -44,6 +44,9 @@ from . import _comfy  # cheap: no torch at top level
 ID   = "comfy-z-image-turbo"
 TYPE = "z-image"  # speak the offloader seam's vocabulary (same pipeline family as z-image-turbo)
 
+DESCRIPTION = "Z-Image-Turbo from ComfyUI's files: Tongyi's fast 8-step distilled generator."
+URL         = "https://huggingface.co/Tongyi-MAI/Z-Image-Turbo"
+
 PIPELINE    = "diffusers:ZImagePipeline"
 TRANSFORMER = "diffusers:ZImageTransformer2DModel"  # ComfyUI's runs in its place
 

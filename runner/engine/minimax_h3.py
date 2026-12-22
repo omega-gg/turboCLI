@@ -42,6 +42,10 @@
 ID   = "minimax-h3"
 TYPE = "minimax-h3"
 
+DESCRIPTION = ("MiniMax H3, a 33B audio-video generator: 5 to 15 s at 24 fps from a prompt, "
+               "frames or references, on MiniMax's weights.")
+URL         = "https://huggingface.co/MiniMaxAI/MiniMax-H3"
+
 PIPELINE    = "diffusers:MiniMaxH3ModularPipeline"     # behind H3VideoPipe
 TRANSFORMER = "diffusers:MiniMaxH3Transformer3DModel"  # offloader disk-stream meta-load
 

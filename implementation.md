@@ -106,6 +106,8 @@ and venv-free so they run under the bundled python. `check-model SETTINGS:<engin
 rather than moving the engine into our own folder), `<id> installed|absent` per engine of the
 mode, plus `gated` when its download needs a token (`GATED`) so a host asks before it installs —
 which is why they are queries of their own rather than more output on the installed check.
+`INFO:<engine>` prints the engine's `DESCRIPTION` and `URL` as `description:` and `url:`,
+installed or not, so a host shows them before it installs one.
 
 ## The runner package
 
@@ -297,6 +299,8 @@ lazily (`_resolve`, core.py:110), "so discovery stays cheap and an unused engine
 | `SCAFFOLD` | tiny config-only snapshot spec (`allow_patterns`, no weights); optional, `comfy-esrgan-upscale` reads its file as is |
 | `LORAS` | install-time LoRA list `[{repository, file, revision}]` |
 | `GATED` | `True` when the download needs a Hugging Face token: `check-model ENGINES:` adds `gated`. Declared by each gated engine, not inherited |
+| `DESCRIPTION` | what the engine is about, one string of at most 2 lines (about 180 characters) a host wraps: `check-model INFO:` prints it. Declared by every engine, not inherited |
+| `URL` | the most relevant page: the original model's card (stock and `comfy-` alike), the LoRA's page when the LoRA is the engine's point, the MANUAL's section for an engine with no model. Declared by every engine, not inherited |
 | `loras(params)` | runtime preset hook → `[(filename, weight)]`, may be prompt-dependent |
 | `extra_key(params)` | extra tuple folded into the pipe cache key (core.py:297-301) |
 | `load(ctx, params)` | full custom loader, bypasses `_default_load` |

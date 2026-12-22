@@ -32,6 +32,9 @@
 ID    = "mask-birefnet"
 MODES = ("image-to-mask",)
 
+DESCRIPTION = "A subject matte (background removal) with BiRefNet."
+URL         = "https://huggingface.co/ZhengPeng7/BiRefNet"
+
 MODEL = {"kind": "snapshot", "repository": "ZhengPeng7", "model": "BiRefNet",
          "revision": "e2bf8e4460fc8fa32bba5ea4d94b3233d367b0e4"}
 

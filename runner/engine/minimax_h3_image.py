@@ -39,6 +39,10 @@
 ID   = "minimax-h3-image"
 TYPE = "minimax-h3-image"
 
+DESCRIPTION = ("MiniMax-H3-Image, a 33B distilled generator and editor made for 4 to 20 MP, on "
+               "MiniMax's bf16 weights (MiniMax license).")
+URL         = "https://huggingface.co/MiniMaxAI/MiniMax-H3-Image"
+
 PIPELINE    = "diffusers:MiniMaxH3ImageModularPipeline"  # behind H3Pipe
 TRANSFORMER = "diffusers:MiniMaxH3ImageTransformer2DModel"  # offloader disk-stream meta-load
 

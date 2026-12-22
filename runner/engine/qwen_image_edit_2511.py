@@ -29,6 +29,10 @@
 ID   = "qwen-image-edit-2511"
 TYPE = "qwen-image-edit"
 
+DESCRIPTION = ("Qwen-Image-Edit-2511, a 20B model made for editing from reference images, on "
+               "diffusers' weights.")
+URL         = "https://huggingface.co/Qwen/Qwen-Image-Edit-2511"
+
 PIPELINE    = "diffusers:QwenImageEditPlusPipeline"
 TRANSFORMER = "diffusers:QwenImageTransformer2DModel" # offloader disk-stream meta-load
 

@@ -31,6 +31,10 @@
 ID    = "mask-inspyrenet"
 MODES = ("image-to-mask",)
 
+DESCRIPTION = ("A subject matte (background removal) with InSPyReNet, through "
+               "transparent-background.")
+URL         = "https://github.com/plemeri/transparent-background"
+
 MODEL = {"kind": "url", "model": "inspyrenet", "revision": "1.2.12", "file": "ckpt_base.pth",
          "url": "https://github.com/plemeri/transparent-background/releases/download/1.2.12/"
                 "ckpt_base.pth"}

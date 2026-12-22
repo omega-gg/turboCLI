@@ -31,6 +31,10 @@ from . import comfy_krea2_turbo_edit_identity as base  # cheap: base imports no 
 ID   = "comfy-krea2-turbo-edit-general"
 BASE = base.ID
 
+DESCRIPTION = ("Krea 2 Turbo editing from a plain instruction (remove, recolor, relight, "
+               "restyle...), with conradlocke's General Edit V2 LoRA (non-commercial).")
+URL         = "https://huggingface.co/conradlocke/krea2-identity-edit"
+
 GATED = True  # the base's scaffold repo; a variant does not inherit GATED
 
 LORA = "krea2_general_edit_v2.safetensors"

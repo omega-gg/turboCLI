@@ -44,6 +44,10 @@ from . import _comfy  # cheap: no torch at top level
 ID   = "comfy-krea2-turbo-edit-identity"
 BASE = base.ID
 
+DESCRIPTION = ("Krea 2 Turbo restaging a person from a reference photo, with conradlocke's "
+               "Identity Edit V2 LoRA (personal, non-commercial use).")
+URL         = "https://huggingface.co/conradlocke/krea2-identity-edit"
+
 MODES = ("image-to-image",)
 
 GATED = True

@@ -32,6 +32,9 @@ from . import esrgan_upscale as base  # cheap: no torch at top level
 ID    = "comfy-esrgan-upscale"
 MODES = base.MODES
 
+DESCRIPTION = "Real-ESRGAN x4plus from ComfyUI's file: a sharp, fast upscaler; no prompt."
+URL         = "https://github.com/xinntao/Real-ESRGAN"
+
 UPSCALE = base.UPSCALE
 
 run     = base.run

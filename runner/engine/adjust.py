@@ -34,6 +34,11 @@ from importlib import import_module
 ID    = "adjust"
 MODES = ("image-adjust",)
 
+DESCRIPTION = ("Fixes an image against its reference: undoes a zoom and shift, matches the "
+               "colors, or grades toward another picture.")
+URL         = ("https://github.com/omega-gg/turboCLI/blob/master/MANUAL.md"
+               "#adjusting-an-existing-image")
+
 # NOTE: The order they run in: the geometry first.
 STEPS = ("align", "color", "transfer")
 

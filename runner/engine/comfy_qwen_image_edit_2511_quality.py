@@ -29,6 +29,10 @@ from . import comfy_qwen_image_edit_2511 as base  # cheap: no torch at top level
 ID   = "comfy-qwen-image-edit-2511-quality"
 BASE = base.ID
 
+DESCRIPTION = ("Qwen-Image-Edit-2511 on ComfyUI's bf16 transformer: the fp8mixed layout for a "
+               "seed, with finer details.")
+URL         = "https://huggingface.co/Qwen/Qwen-Image-Edit-2511"
+
 COMFY = dict(base.COMFY, components=[
     dict(c, path="diffusion_models/qwen_image_edit_2511_bf16.safetensors")
     if c["role"] == "transformer" else c for c in base.COMFY["components"]])

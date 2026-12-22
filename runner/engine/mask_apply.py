@@ -31,6 +31,10 @@
 ID    = "mask-apply"
 MODES = ("image-apply-mask",)
 
+DESCRIPTION = ("Applies a mask: composites the edit onto its reference, cuts out an alpha, or "
+               "trims. No model, no GPU.")
+URL         = "https://github.com/omega-gg/turboCLI/blob/master/MANUAL.md#masks-and-mattes"
+
 
 def run(ctx, params, emit):
     from PIL import Image, ImageStat

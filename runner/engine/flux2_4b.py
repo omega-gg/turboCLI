@@ -26,6 +26,10 @@
 ID   = "flux2-4b"
 TYPE = "flux2"
 
+DESCRIPTION = ("FLUX.2 Klein 4B, Black Forest Labs' small, fast generator that also edits from "
+               "reference images, on diffusers' weights.")
+URL         = "https://huggingface.co/black-forest-labs/FLUX.2-klein-4B"
+
 PIPELINE    = "diffusers:Flux2KleinPipeline"      # resolved lazily by core on first load
 TRANSFORMER = "diffusers:Flux2Transformer2DModel" # offloader disk-stream meta-load
 

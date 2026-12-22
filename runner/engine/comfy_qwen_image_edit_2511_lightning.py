@@ -32,6 +32,10 @@ from . import comfy_qwen_image_edit_2511 as base  # cheap: base imports no torch
 ID   = "comfy-qwen-image-edit-2511-lightning"
 BASE = base.ID
 
+DESCRIPTION = ("ComfyUI's Qwen-Image-Edit-2511 in 4 steps with lightx2v's Lightning LoRA, on the "
+               "fp8mixed transformer.")
+URL         = "https://huggingface.co/lightx2v/Qwen-Image-Edit-2511-Lightning"
+
 INFERENCE = 4  # the lightning LoRA's design step count (vs the base engine's 40)
 
 # The lightning LoRA reused from ComfyUI's models/loras/. It sits in a plain HF repo -- the file is

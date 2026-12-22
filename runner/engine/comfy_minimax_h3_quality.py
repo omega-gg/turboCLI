@@ -32,6 +32,10 @@ from . import comfy_minimax_h3 as base  # cheap: no torch at top level
 ID   = "comfy-minimax-h3-quality"
 BASE = base.ID
 
+DESCRIPTION = ("MiniMax H3 from ComfyUI's highest precision files (bf16), its text encoder in "
+               "bf16, saved at crf 12.")
+URL         = "https://huggingface.co/MiniMaxAI/MiniMax-H3"
+
 COMFY = dict(base.COMFY, components=[
     {"role": role, "path": path, "filename": path} for role, path in (
         ("transformer",  "diffusion_models/minimax_h3_fl2va_pruned_bf16.safetensors"),

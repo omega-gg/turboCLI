@@ -29,6 +29,10 @@ from . import qwen_image_edit_2511 as base  # cheap: base imports no torch at to
 ID   = "qwen-image-edit-2511-lightning"
 BASE = base.ID
 
+DESCRIPTION = ("Qwen-Image-Edit-2511 in 4 steps with lightx2v's Lightning LoRA, on diffusers' "
+               "weights.")
+URL         = "https://huggingface.co/lightx2v/Qwen-Image-Edit-2511-Lightning"
+
 INFERENCE = 4  # the lightning LoRA's design step count (vs the base engine's 40)
 
 # LoRA applied on load, found inside the model folder (the same file install fetches). "revision"

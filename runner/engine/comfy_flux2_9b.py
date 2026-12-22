@@ -39,6 +39,9 @@ from . import comfy_flux2_4b as base
 ID   = "comfy-flux2-9b"
 BASE = base.ID
 
+DESCRIPTION = "FLUX.2 Klein 9B from ComfyUI's bf16 files: the larger Klein, generates and edits."
+URL         = "https://huggingface.co/black-forest-labs/FLUX.2-klein-9B"
+
 # GATED (above): a host asks for the Hugging Face token before it installs this engine.
 GATED = True
 

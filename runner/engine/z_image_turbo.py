@@ -26,6 +26,10 @@
 ID   = "z-image-turbo"
 TYPE = "z-image"
 
+DESCRIPTION = ("Z-Image-Turbo, Tongyi's fast 8-step distilled generator, photographic, on "
+               "diffusers' weights.")
+URL         = "https://huggingface.co/Tongyi-MAI/Z-Image-Turbo"
+
 PIPELINE    = "diffusers:ZImagePipeline"
 TRANSFORMER = "diffusers:ZImageTransformer2DModel" # offloader disk-stream meta-load
 

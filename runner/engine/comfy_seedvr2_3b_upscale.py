@@ -40,6 +40,10 @@ from . import _comfy  # cheap: no torch at top level
 ID   = "comfy-seedvr2-3b-upscale"
 TYPE = "seedvr2"
 
+DESCRIPTION = ("SeedVR2 3B in int8, a one-step diffusion restorer: it redraws the detail at the "
+               "output size; no prompt.")
+URL         = "https://huggingface.co/ByteDance-Seed/SeedVR2-3B"
+
 TRANSFORMER = "seedvr2"  # ComfyUI's NaDiT, no diffusers class: marks the engine offload-wired
 
 MODES = ("image-to-image",)       # wire values, same as the HTTP API

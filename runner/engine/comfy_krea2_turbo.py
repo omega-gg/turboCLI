@@ -54,6 +54,9 @@ from . import _comfy  # cheap: no torch at top level
 ID   = "comfy-krea2-turbo"
 TYPE = "krea2"  # offloader seam vocabulary (single-stream Krea2 MMDiT family)
 
+DESCRIPTION = "Krea 2 Turbo, a 12B distilled generator in fp8, 8 steps, as ComfyUI runs it."
+URL         = "https://huggingface.co/krea/Krea-2-Turbo"
+
 PIPELINE    = "diffusers:Krea2Pipeline"
 TRANSFORMER = "diffusers:Krea2Transformer2DModel"  # ComfyUI's runs in its place
 

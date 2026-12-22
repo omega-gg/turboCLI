@@ -50,6 +50,10 @@ from . import _comfy  # cheap: no torch at top level
 ID   = "comfy-moss-image"
 TYPE = "moss-image"
 
+DESCRIPTION = ("MOSS-Image SFT in int8, as ComfyUI's templates run it: generates, and edits from "
+               "an instruction with Comfy-Org's edit LoRA.")
+URL         = "https://huggingface.co/OpenMOSS-Team/MOSS-Image-SFT"
+
 PIPELINE    = stock.PIPELINE
 TRANSFORMER = stock.TRANSFORMER  # ComfyUI's runs in its place
 

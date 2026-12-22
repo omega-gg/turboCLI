@@ -36,6 +36,10 @@ from . import comfy_minimax_h3 as base  # cheap: no torch at top level
 ID   = "comfy-minimax-h3-upscale"
 BASE = base.ID
 
+DESCRIPTION = ("A comfy-minimax-h3 take rendered again at twice its size from its latents, with "
+               "the community H3 latent upscaler.")
+URL         = "https://huggingface.co/LBH-123-AI/Minimax_h3_latent_Upscaler"
+
 MODES = ("reference-to-video",)  # wire values, same as the HTTP API
 
 # The upscaler's file, the same 3D file as at the experimental H3's revision (3f941d5).

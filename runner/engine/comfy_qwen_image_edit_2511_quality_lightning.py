@@ -29,6 +29,10 @@ from . import comfy_qwen_image_edit_2511_lightning as lightning
 ID   = "comfy-qwen-image-edit-2511-quality-lightning"
 BASE = base.ID
 
+DESCRIPTION = ("Qwen-Image-Edit-2511 on ComfyUI's bf16 transformer, in 4 steps with lightx2v's "
+               "Lightning LoRA.")
+URL         = "https://huggingface.co/lightx2v/Qwen-Image-Edit-2511-Lightning"
+
 INFERENCE = lightning.INFERENCE
 
 COMFY = dict(base.COMFY, components=base.COMFY["components"] + [lightning.LORA])

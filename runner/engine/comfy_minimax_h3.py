@@ -48,6 +48,10 @@ from . import _comfy  # cheap: no torch at top level
 ID   = "comfy-minimax-h3"
 TYPE = "minimax-h3"
 
+DESCRIPTION = ("MiniMax H3 as ComfyUI's templates run it: int8 transformer and video VAE, NVFP4 "
+               "text encoder; text or references to video.")
+URL         = "https://huggingface.co/MiniMaxAI/MiniMax-H3"
+
 PIPELINE    = stock.PIPELINE
 TRANSFORMER = stock.TRANSFORMER  # ComfyUI's runs in its place
 

@@ -29,6 +29,10 @@ from . import comfy_seedvr2_3b_upscale as base  # cheap: no torch at top level
 ID   = "comfy-seedvr2-7b-upscale"
 BASE = base.ID
 
+DESCRIPTION = ("SeedVR2 7B in int8, the one-step restorer with more detail than the 3B; needs "
+               "more memory; no prompt.")
+URL         = "https://huggingface.co/ByteDance-Seed/SeedVR2-7B"
+
 COMFY = dict(base.COMFY, components=[
     {"role": "transformer", "path": "diffusion_models/seedvr2_7b_int8_convrot.safetensors",
      "filename": "diffusion_models/seedvr2_7b_int8_convrot.safetensors"},

@@ -46,6 +46,10 @@ from . import _comfy  # cheap: no torch at top level
 ID   = "comfy-minimax-h3-image"
 TYPE = "minimax-h3-image"
 
+DESCRIPTION = ("MiniMax-H3-Image in int8, as ComfyUI's template runs it: generates and edits up "
+               "to 20 MP, also a strong upscaler.")
+URL         = "https://huggingface.co/MiniMaxAI/MiniMax-H3-Image"
+
 PIPELINE    = stock.PIPELINE
 TRANSFORMER = stock.TRANSFORMER  # ComfyUI's runs in its place
 

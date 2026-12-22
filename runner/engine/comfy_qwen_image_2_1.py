@@ -48,6 +48,10 @@ from . import _comfy  # cheap: no torch at top level
 ID   = "comfy-qwen-image-2-1"
 TYPE = "qwen-image-21"
 
+DESCRIPTION = ("Qwen-Image 2.1, a 7B model in int8 that generates and edits from up to 10 "
+               "references with the same weights, with RGBA output.")
+URL         = "https://huggingface.co/Qwen/Qwen-Image-2.1"
+
 PIPELINE    = "diffusers:QwenImage21Pipeline"
 TRANSFORMER = "diffusers:QwenImage21Transformer2DModel"  # ComfyUI's runs in its place
 

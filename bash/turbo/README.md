@@ -114,7 +114,8 @@ Usage: check
 ### [check-model.sh](check-model.sh) - Check the installed models
 
 ```
-Usage: check-model [engine | MODES:<mode,...> | ENGINES:<mode> | SETTINGS:<engine>]
+Usage: check-model [engine | MODES:<mode,...> | ENGINES:<mode> | SETTINGS:<engine>
+                           | INFO:<engine>]
 
 no argument (or 'list'): list the installed engine id(s)
 
@@ -132,6 +133,9 @@ ENGINES: every engine supporting the mode, with 'installed' or 'absent', and 'ga
 SETTINGS: the run settings an engine was installed with, one 'key: value' per line
           (renderer, dtype, inference, offload, slicing), and 'comfy: <folder>'
           for a comfy engine installed inside an existing ComfyUI
+
+INFO: what an engine is about and its url, 'description: ...' and 'url: ...',
+      installed or not
 ```
 
 ### [server.sh](server.sh) - Start and control the rendering server

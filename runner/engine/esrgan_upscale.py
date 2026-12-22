@@ -38,6 +38,10 @@ from . import _comfy  # cheap: no torch at top level
 ID    = "esrgan-upscale"
 MODES = ("image-to-image",)
 
+DESCRIPTION = ("Real-ESRGAN x4plus: a sharp, fast upscaler that adds no detail the source lacks; "
+               "no prompt.")
+URL         = "https://github.com/xinntao/Real-ESRGAN"
+
 UPSCALE = True
 
 MODEL = {"kind": "url", "model": "RealESRGAN", "revision": "v0.1.0",

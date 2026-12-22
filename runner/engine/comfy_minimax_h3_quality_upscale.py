@@ -30,6 +30,10 @@ from . import comfy_minimax_h3_upscale as upscale
 ID   = "comfy-minimax-h3-quality-upscale"
 BASE = base.ID
 
+DESCRIPTION = ("A comfy-minimax-h3-quality take rendered again at twice its size from its "
+               "latents, on its bf16 files.")
+URL         = "https://huggingface.co/LBH-123-AI/Minimax_h3_latent_Upscaler"
+
 MODES     = upscale.MODES
 INFERENCE = upscale.INFERENCE
 OPTIONS   = upscale.OPTIONS

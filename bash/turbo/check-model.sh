@@ -49,7 +49,8 @@ getSky()
 
 if [ $# -gt 1 ]; then
 
-    echo "Usage: check-model [engine | MODES:<mode,...> | ENGINES:<mode> | SETTINGS:<engine>]"
+    echo "Usage: check-model [engine | MODES:<mode,...> | ENGINES:<mode> | SETTINGS:<engine>"
+    echo "                           | INFO:<engine>]"
     echo ""
     echo "no argument (or 'list'): list the installed engine id(s)"
     echo ""
@@ -67,6 +68,9 @@ if [ $# -gt 1 ]; then
     echo "SETTINGS: the run settings an engine was installed with, one 'key: value' per line"
     echo "          (renderer, dtype, inference, offload, slicing), and 'comfy: <folder>'"
     echo "          for a comfy engine installed inside an existing ComfyUI"
+    echo ""
+    echo "INFO: what an engine is about and its url, 'description: ...' and 'url: ...',"
+    echo "      installed or not"
 
     exit 1
 fi
@@ -107,6 +111,8 @@ case "$engine" in
         python -m runner.check --engines "${engine#ENGINES:}";;
     SETTINGS:*)
         python -m runner.check --settings "${engine#SETTINGS:}";;
+    INFO:*)
+        python -m runner.check --info "${engine#INFO:}";;
     *)
         python -m runner.check --engine "$engine";;
 esac

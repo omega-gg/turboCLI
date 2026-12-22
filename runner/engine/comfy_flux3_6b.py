@@ -45,6 +45,10 @@ from . import _comfy  # cheap: no torch at top level
 ID   = "comfy-flux3-6b"
 TYPE = "flux3"
 
+DESCRIPTION = ("FLUX.3 Image Klein 5.6B in int8, as ComfyUI's distilled templates run it: "
+               "generates and edits from up to 10 references.")
+URL         = "https://huggingface.co/black-forest-labs/flux-3-image-klein"
+
 PIPELINE    = "diffusers:Flux3DistilledModularPipeline"
 TRANSFORMER = "diffusers:Flux3Transformer2DModel"  # ComfyUI's runs in its place
 

@@ -30,6 +30,10 @@ from . import qwen_image_edit_2511_lightning as base
 ID   = "qwen-image-edit-2511-lightning-angles"
 BASE = base.ID
 
+DESCRIPTION = ("Lightning plus fal's Multiple-Angles LoRA: the same scene from another camera "
+               "angle, for prompts starting with <sks>.")
+URL         = "https://huggingface.co/fal/Qwen-Image-Edit-2511-Multiple-Angles-LoRA"
+
 # lightning (inherited) + angles. "angles" only applied for <sks> prompts (see loras()).
 LIGHTNING = base.LIGHTNING
 ANGLES    = "qwen-image-edit-2511-multiple-angles-lora.safetensors"

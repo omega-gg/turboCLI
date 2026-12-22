@@ -50,6 +50,10 @@ from . import _comfy  # cheap: no torch at top level
 ID   = "comfy-flux2-4b"
 TYPE = "flux2"  # speak the offloader seam's vocabulary (same pipeline family as flux2-4b)
 
+DESCRIPTION = ("FLUX.2 Klein 4B from ComfyUI's files: a small, fast generator that also edits "
+               "from reference images.")
+URL         = "https://huggingface.co/black-forest-labs/FLUX.2-klein-4B"
+
 PIPELINE    = "diffusers:Flux2KleinPipeline"
 TRANSFORMER = "diffusers:Flux2Transformer2DModel"  # ComfyUI's runs in its place
 

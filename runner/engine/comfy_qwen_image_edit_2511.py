@@ -48,6 +48,10 @@ from . import _comfy  # cheap: no torch at top level
 ID   = "comfy-qwen-image-edit-2511"
 TYPE = "qwen-image-edit"  # offloader seam vocabulary (same family as qwen-image-edit-2511)
 
+DESCRIPTION = ("Qwen-Image-Edit-2511 as ComfyUI's template runs it, on the fp8mixed transformer: "
+               "editing from reference images.")
+URL         = "https://huggingface.co/Qwen/Qwen-Image-Edit-2511"
+
 PIPELINE    = "diffusers:QwenImagePipeline"
 TRANSFORMER = "diffusers:QwenImageTransformer2DModel"  # ComfyUI's runs in its place
 

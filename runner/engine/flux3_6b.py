@@ -36,6 +36,10 @@
 ID   = "flux3-6b"
 TYPE = "flux3"
 
+DESCRIPTION = ("FLUX.3 Image Klein 5.6B, a 16-step distilled generator that edits from up to 10 "
+               "reference images, on diffusers' bf16 weights.")
+URL         = "https://huggingface.co/black-forest-labs/flux-3-image-klein"
+
 PIPELINE    = "diffusers:Flux3DistilledModularPipeline"  # behind Flux3Pipe
 TRANSFORMER = "diffusers:Flux3Transformer2DModel"        # offloader disk-stream meta-load
 

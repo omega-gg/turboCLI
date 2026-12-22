@@ -79,6 +79,7 @@ To see what is installed, and to take an engine out:
 sh check-model.sh                         # the installed engines
 sh check-model.sh z-image-turbo           # whether this one is installed
 sh check-model.sh SETTINGS:z-image-turbo  # what it was installed with
+sh check-model.sh INFO:z-image-turbo      # what it is about, and its url
 sh remove.sh z-image-turbo
 ```
 

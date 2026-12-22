@@ -32,6 +32,8 @@
 #                                            # and gated when it needs a token
 #   python -m runner.check --settings <name> # the run settings that install recorded, and the
 #                                            # ComfyUI folder a comfy engine was installed inside
+#   python -m runner.check --info <name>     # what an engine is about and its url, installed
+#                                            # or not
 #
 # An engine is "installed" when it has a registry entry AND its referenced files exist: for a stock
 # engine the model dir's index (model_index.json or modular_model_index.json) + every recorded
@@ -59,6 +61,7 @@ def main():
     parser.add_argument("--modes", default=None)
     parser.add_argument("--engines", default=None)
     parser.add_argument("--settings", default=None)
+    parser.add_argument("--info", default=None)
 
     args = parser.parse_args()
 
@@ -93,6 +96,19 @@ def main():
             state = "installed" if _engine_installed(mod) else "absent"
 
             print("%s %s%s" % (eid, state, " gated" if getattr(mod, "GATED", False) else ""))
+
+        sys.exit(0)
+
+    # --info: what an engine is about and the page that tells more, installed or not, so a host
+    # shows them before it installs one. Every engine declares both (not inherited).
+    if args.info is not None:
+        mod = engines.get(args.info)
+
+        if mod is None:
+            sys.exit(1)
+
+        print("description: %s" % mod.DESCRIPTION)
+        print("url: %s" % mod.URL)
 
         sys.exit(0)
 

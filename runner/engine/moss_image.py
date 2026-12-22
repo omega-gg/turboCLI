@@ -39,6 +39,10 @@ import os
 ID   = "moss-image"
 TYPE = "moss-image"
 
+DESCRIPTION = ("MOSS-Image SFT, OpenMOSS's 5B generator, strong at text and layouts, on its "
+               "published bf16 weights.")
+URL         = "https://huggingface.co/OpenMOSS-Team/MOSS-Image-SFT"
+
 PIPELINE    = "pipeline_moss_image:MOSSImagePipeline"     # the repo's own, behind MOSSPipe
 TRANSFORMER = "pipeline_moss_image:MOSSImageTransformer"  # offloader disk-stream meta-load
 

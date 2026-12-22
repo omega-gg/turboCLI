@@ -32,6 +32,10 @@
 ID    = "mask"
 MODES = ("image-to-mask",)
 
+DESCRIPTION = ("A mask of where an edit differs from its reference, as a soft pixel difference or "
+               "grown boxes. No model, no GPU.")
+URL         = "https://github.com/omega-gg/turboCLI/blob/master/MANUAL.md#masks-and-mattes"
+
 
 def run(ctx, params, emit):
     import numpy as np

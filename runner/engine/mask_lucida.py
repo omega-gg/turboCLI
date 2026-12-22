@@ -29,5 +29,9 @@ from . import mask_birefnet as base
 ID   = "mask-lucida"
 BASE = base.ID
 
+DESCRIPTION = ("A subject matte with Lucida, a BiRefNet fine-tune for glass, camouflage, text and "
+               "print.")
+URL         = "https://huggingface.co/egeorcun/lucida"
+
 MODEL = {"kind": "snapshot", "repository": "egeorcun", "model": "lucida",
          "revision": "6ee11122534c8de59402a589d2293c198cfbf848"}

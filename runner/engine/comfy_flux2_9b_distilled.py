@@ -43,6 +43,10 @@ from . import comfy_flux2_9b as base
 ID   = "comfy-flux2-9b-distilled"
 BASE = base.ID
 
+DESCRIPTION = ("FLUX.2 Klein 9B as ComfyUI's distilled template runs it: fp8 with a small "
+               "decoder, lighter and faster than bf16.")
+URL         = "https://huggingface.co/black-forest-labs/FLUX.2-klein-9b-fp8"
+
 # GATED (above): a host asks for the Hugging Face token before it installs this engine.
 GATED = True
 
