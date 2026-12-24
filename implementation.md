@@ -548,8 +548,8 @@ patches use >1 and negative, matching ComfyUI).
    (`video.load_latents`, LoadLatent's read); an engine whose references run on another
    transformer folds their presence into `extra_key`.
    A video takes the options its engine declares (`OPTIONS`, each name and its values; the
-   comfy-minimax-h3 engines' `attention=cudnn`, `scheduler=simple|beta` and `latent=save`, their
-   upscale engines' `denoise=0-1` too, minimax-h3 none), checked before anything loads with the
+   comfy-minimax-h3 engines' `attention=cudnn`, `scheduler=simple|beta`, `latent=save` and
+   `ref_image_size=match|max`, their upscale engines' `denoise=0-1` too, minimax-h3 none), checked before anything loads with the
    references (a third frame or a guide without its seconds refused) and the engine's own limits
    (`check(params)`, minimax-h3's: references alone, no guide), then passed to the pipeline by
    name. `scheduler` replaces the engine's for the generation (simple, or beta for

@@ -61,9 +61,11 @@ CFG   = ("guidance_scale", 1.0)                  # BasicGuider: no CFG (the pipe
 INFERENCE = 20
 
 # The options a video takes (core checks them), each in place of the engine's for that video:
-# cuDNN SDPA first, as the experimental H3 ran ComfyUI, the scheduler, and the latents saved
-# next to the video for a later pass (runner/video.py save_latents).
-OPTIONS = {"attention": ("cudnn",), "scheduler": ("simple", "beta"), "latent": ("save",)}
+# cuDNN SDPA first, as the experimental H3 ran ComfyUI, the scheduler, the latents saved next to
+# the video for a later pass (runner/video.py save_latents), and the reference pictures' size
+# (MiniMaxH3ReferenceToVideo's ref_image_size: the output's area, or up to a 2048 short edge).
+OPTIONS = {"attention": ("cudnn",), "scheduler": ("simple", "beta"), "latent": ("save",),
+           "ref_image_size": ("match", "max")}
 
 # ComfyUI's files as its templates name them, at the root of Comfy-Org's repo (no split_files/).
 COMFY = {
@@ -176,7 +178,7 @@ def _pipeline_class():
         def _generate(self, prompt, image=None, height=768, width=1344, duration=5.0,
                      num_inference_steps=INFERENCE, generator=None, callback_on_step_end=None,
                      references=(), guide=None, scheduler=None, latent=None, take=None,
-                     denoise=None, source=None, **_):
+                     denoise=None, source=None, ref_image_size="match", **_):
             # NOTE: The scheduler option replaces the engine's for this generation; latent=save
             #       returns the sampled latents beside the frames, and the seed they came from.
             #       `take`, a take's latents (LoadLatent), is refined at this size (upscale
@@ -248,7 +250,7 @@ def _pipeline_class():
                 # MiniMaxH3ReferenceToVideo (nodes_minimax_h3.py:259-381): the references
                 # encoded, the prompt with their items, then each frame pinned by AddGuide.
                 items, refs = tf.reference_to_video(references, self.vae, self.audio_vae,
-                                                    width, height, frame_count)
+                                                    width, height, frame_count, ref_image_size)
                 context, tags = self.encode_prompt(prompt, device=device, items=items)
                 keyframes = []
                 for frame, index in zip(pinned, (0, -1)):
