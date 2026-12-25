@@ -594,7 +594,7 @@ SUPERSEDED: a newer request took over, this one was cancelled
 
 Error-handling split: expected/validation failures emit `ERROR:` and return False; unexpected
 exceptions propagate — cli prints the traceback and exits 1, the server logs it and streams it
-into the body (cli.py:82-89, server.py:244-253).
+into the body (cli.py:97-104, server.py:244-253).
 
 ## Caches
 

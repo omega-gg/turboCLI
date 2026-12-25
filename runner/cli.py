@@ -81,7 +81,7 @@ def main():
         "slicing": args.slicing,
     }
 
-    # NOTE: Redirected on Windows, stdout defaults to cp1252, which can't print a Chinese prompt.
+    # NOTE: Windows defaults to cp1252 for redirected output, we need UTF-8 for Chinese prompts.
     sys.stdout.reconfigure(encoding="utf-8")
 
     def emit(line):
