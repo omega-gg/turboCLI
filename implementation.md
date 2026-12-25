@@ -122,13 +122,13 @@ Builds a flat string-valued params dict from 14 argv flags (`cli.py:42-76`; defa
 flags — no shell interpolation; the wrappers pass `--prompt="$1"` in equals form so a prompt
 starting with `-` is not read as a flag (`cli.py:26-28`). Two deliberate orderings:
 
-- `from runner import core` happens **after** argparse (`cli.py:78-80`): importing core runs
+- `from runner import core` happens **after** argparse (`cli.py:90-95`): importing core runs
   offload-backend discovery before torch (below), and deferring it keeps `--help` instant.
 - Exit code is 0 only when `generate` returned True (image saved); an unexpected exception prints
-  `ERROR: <traceback>` and exits 1 (`cli.py:82-89`).
-- Open issue (2026-12-07): on Windows, with stdout redirected (a file, a pipe, Sky's process),
-  Python writes cp1252, so a prompt outside it (Chinese) fails at the `generating` line with a
-  UnicodeEncodeError. `PYTHONIOENCODING=utf-8` gets around it.
+  `ERROR: <traceback>` and exits 1 (`cli.py:97-104`).
+- stdout is reconfigured to UTF-8 before anything prints (`cli.py:85`): on Windows, redirected
+  stdout (a file, a pipe, Sky's process) defaults to cp1252, and a prompt outside it (Chinese)
+  failed at the `generating` line with a UnicodeEncodeError.
 
 Must run from the deployed dir — `backend/` is discovered relative to cwd and `model/`/`engine/`
 are deduced from the runner's own path; the wrappers `cd` there (`cli.py:30-32`).
