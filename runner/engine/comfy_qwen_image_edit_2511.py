@@ -31,16 +31,16 @@
 # offloader (its "qwen_image" model, comfy_vae), their files loaded as they are; the sampler is
 # ComfyUI's too (comfy_sampler). The edit is ComfyUI's TextEncodeQwenImageEditPlus: each image
 # seen by the text encoder at about 384x384 with the prompt, and VAE-encoded at about 1024x1024
-# as a reference for the transformer. The pipeline is the template as a short loop, without
-# diffusers (_pipeline_class): KSampler at euler + simple under ModelSamplingAuraFlow(shift 3.1),
-# then VAEDecode and SaveImage.
+# as a reference for the transformer (its `edit`). The pipeline is a short loop of its own, as
+# the template samples: KSampler at euler + simple under ModelSamplingAuraFlow(shift 3.1), then
+# VAEDecode and SaveImage (_pipeline_class).
 #
 # install:  runner.install --comfy <ComfyUI dir> reuses the three single files (downloading only
-#           the missing ones, each from its own Comfy-Org repo), engine.json into engine/<id>.
-# check:    runner.check treats a COMFY engine installed when engine.json + its files are there.
+#           the missing ones, each from its own Comfy-Org repo) + the scaffold into engine/<id>.
+# check:    runner.check treats a COMFY engine installed when engine.json + its files + scaffold.
 #
-# IMPORTANT (see engine/__init__.py): no torch import at top level, discovery stays cheap. The
-# heavy imports live inside load().
+# IMPORTANT (see engine/__init__.py): no torch/diffusers import at top level, discovery stays
+# cheap. The heavy imports live inside load().
 
 import os
 from . import _comfy  # cheap: no torch at top level
@@ -52,7 +52,8 @@ DESCRIPTION = ("Qwen-Image-Edit-2511 as ComfyUI's template runs it, on the fp8mi
                "editing from reference images.")
 URL         = "https://huggingface.co/Qwen/Qwen-Image-Edit-2511"
 
-TRANSFORMER = "qwen_image"  # ComfyUI's, no diffusers class: marks the engine offload-wired
+PIPELINE    = "diffusers:QwenImagePipeline"
+TRANSFORMER = "diffusers:QwenImageTransformer2DModel"  # ComfyUI's runs in its place
 
 MODES = ("image-to-image",)
 CFG   = ("true_cfg_scale", 1.0)
@@ -73,14 +74,39 @@ COMFY = {
     ],
 }
 
+# The diffusers scaffolding fetched from the Qwen repo: the index and the VAE's config (its latent
+# statistics), no weights. Revision pinned to the stock engine's.
+SCAFFOLD = {
+    "repository": "Qwen",
+    "model": "Qwen-Image-Edit-2511",
+    "revision": "6f3ccc0b56e431dc6a0c2b2039706d7d26f22cb9",
+    "allow_patterns": [
+        "model_index.json",
+        "vae/config.json",
+    ],
+}
+
+
 def _pipeline_class():
     """The template's sampling on ComfyUI's models: TextEncodeQwenImageEditPlus, KSampler through
-    comfy_sampler, VAEDecode and SaveImage. Built here so torch stays out of discovery."""
+    comfy_sampler, VAEDecode and SaveImage. Built here so diffusers stays out of discovery."""
     from types import SimpleNamespace
 
     import torch
+    from diffusers import DiffusionPipeline, QwenImagePipeline
+    from PIL import Image
 
-    class QwenImageEditPipe(_comfy.Pipe):
+    class QwenImageEditPipe(DiffusionPipeline):
+        model_cpu_offload_seq = "text_encoder->transformer->vae"
+
+        def __init__(self, transformer, text_encoder, scheduler, vae):
+            super().__init__()
+
+            self.register_modules(transformer=transformer, text_encoder=text_encoder,
+                                  scheduler=scheduler, vae=vae)
+
+            self._interrupt = False
+
         def encode_prompt(self, prompt, images=(), device=None):
             """The conditioning and its attention mask (None with nothing masked, as ComfyUI's);
             the images go through here so the offloader's cache keys on them too."""
@@ -90,34 +116,67 @@ def _pipeline_class():
 
             return embeds.to(device), None if mask is None else mask.to(device)
 
-        def __call__(self, prompt, height, width, num_inference_steps, image=(), generator=None,
-                     callback_on_step_end=None, **_):
-            # TextEncodeQwenImageEditPlus's order: the references, then the text.
-            refs = [self.transformer.reference(i, self.vae) for i in image]
-            context, mask = self.encode_prompt(prompt, image)
+        def _decode(self, latents, height, width):
+            """process_latent_out (Wan21's, the statistics of the VAE's config), VAEDecode, then
+            SaveImage's 8 bits: each value of the [0, 1] image times 255 and truncated."""
+            config = self.vae.config
+            latents = QwenImagePipeline._unpack_latents(latents, height, width, 8)
+            latents = (latents * torch.tensor(config.latents_std).view(1, -1, 1, 1, 1).to(latents)
+                       + torch.tensor(config.latents_mean).view(1, -1, 1, 1, 1).to(latents))
+
+            images = self.vae.decode(latents, return_dict=False)[0][:, :, 0]
+            images = ((images + 1.0) / 2.0).clamp(0.0, 1.0)
+
+            pixels = (255.0 * images.movedim(1, -1).float().cpu().numpy()).clip(0, 255)
+
+            return [Image.fromarray(p) for p in pixels.astype("uint8")]
+
+        @torch.no_grad()
+        def __call__(self, prompt, image=None, height=1024, width=1024,
+                     num_inference_steps=INFERENCE, generator=None, callback_on_step_end=None,
+                     **_):
+            device = self._execution_device
+
+            if generator is None:
+                generator = torch.Generator()
+                generator.seed()
+            seed = generator.initial_seed()
 
             scheduler = self.scheduler
-            scheduler.set_timesteps(num_inference_steps, device=context.device)
+            scheduler.seed = seed
+            scheduler.set_timesteps(num_inference_steps, device=device)
 
-            x = torch.randn((1, 16, 1, height // 8, width // 8), generator=generator)
-            x = x.to(context.device)
+            # KSampler's noise (sample.py:22-38): the seed's CPU float32 draw over
+            # EmptySD3LatentImage, scaled by a first sigma of 1, in the transformer call's tokens.
+            noise = torch.randn((1, 16, height // 8, width // 8),
+                                generator=torch.Generator().manual_seed(seed))
+            latents = QwenImagePipeline._pack_latents(noise, 1, 16, height // 8, width // 8)
+            latents = latents.to(device)
 
-            with self.progress_bar(total=num_inference_steps) as bar:
-                for i, t in enumerate(scheduler.timesteps):
-                    x = scheduler.step(self.transformer(x, t, context, mask, refs), t, x)[0]
+            img_shapes = [[(1, height // 16, width // 16)]]
 
-                    if callback_on_step_end is not None:
-                        callback_on_step_end(self, i, t, {})
+            images = list(image or [])
 
-                    bar.update()
+            # TextEncodeQwenImageEditPlus's order: the references encoded (edit), then the text,
+            # both released at its node boundary before sampling.
+            with self.transformer.edit(images, self.vae):
+                embeds, mask = self.encode_prompt(prompt, images, device)
 
-                    if self._interrupt:
-                        return SimpleNamespace(images=[])
+                with self.progress_bar(total=len(scheduler.timesteps)) as bar:
+                    for i, t in enumerate(scheduler.timesteps):
+                        v = self.transformer(latents, t[None], embeds, mask, img_shapes)[0]
 
-            x = self.transformer.latent_format.process_out(x)
-            x = self.vae.decode(x, return_dict=False)[0][:, :, 0]
+                        latents = scheduler.step(v, t, latents)[0]
 
-            return SimpleNamespace(images=[_comfy.picture(x)])
+                        if callback_on_step_end is not None:
+                            callback_on_step_end(self, i, t, {})
+
+                        bar.update()
+
+                        if self._interrupt:
+                            return SimpleNamespace(images=[])
+
+            return SimpleNamespace(images=self._decode(latents, height, width))
 
     return QwenImageEditPipe
 
@@ -126,10 +185,11 @@ def load(ctx, params):
     """Build the pipeline of _pipeline_class from ComfyUI's single files, the transformer, the text
     encoder and the VAE as ComfyUI's own models on the offloader, sampling as the template does.
     OFFLOADER-ONLY."""
-    files = _comfy.by_role(ctx.model)  # engine/<id>/, its engine.json
+    scaffold = ctx.model  # engine/<id>/ (scaffolding + engine.json); shared by inheriting variants
+    files    = _comfy.by_role(scaffold)
 
     if ctx.backend is None:
-        engine_id = os.path.basename(os.path.normpath(ctx.model))  # engine/<id> -> <id>
+        engine_id = os.path.basename(os.path.normpath(scaffold))  # engine/<id> -> <id>
         raise RuntimeError("%s requires an offload backend (offload=offloader): ComfyUI's models "
                            "run on it" % engine_id)
 
@@ -144,5 +204,5 @@ def load(ctx, params):
         {"model": "qwen_image", "file": files["transformer"], "config": {}},
         {"model": "qwen_image", "file": files["text_encoder"]},
         {"scheduler": ctx.backend.comfy_sampler("qwen_image", "euler", "simple", shift=3.1),
-         "vae": ctx.backend.comfy_vae(files["vae"], {})},
+         "vae": _comfy.comfy_vae(scaffold, files["vae"], ctx.backend)},
         ctx.dtype, device=ctx.device, lora_files=lora_files or None)
