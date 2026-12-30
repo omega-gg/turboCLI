@@ -570,7 +570,7 @@ def get_pipe(mod, params, emit):
 
 
 def _collect(device):
-    """ComfyUI after a prompt (main.py:405-412): once the result is out, at most every 10 s,
+    """ComfyUI after a prompt (main.py:461-467): once the result is out, at most every 10 s,
     collect garbage and return the allocator's cached memory."""
     global last_collect
 

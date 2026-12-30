@@ -21,8 +21,8 @@
 #==================================================================================================
 
 # A video engine's result written to a file: its frames and its soundtrack, as ComfyUI's
-# CreateVideo and SaveVideo write them (VideoFromComponents.save_to, v0.46.4,
-# comfy_api/latest/_input_impl/video_types.py:283-396): an mp4, H.264 in yuv420p tagged sRGB on
+# CreateVideo and SaveVideo write them (VideoFromComponents.save_to, v0.50.0,
+# comfy_api/latest/_input_impl/video_types.py:284-397): an mp4, H.264 in yuv420p tagged sRGB on
 # BT.709 primaries, the audio in AAC at its own rate. No metadata tags (SaveVideo writes the
 # prompt there), so a file depends on its pictures and sound alone. Beside it, on request, the
 # latents it was decoded from (save_latents). Torch free (PyAV, numpy, safetensors).
@@ -72,7 +72,7 @@ def load_settings(path):
 def save_latents(path, latents, settings):
     """Write a video's latents (float32 arrays: the video's, the audio's) next to the video at
     `path`, <stem>.video.latent and <stem>.audio.latent, as SaveLatent (nodes.py:510-559) writes
-    each latent LTXVSeparateAVLatent splits off (nodes_lt.py:972-1000), for LoadLatent. The
+    each latent LTXVSeparateAVLatent splits off (nodes_lt.py:978-1006), for LoadLatent. The
     metadata, where SaveLatent writes its prompt, holds the request's `settings` as JSON under
     "settings", for a later pass on them. Returns the paths."""
     from safetensors.numpy import save_file
@@ -97,7 +97,7 @@ def save(path, frames, fps, audio=None, rate=None, crf=CRF):
     from av.video.reformatter import ColorPrimaries, ColorRange, ColorTrc
 
     def color(target):
-        # set_video_color_properties for sRGB (video_types.py:313-317): BT.709, limited range.
+        # set_video_color_properties for sRGB (video_types.py:314-318): BT.709, limited range.
         target.color_primaries = ColorPrimaries.BT709
         target.color_trc = ColorTrc.IEC61966_2_1
         target.colorspace = 1  # BT709_NCL

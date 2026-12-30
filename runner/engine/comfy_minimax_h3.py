@@ -283,7 +283,7 @@ def _pipeline_class():
             sampler.set_timesteps(num_inference_steps, device=device, denoise=denoise)
 
             # NOTE: The noise first: the transformer loads with it, as KSampler's does, then
-            #       extra_conds runs on it (samplers.py:1240-1260, 1220-1226).
+            #       extra_conds runs on it (samplers.py:1257-1277, 1231-1237).
             latents = self.prepare_latents(shapes, seed, device)
 
             # NOTE: A take under the noise: CONST's noise_scaling at the first sigma
@@ -310,7 +310,7 @@ def _pipeline_class():
                     if self._interrupt:
                         return SimpleNamespace(videos=[], audio=None, fps=FPS)
 
-            # process_latent_out (model_base.py:2242-2254): the audio back off the video's
+            # process_latent_out (model_base.py:2278-2290): the audio back off the video's
             # schedule, then the pack split into its two latents.
             n = shapes[0][1:].numel()
             latents = latents.float()

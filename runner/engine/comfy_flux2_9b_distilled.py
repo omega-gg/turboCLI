@@ -80,6 +80,7 @@ def _build_vae(scaffold, weight_file, dtype):
     and the latent BatchNorm (which the converter drops) is carried as is. The result equals the
     repo's own diffusers file tensor for tensor (251/251, verified)."""
     import safetensors.torch as safetensors_torch
+    import torch
     from diffusers import AutoencoderKLFlux2
     from diffusers.loaders.single_file_utils import convert_ldm_vae_checkpoint
 
@@ -94,8 +95,10 @@ def _build_vae(scaffold, weight_file, dtype):
     out = convert_ldm_vae_checkpoint(lifted, cfg)
     out.update({k: v for k, v in sd.items() if k.startswith("bn.")})
 
-    vae = AutoencoderKLFlux2.from_config(cfg)
-    vae.load_state_dict(out, strict=True)
+    with torch.device("meta"):  # built empty: the file's tensors are its weights
+        vae = AutoencoderKLFlux2.from_config(cfg)
+
+    vae.load_state_dict(out, strict=True, assign=True)
 
     return vae.to(dtype).eval()
 

@@ -70,7 +70,7 @@ opencv_version="5.0.0.93"
 
 # NOTE: The video modes write their mp4 with PyAV, as ComfyUI does. test/comfyui.sh installs
 #       this pin in ComfyUI too, so both sides encode with one build.
-av_version="19.0.1"
+av_version="19.0.2"
 
 huggingface_hub_version="1.33.0"
 hf_xet_version="1.7.0"
@@ -78,9 +78,9 @@ hf_transfer_version="0.1.9"
 safetensors_version="0.8.0"
 psutil_version="7.2.2"
 
-comfy_aimdo_version="0.6.0"
+comfy_aimdo_version="0.6.2"
 
-comfy_kitchen_version="0.2.41"
+comfy_kitchen_version="0.2.45"
 
 #--------------------------------------------------------------------------------------------------
 # Functions

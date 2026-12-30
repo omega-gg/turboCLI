@@ -150,7 +150,6 @@ def esrgan(engine, f, prompt, seed, width, height, image):
 def seedvr2(engine, f, prompt, seed, width, height, image):
     # utility_seedvr2_{3b,7b}_int8_upscale_image.json at the output size: ImageScale's lanczos in
     # place of the template's scale by multiplier, no color correction, the alpha left out
-    tiled = {"tile_size": 512, "overlap": 128, "temporal_size": 4096, "temporal_overlap": 8}
     return {
         "1": ("UNETLoader", {"unet_name": f["transformer"], "weight_dtype": "default"}),
         "3": ("VAELoader", {"vae_name": f["vae"]}),
@@ -158,10 +157,10 @@ def seedvr2(engine, f, prompt, seed, width, height, image):
         "14": ("ImageScale", {"image": ["13", 0], "upscale_method": "lanczos", "width": width,
                               "height": height, "crop": "disabled"}),
         "15": ("SeedVR2Preprocess", {"resized_images": ["14", 0]}),
-        "16": ("VAEEncodeTiled", dict(tiled, pixels=["15", 0], vae=["3", 0])),
+        "16": ("VAEEncode", {"pixels": ["15", 0], "vae": ["3", 0]}),
         "17": ("SeedVR2Conditioning", {"model": ["1", 0], "vae_conditioning": ["16", 0]}),
         "8": ksampler(seed, 1, ["1", 0], ["17", 0], ["17", 1], ["16", 0]),
-        "11": ("VAEDecodeTiled", dict(tiled, samples=["8", 0], vae=["3", 0])),
+        "11": ("VAEDecode", {"samples": ["8", 0], "vae": ["3", 0]}),
         "12": ("SeedVR2PostProcessing", {"images": ["11", 0], "original_resized_images": ["14", 0],
                                          "color_correction_method": "none"}),
     }

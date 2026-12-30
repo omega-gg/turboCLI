@@ -26,10 +26,10 @@
 # Apache-2.0. No prompt: the text is two embeddings the transformer's file holds.
 #
 # The template (utility_seedvr2_3b_int8_upscale_image): the input resized to the output size
-# (lanczos), SeedVR2Preprocess (RGB, zero padded right and bottom to the 16 grid), VAEEncodeTiled
-# 512/128, SeedVR2Conditioning (the latent and a ones mask), KSampler at 1 step, cfg 1, euler +
-# simple, VAEDecodeTiled 512/128, SeedVR2PostProcessing (cropped back, no color correction). Core
-# puts the input's alpha back, as the template joins it.
+# (lanczos), SeedVR2Preprocess (RGB, zero padded right and bottom to the 16 grid), VAEEncode,
+# SeedVR2Conditioning (the latent and a ones mask), KSampler at 1 step, cfg 1, euler + simple,
+# VAEDecode, SeedVR2PostProcessing (cropped back, no color correction). Core puts the input's
+# alpha back, as the template joins it.
 #
 # OFFLOADER-ONLY: the transformer and the VAE are ComfyUI's own models, which the offloader runs
 # behind the pipeline's calls (its "seedvr2" model, comfy_vae), and so is the sampler
@@ -62,9 +62,6 @@ COMFY = {
     )],
 }
 
-# VAEEncodeTiled and VAEDecodeTiled's tile size and overlap in the template, in pixels.
-TILED = (512, 128)
-
 # SeedVR2Preprocess pads to it (nodes_seedvr.py:62-73).
 GRID = 16
 
@@ -95,7 +92,7 @@ def _pipeline_class():
 
         def _encode(self, image, width, height, device):
             """ImageScale's lanczos to the output size (comfy.utils.lanczos is PIL's on the 8 bit
-            picture), SeedVR2Preprocess's padding, then VAEEncodeTiled: the latent, scaled."""
+            picture), SeedVR2Preprocess's padding, then VAEEncode: the latent, scaled."""
             pixels = np.asarray(image.convert("RGB").resize((width, height), Image.LANCZOS))
 
             x = torch.from_numpy(pixels.astype(np.float32) / 255.0).movedim(-1, 0)
@@ -104,7 +101,7 @@ def _pipeline_class():
             return self.vae.encode(x[None, :, None].to(device) * 2.0 - 1.0).latent_dist.mode()
 
         def _decode(self, latents, width, height):
-            """VAEDecodeTiled and its process_output, cropped back to the output size, then
+            """VAEDecode and its process_output, cropped back to the output size, then
             SaveImage's 8 bits: each value of the [0, 1] picture times 255 and truncated."""
             images = self.vae.decode(latents, return_dict=False)[0][:, :, 0, :height, :width]
             images = images.add(1.0).div(2.0).clamp(0.0, 1.0)
@@ -174,5 +171,5 @@ def load(ctx, params):
         None,
         {"scheduler": ctx.backend.comfy_sampler("seedvr2", "euler", "simple",
                                                 files["transformer"]),
-         "vae": ctx.backend.comfy_vae(files["vae"], {}, TILED)},
+         "vae": ctx.backend.comfy_vae(files["vae"], {})},
         ctx.dtype, device=ctx.device, lora_files=ctx.loras or None)

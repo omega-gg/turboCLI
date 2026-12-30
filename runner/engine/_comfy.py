@@ -45,12 +45,14 @@ def flux2_vae(scaffold, weight_file, dtype):
     diffusers key layout (251/251 keys, identical shapes, verified), so it binds as is.
     `.to(dtype)` leaves the integer bn.num_batches_tracked buffer alone."""
     import safetensors.torch as safetensors_torch
+    import torch
     from diffusers import AutoencoderKLFlux2
 
     cfg = AutoencoderKLFlux2.load_config(os.path.join(scaffold, "vae"))
-    vae = AutoencoderKLFlux2.from_config(cfg)
+    with torch.device("meta"):  # built empty: the file's tensors are its weights
+        vae = AutoencoderKLFlux2.from_config(cfg)
 
-    vae.load_state_dict(safetensors_torch.load_file(weight_file), strict=True)
+    vae.load_state_dict(safetensors_torch.load_file(weight_file), strict=True, assign=True)
 
     return vae.to(dtype).eval()
 
