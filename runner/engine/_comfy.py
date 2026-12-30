@@ -96,8 +96,8 @@ def flux2_vae(scaffold, weight_file, dtype):
 
 def comfy_vae(scaffold, weight_file, backend):
     """ComfyUI's own VAE, the model comfy/sd.py builds for the file, run as sd.py runs it through
-    the offloader's comfy_vae, so it decodes and encodes as ComfyUI does (the Wan VAE engines:
-    comfy-qwen-image-edit-2511, comfy-qwen-image-2-1, comfy-krea2-turbo)."""
+    the offloader's comfy_vae, so it decodes and encodes as ComfyUI does (comfy-qwen-image-2-1,
+    comfy-krea2-turbo)."""
     # z_dim and the latent statistics the pipeline reads.
     with open(os.path.join(scaffold, "vae", "config.json")) as f:
         config = json.load(f)

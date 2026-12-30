@@ -73,6 +73,9 @@ Two fixes got there: the reference framed as sd.py frames it (offloader, see its
 implementation.md), and ComfyUI's sampler, on diffusers' `QwenImagePipeline` and scheduler
 37.8 dB (31.0 before the framing). Both recorded in the L40S reference with `--warmup`.
 
+Without diffusers, on the A1000 at 512², 4 steps and no LoRA: ComfyUI v0.50.0's image to the pixel.
+With the Lightning LoRA there, 27.2 dB, that GPU's spread (see -lightning below).
+
 Measured on the bf16 transformer (now -quality's): without it the side that runs first reads the
 transformer cold in its first step (turbo 28.0 s against ComfyUI's 14.8, +89%). Cold, each side
 in a fresh container: level, 56.8 s from launch to image against 57.9 in one paired run. Both
@@ -474,6 +477,10 @@ comfy-ideogram-4-6 10.3 and 10.9 s against 17.1 and 17.3 s, comfy-flux2-4b 6.2 a
 Without diffusers, comfy-flux2-4b at 1024² on the L40S, one container, a warmup then before and
 after in turn: `model ready` 3.10 and 3.17 s against 6.62 and 5.14, launch to image 5.98 and
 6.05 s against 9.35 and 7.74. The sampling does not change (0.9 s).
+
+comfy-qwen-image-edit-2511-lightning the same way, an edit at 1024²: `model ready` 3.23 and 3.11 s
+against 6.66 and 5.03, launch to image 11.59 and 11.74 s against 14.97 and 13.58, the sampling
+unchanged (5.6 s), the same image to the bit.
 
 Tried and dropped, on comfy-ideogram-4-6: the text encoder built first and its weights pinned in
 a thread while diffusers imports (`model ready` 9.0 s instead of 6.0-6.6, 16.6 s in all against
