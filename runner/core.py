@@ -37,24 +37,25 @@ import importlib
 import importlib.abc
 import importlib.machinery
 import importlib.metadata
-import functools
 import re
 import sys
 import time
 import traceback
 
 # NOTE: diffusers and transformers each scan every installed package's metadata as they import
-#       (packages_distributions, ~1.7 s on Windows); one scan serves both.
-importlib.metadata.packages_distributions = functools.cache(
-    importlib.metadata.packages_distributions)
+#       (~1.7 s on Windows), to turn an import name into its package's. Without the map they look
+#       the import name up, which finds every package we install.
+importlib.metadata.packages_distributions = dict
 
 
 class _LazyModels(importlib.abc.MetaPathFinder, importlib.abc.Loader):
     """diffusers' models/transformers and models/autoencoders packages import every model they
     hold (over a hundred, more each release) where a run uses one or two: their `from .x import
-    Name` lines become a name map instead, each module imported on first use."""
+    Name` lines become a name map instead, each module imported on first use. transformers.models
+    is left empty: it reads all its models' sources for a map transformers itself just made."""
 
-    PACKAGES = ("diffusers.models.transformers", "diffusers.models.autoencoders")
+    PACKAGES = ("diffusers.models.transformers", "diffusers.models.autoencoders",
+                "transformers.models")
 
     def find_spec(self, name, path, target=None):
         if name not in self.PACKAGES:
@@ -79,11 +80,39 @@ class _LazyModels(importlib.abc.MetaPathFinder, importlib.abc.Loader):
         module.__getattr__ = lazy
 
 
-sys.meta_path.insert(0, _LazyModels())
+class _LazyStats(importlib.abc.MetaPathFinder, importlib.abc.Loader):
+    """scipy.stats, which many diffusers schedulers import for their beta sigmas only: imported on
+    first use."""
+
+    def find_spec(self, name, path, target=None):
+        if name != "scipy.stats":
+            return None
+
+        spec = importlib.machinery.PathFinder.find_spec(name, path)
+        self.loader, spec.loader = spec.loader, self
+        return spec
+
+    def exec_module(self, module):
+        def lazy(name):
+            if name.startswith("__"):
+                raise AttributeError("module %r has no attribute %r" % (module.__name__, name))
+
+            del module.__getattr__
+            self.loader.exec_module(module)
+            return getattr(module, name)
+
+        module.__getattr__ = lazy
+
+
+sys.meta_path[:0] = [_LazyModels(), _LazyStats()]
 
 #--------------------------------------------------------------------------------------------------
 # Offload backend discovery -- MUST run before `import torch`
 #--------------------------------------------------------------------------------------------------
+
+# NOTE: torch swaps a few ops for Triton kernels (Linux) that each process sets up again, ~0.5 s
+#       for the one product a text encoder's rotary table takes.
+os.environ.setdefault("TORCH_DISABLE_NATIVE_JIT", "1")
 
 # Optional weight-streaming plug-ins discovered as ../backend/<mode>/ subpackages (relative to
 # cwd, which the wrappers cd into -- the deployed diffusion dir). Each exposes the seam

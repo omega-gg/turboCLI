@@ -414,31 +414,33 @@ and Realism LoRAs, the Fun ControlNet), the previz takes, other services and the
 
 ## The backend seam (runner side)
 
-- **One package scan** — diffusers and transformers each run `importlib.metadata`'s
-  `packages_distributions` as they import; the top of core.py caches it, so one scan serves both
-  (core.py:46-49).
+- **No package scan** — diffusers and transformers each run `importlib.metadata`'s
+  `packages_distributions` as they import, to turn an import name into its package's; the top of
+  core.py makes it an empty map (core.py:44-48) and both look the import name itself up, with the
+  same answers for every package we install.
 - **Models imported on use** — diffusers' `models/transformers` and `models/autoencoders`
   packages import every model they hold (79 and 42 modules) where a run needs one or two;
-  `_LazyModels` (core.py:52-82), a meta path finder, loads them with their `from .x import Name`
+  `_LazyModels` (core.py:51-80), a meta path finder, loads them with their `from .x import Name`
   lines read as a name map, each module imported on first use, so the cost no longer grows with
-  each diffusers release.
-- **peft and scipy stay eager** — the next largest imports on that path, and neither defers
-  cleanly. peft: diffusers' `loaders/lora_base` (every pipeline's LoRA mixin) and
+  each diffusers release. `transformers.models` loads empty the same way: it would read every
+  model's source again for the map transformers has just made of them.
+- **scipy.stats on use** — 14 diffusers schedulers import it for their beta sigmas only.
+  `_LazyStats` (core.py:83-104) gives the module a `__getattr__` that runs it on the first name
+  asked. `importlib.util.LazyLoader` does not work here: a second `import scipy.stats` reads the
+  lazy module's `__spec__`, which loads it.
+- **No Triton kernels in torch** — `TORCH_DISABLE_NATIVE_JIT=1`, set before `import torch`
+  (core.py:113-115): on Linux torch swaps a few ops for Triton kernels that each process sets up
+  again, for one product in a text encoder's rotary table. The images are the same.
+- **peft stays eager** — diffusers' `loaders/lora_base` (every pipeline's LoRA mixin) and
   `hooks/layerwise_casting` `from`-import it at module level, a `from` import runs the module at
-  once, its package
-  `__init__` holds code besides imports (`__version__`, which `peft.config` reads), and
-  `peft.helpers` pulls most of peft anyway; the stock engines need it for their LoRAs. scipy.stats
-  (imported by 14 schedulers for their beta sigmas): under `importlib.util.LazyLoader` it ran
-  during the imports all the same, since a second `import scipy.stats` reads the lazy module's
-  `__spec__` (the import system's initializing check), which loads it, and `single_file_utils`
-  (behind the Qwen VAE's `FromOriginalModelMixin`) imports several of them.
-- **No background prefetch** — reading a comfy engine's files in a thread from launch, so the
-  Volume works while torch and diffusers import, made the run slower: the reads came back faster,
-  but the imports seemingly read the image's files over the link the Volume saturates. Past the
-  imports, the model's own reads already run at the Volume's rate, so there is no idle window
-  left to fill. Measures: [doc/observation.md](doc/observation.md#the-backend-seam).
+  once, its package `__init__` holds code besides imports (`__version__`, which `peft.config`
+  reads), and `peft.helpers` pulls most of peft anyway; the stock engines need it for their LoRAs.
+- **No background prefetch** — reading a comfy engine's weights in a thread while torch and
+  diffusers import slows the imports by what it saves, cold or warm. The weights go straight to
+  VRAM instead when the card holds them all (turbo-offloader's `_finalize_pipe`). Measures:
+  [doc/observation.md](doc/observation.md#the-backend-seam).
 - **Discovery precedes `import torch`** — module-level code at the top of core.py
-  (core.py:84-118): every `backend/<mode>/__init__.py` under cwd is a candidate; the dir name IS
+  (core.py:109-145): every `backend/<mode>/__init__.py` under cwd is a candidate; the dir name IS
   the offload-mode string; `pre_torch_init()` must run before torch initialises (the offloader's
   CUDA allocator hooks can't install afterwards); a failed init is skipped silently. Nothing in
   turboCLI names a specific backend.

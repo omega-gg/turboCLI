@@ -409,10 +409,10 @@ the size of the image: at about one megapixel an image takes seconds to a few mi
 megapixels many times longer. To get a large image, generate around one megapixel and enlarge it
 afterwards.
 
-On a card that holds the whole model, an H200 or a B200 for MiniMax H3, start the server or a
-script with `OFFLOADER_DISABLE_PINNED_MEMORY=1` (or pass `--disable-pinned-memory` to
-`runner.server` or `runner.cli`): the offloader then keeps no pinned copy of the weights in RAM,
-as ComfyUI's flag of that name does. The same images and videos with half the RAM, and a faster
+On a card that holds the whole model, the weights go straight to it, without a pinned copy in RAM
+on the way. `OFFLOADER_DISABLE_PINNED_MEMORY=1` (or `--disable-pinned-memory` to `runner.server`
+or `runner.cli`) rules that copy out altogether, as ComfyUI's flag of that name does, for an H200
+or a B200 running MiniMax H3. The same images and videos with half the RAM, and a faster
 first load: on a B200, `comfy-minimax-h3-quality` peaks at 100 GiB instead of 190 and takes 94
 seconds instead of 138 for its first video. Leave it off on a smaller card, where the weights
 stream to it every step.

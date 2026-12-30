@@ -436,7 +436,8 @@ to prompt adherence). Estimated from specs, with the feed-forward chunked: an in
 ## The backend seam
 
 `importlib.metadata`'s `packages_distributions`, run by diffusers and transformers each as they
-import, takes ~1.7 s on Windows.
+import, takes ~1.7 s on Windows. With an empty map in its place, their 246 `is_*_available`
+answers and package versions stay the same.
 
 `_LazyModels` imports 5 of the 79 transformer modules for comfy-qwen-image-edit-2511. It saves
 about 0.3 s today (cProfile: 0.17 s and 0.14 s, the 3.1 s once charged to the transformer models
@@ -449,6 +450,30 @@ Background prefetch (Modal L40S, cold, 2026-12-07): reading a comfy engine's fil
 from launch made the run slower, 70.4 s launch to image against 61.6 s without it. The reads came
 back faster (the first step 15.9 s against 29.6, encode 6.8 s against 10.7), but launch to the
 first log line went from 7.1 s to 31.0 s, about the time the 44 GB take at 1.4 GB/s.
+
+Startup (Modal L40S, warm, comfy-ideogram-4-6 at 1024², 2026-12-30), launch to image, the image
+the same every time (the first two rows on one machine, the last two on another):
+
+| | launch to image |
+|---|---|
+| before | 17.4-17.7 s |
+| no package scan, `transformers.models` empty, scipy.stats on use | 15.5-16.2 s |
+| and the weights straight to VRAM | 11.9-12.3 s |
+| and torch's Triton kernels off | 11.5-12.2 s |
+
+Launch to `model ready` is about 6 s of it, 1.5 s to the first log line. Encoding takes 1.14 s
+instead of 1.65 without the Triton kernels (three pairs). Cold, the first run of a container went
+from 27.4 s to 20.4 s, on two hosts. The process exits 1.3 to 1.8 s after `Saved:`.
+
+Against ComfyUI, one machine, two runs a side after a warmup, first log line to image:
+comfy-ideogram-4-6 10.3 and 10.9 s against 17.1 and 17.3 s, comfy-flux2-4b 6.2 and 6.9 s against
+11.2 and 11.3 s.
+
+Tried and dropped, on comfy-ideogram-4-6: the text encoder built first and its weights pinned in
+a thread while diffusers imports (`model ready` 9.0 s instead of 6.0-6.6, 16.6 s in all against
+16.6-17.2); torch's `get_source`, which reads the source of every op registered, 0.6 s under
+cProfile and nothing outside it. What is left of the imports is mostly torch (1.7 s on a CPU
+container) and `torch._dynamo` (1.1 s and more), which comfy-kitchen imports, so ComfyUI too.
 
 ## One generation
 
