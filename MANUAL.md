@@ -121,8 +121,17 @@ The output has the width and the height you give, rounded down to the 16 pixel g
 render on (1080 gives 1072); SeedVR2 and minimax-h3-image keep it as given. References keep their
 shape and are sized by the engine: Qwen-Image Edit and FLUX.2 take them to about one megapixel,
 Qwen-Image 2.1 to the output's area (an image of the output's size goes as it is, so the edit does
-not shift), FLUX.3 keeps them at their own size up to 4096x4096, and MiniMax-H3-Image takes them to
-4 MP; with `reference=match` a smaller one keeps its size.
+not shift), FLUX.3 and Ideogram 4.6 keep them at their own size up to 4096x4096, and
+MiniMax-H3-Image takes them to 4 MP; with `reference=match` a smaller one keeps its size.
+
+**Ideogram 4.6.** It takes sizes from 256 to 8192 pixels a side, up to 4096x4096 in all and a
+6:1 ratio, references included. When the output has the first reference's size, the pixels the
+edit left alone come back from that reference. A plain prompt works. The model was trained on JSON
+captions, which place each element and its text and can be given as the prompt:
+
+```sh
+sh text-to-image.sh comfy-ideogram-4-6 cuda poster.png "$(cat caption.json)" 1024 1536
+```
 
 **Putting an edit back in place.** An edit of part of a picture has to come back where it was,
 and Qwen-Image 2.1 zooms and shifts its result a little, differently for each seed. `align`,

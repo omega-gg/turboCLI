@@ -124,6 +124,35 @@ def flux3(engine, f, prompt, seed, width, height, image):
     })
 
 
+def ideogram(engine, f, prompt, seed, width, height, image):
+    # image_ideogram_4_6_text_to_image.json and _image_edit.json, the magic prompt off. As
+    # turbo's, a reference keeps its size and the latent is the output's size.
+    graph = dict(loaders(f, "ideogram4"), **{
+        "4": ("CLIPTextEncode", {"text": prompt, "clip": ["2", 0]}),
+        "5": ("BasicGuider", {"model": ["1", 0], "conditioning": ["4", 0]}),
+        "6": ("KSamplerSelect", {"sampler_name": "euler"}),
+        "7": ("Ideogram4Scheduler", {"steps": 12, "width": width, "height": height, "mu": 1.25,
+                                     "std": 2.25, "alpha": 0.25}),
+        "8": ("RandomNoise", {"noise_seed": seed}),
+        "9": ("EmptyFlux2LatentImage", {"width": width, "height": height, "batch_size": 1}),
+        "10": ("SamplerCustomAdvanced", {"noise": ["8", 0], "guider": ["5", 0],
+                                         "sampler": ["6", 0], "sigmas": ["7", 0],
+                                         "latent_image": ["9", 0]}),
+        "12": ("VAEDecode", {"samples": ["10", 0], "vae": ["3", 0]}),
+    })
+    if image:
+        graph["13"] = ("LoadImage", {"image": image})
+        graph["14"] = ("ReferenceMultiLatent", {"positive": ["4", 0], "vae": ["3", 0],
+                                                "resolution": "keep resolution",
+                                                "images.image0": ["13", 0]})
+        graph["5"][1]["conditioning"] = ["14", 0]
+        graph["15"] = graph["12"]
+        graph["12"] = ("Ideogram46Snapback", {"image": ["15", 0], "reference": ["13", 0],
+                                              "change_threshold": 15.0, "blur": 8.0,
+                                              "feather": 60.0, "shade_match": True})
+    return graph
+
+
 def z_image(engine, f, prompt, seed, width, height, image):
     # image_z_image_turbo.json, euler in place of res_multistep (diffusers' scheduler's sampler)
     return dict(loaders(f, "lumina2"), **{
@@ -429,6 +458,8 @@ GRAPHS = {
     ("comfy-flux2-9b-distilled", "text-to-image"): flux2,
     ("comfy-flux3-6b", "text-to-image"): flux3,
     ("comfy-flux3-6b", "image-to-image"): flux3,
+    ("comfy-ideogram-4-6", "text-to-image"): ideogram,
+    ("comfy-ideogram-4-6", "image-to-image"): ideogram,
     ("comfy-z-image-turbo", "text-to-image"): z_image,
     ("comfy-esrgan-upscale", "image-to-image"): esrgan,
     ("comfy-seedvr2-3b-upscale", "image-to-image"): seedvr2,

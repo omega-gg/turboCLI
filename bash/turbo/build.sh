@@ -36,7 +36,7 @@ commit="c8f1f8f24dbb694e4b8af3d6da97cf7411f28887" # Also update in check.sh
 
 commit_offloader="dedf571e6df8780f3e2adb228892cae6b69f2efd"
 
-diffusers="423ab90580b2847998591669b8326f47b6d14d8b" # v0.43.0
+diffusers="20acd92832a021a50b45a06a7f108dec5a09be24" # v0.44.0
 
 #--------------------------------------------------------------------------------------------------
 
@@ -48,7 +48,7 @@ torchvision_version="0.29.1"
 torchaudio_version="2.11.0"
 torch_cuda="cu130"
 
-transformers_version="5.12.1"
+transformers_version="5.18.0"
 accelerate_version="1.14.0"
 peft_version="0.19.1"
 

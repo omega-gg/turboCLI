@@ -32,6 +32,7 @@ PR(s) are welcomed
 
 - FLUX.2
 - FLUX.3
+- Ideogram 4.6
 - Z-Image-Turbo
 - Qwen-Image-2.1
 - Qwen-Image-Edit-2511

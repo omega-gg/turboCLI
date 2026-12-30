@@ -18,7 +18,8 @@ Every engine turboCLI can install, by task, to help you pick one. Install an eng
   above $1M of annual revenue or for a hosted service; *MiniMax H3 license*: the
   [MiniMax H3 Community License](https://huggingface.co/MiniMaxAI/MiniMax-H3/blob/main/LICENSE)
   excludes the same territories, asks for MiniMax's written authorization above $20M of yearly
-  revenue, and for "MiniMax H3" on the interface of a commercial product.
+  revenue, and for "MiniMax H3" on the interface of a commercial product; *Ideogram license*:
+  the Ideogram 4.6 Non-Commercial License allows commercial use only under $1M of yearly revenue.
 - `comfy-` engines use the model files of a ComfyUI install, the way ComfyUI runs them. Give
   `install.sh` your ComfyUI folder to reuse its files; without one they are downloaded.
 
@@ -33,6 +34,8 @@ Every engine turboCLI can install, by task, to help you pick one. Install an eng
 | [`comfy-flux2-9b-distilled`](https://huggingface.co/black-forest-labs/FLUX.2-klein-9b-fp8) | FLUX.2 Klein 9B as ComfyUI's distilled template runs it: fp8 with a small decoder, lighter and faster than bf16. | 18 GB | 4 | gated, offloader |
 | [`flux3-6b`](https://huggingface.co/black-forest-labs/flux-3-image-klein) | FLUX.3 Image Klein 5.6B, a 16-step distilled generator that edits from up to 10 reference images, on diffusers' bf16 weights. | 20 GB | 16 | gated |
 | [`comfy-flux3-6b`](https://huggingface.co/black-forest-labs/flux-3-image-klein) | FLUX.3 Image Klein 5.6B in int8, as ComfyUI's distilled templates run it: generates and edits from up to 10 references. | 11 GB | 16 | gated, offloader |
+| [`ideogram-4-6`](https://huggingface.co/ideogram-ai/Ideogram-4.6-dev) | Ideogram 4.6 dev 9.3B, a 12-step generator strong at lettering and precise edits from one or more references, on diffusers' bf16 weights. | 35 GB | 12 | gated, Ideogram license |
+| [`comfy-ideogram-4-6`](https://huggingface.co/ideogram-ai/Ideogram-4.6-dev) | Ideogram 4.6 dev 9.3B in int8, as ComfyUI's templates run it: strong lettering, and precise edits from one or more references. | 19 GB | 12 | gated, offloader, Ideogram license |
 | [`z-image-turbo`](https://huggingface.co/Tongyi-MAI/Z-Image-Turbo) | Z-Image-Turbo, Tongyi's fast 8-step distilled generator, photographic, on diffusers' weights. | 20 GB | 8 | |
 | [`comfy-z-image-turbo`](https://huggingface.co/Tongyi-MAI/Z-Image-Turbo) | Z-Image-Turbo from ComfyUI's files: Tongyi's fast 8-step distilled generator. | 21 GB | 8 | offloader |
 | [`comfy-krea2-turbo`](https://huggingface.co/krea/Krea-2-Turbo) | Krea 2 Turbo, a 12B distilled generator in fp8, 8 steps, as ComfyUI runs it. | 19 GB | 8 | gated, offloader |
@@ -56,6 +59,8 @@ Image-to-image: the prompt describes the change, applied to one or more referenc
 | [`comfy-flux2-9b-distilled`](https://huggingface.co/black-forest-labs/FLUX.2-klein-9b-fp8) | FLUX.2 Klein 9B as ComfyUI's distilled template runs it: fp8 with a small decoder, lighter and faster than bf16. | 18 GB | 4 | gated, offloader |
 | [`flux3-6b`](https://huggingface.co/black-forest-labs/flux-3-image-klein) | FLUX.3 Image Klein 5.6B, a 16-step distilled generator that edits from up to 10 reference images, on diffusers' bf16 weights. | 20 GB | 16 | gated |
 | [`comfy-flux3-6b`](https://huggingface.co/black-forest-labs/flux-3-image-klein) | FLUX.3 Image Klein 5.6B in int8, as ComfyUI's distilled templates run it: generates and edits from up to 10 references. | 11 GB | 16 | gated, offloader |
+| [`ideogram-4-6`](https://huggingface.co/ideogram-ai/Ideogram-4.6-dev) | Ideogram 4.6 dev 9.3B, a 12-step generator strong at lettering and precise edits from one or more references, on diffusers' bf16 weights. | 35 GB | 12 | gated, Ideogram license |
+| [`comfy-ideogram-4-6`](https://huggingface.co/ideogram-ai/Ideogram-4.6-dev) | Ideogram 4.6 dev 9.3B in int8, as ComfyUI's templates run it: strong lettering, and precise edits from one or more references. | 19 GB | 12 | gated, offloader, Ideogram license |
 | [`comfy-krea2-turbo-edit-identity`](https://huggingface.co/conradlocke/krea2-identity-edit) | Krea 2 Turbo restaging a person from a reference photo, with conradlocke's Identity Edit V2 LoRA (personal, non-commercial use). | 21 GB | 8 | gated, offloader |
 | [`comfy-krea2-turbo-edit-general`](https://huggingface.co/conradlocke/krea2-identity-edit) | Krea 2 Turbo editing from a plain instruction (remove, recolor, relight, restyle...), with conradlocke's General Edit V2 LoRA (non-commercial). | 21 GB | 8 | gated, offloader |
 | [`comfy-qwen-image-2-1`](https://huggingface.co/Qwen/Qwen-Image-2.1) | Qwen-Image 2.1, a 7B model in int8 that generates and edits from up to 10 references with the same weights, with RGBA output. | 17 GB | 25 | offloader |

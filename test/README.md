@@ -112,9 +112,10 @@ each side once before measuring, every measured run then warm. Judge turbo again
 the ComfyUI install in `<dir>` (the folder with `main.py`) too, alternating with turbo so heat
 lands on both alike. Each side is checked against its own reference lines, and turbo's sampling
 against ComfyUI's, with the PSNR between their images (reported only: the samplers differ by
-design). `--comfy-only <dir>` runs ComfyUI alone, for a ComfyUI update (a re-sync of the
-vendored code to a new tag). ComfyUI runs with its portable `python_embeded`, its `venv`, or
-`COMFY_PYTHON`, on port 8199, a fresh server per run.
+design). `--comfy-only <dir>` runs ComfyUI alone, for a ComfyUI update (a re-sync of the vendored
+code to a new tag). ComfyUI runs with its portable `python_embeded`, its `venv`, or `COMFY_PYTHON`,
+on port 8199, a fresh server per run. ComfyUI writes its graph in the image, so a changed graph
+gives `DIFFERS` on the same pixels: compare those, then record it again.
 
 The model files come from each engine's `COMFY` declaration, so the graphs follow the engines;
 an engine whose files are not in that ComfyUI is skipped.

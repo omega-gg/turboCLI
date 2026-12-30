@@ -53,6 +53,15 @@ Against ComfyUI at 1024² (seed 42): 48.3 dB, sampling at parity (25.0 s against
 
 BFL recommends a prompt upsampler: short edit prompts barely edit, in ComfyUI too.
 
+### `ideogram-4-6` / `comfy-ideogram-4-6`
+
+On the L40S at 1024², warm, best of 2: `comfy-ideogram-4-6` samples in 5.71 s against ComfyUI's
+5.90, an edit in 5.85 against 5.93, and is level from launch to image (15.9 s against 16.0, an edit
+15.8 against 15.8). `ideogram-4-6`, bf16 on diffusers' model, takes 9.59 s, an edit 10.13.
+
+48.4 dB from ComfyUI's image, an edit 39.4. ComfyUI starts from `sigma0 * noise` (sigma0 =
+0.9999), the pipeline from the noise alone: that 1e-4 alone left the image 35.8 dB apart.
+
 ### `comfy-qwen-image-edit-2511`
 
 Against ComfyUI (test/comfy.py `qwen_edit`, the 2511 template, Modal L40S, `--warmup`,

@@ -22,6 +22,7 @@ Usage: install <engine> <renderer> [dtype = default] [inference = -1]
 engine: flux2-4b
         flux2-9b                 (gated: needs a token)
         flux3-6b                 (gated: needs a token)
+        ideogram-4-6             (gated: needs a token)
         z-image-turbo
         moss-image
         minimax-h3-image
@@ -29,6 +30,7 @@ engine: flux2-4b
         comfy-flux2-9b           (gated: needs a token)
         comfy-flux2-9b-distilled (gated: needs a token)
         comfy-flux3-6b           (gated: needs a token)
+        comfy-ideogram-4-6       (gated: needs a token)
         comfy-z-image-turbo
         comfy-krea2-turbo        (gated: needs a token)
         comfy-krea2-turbo-edit-identity (gated: needs a token)
@@ -77,8 +79,9 @@ ComfyUI folder: reuse an existing ComfyUI install's model files (comfy-* engines
 
 token: optional Hugging Face access token, for a gated model (flux2-9b and the comfy-flux2-9b
        engines: FLUX Non-Commercial License; the flux3-6b engines: FLUX Kommunity License;
-       accept it on huggingface.co first). Used for this download only, never recorded. An HF_TOKEN
-       environment variable works too.
+       the ideogram-4-6 engines: Ideogram 4.6 Non-Commercial License; accept it on
+       huggingface.co first). Used for this download only, never recorded. An HF_TOKEN environment
+       variable works too.
 
 NOTE: The renderer and the options after it are recorded with the install, so a host
       reads them back with 'check-model SETTINGS:<engine>'. Installing again over an
@@ -173,6 +176,7 @@ Usage: text-to-image <engine> <renderer> <output image>
 engine: flux2-4b
         flux2-9b
         flux3-6b
+        ideogram-4-6
         z-image-turbo
         moss-image
         minimax-h3-image
@@ -180,6 +184,7 @@ engine: flux2-4b
         comfy-flux2-9b
         comfy-flux2-9b-distilled
         comfy-flux3-6b
+        comfy-ideogram-4-6
         comfy-z-image-turbo
         comfy-krea2-turbo
         comfy-qwen-image-2-1
@@ -217,11 +222,13 @@ Usage: image-to-image <engine> <renderer> <input images> <output image>
 engine: flux2-4b
         flux2-9b
         flux3-6b
+        ideogram-4-6
         minimax-h3-image
         comfy-flux2-4b
         comfy-flux2-9b
         comfy-flux2-9b-distilled
         comfy-flux3-6b
+        comfy-ideogram-4-6
         comfy-krea2-turbo-edit-identity
         comfy-krea2-turbo-edit-general
         comfy-qwen-image-2-1

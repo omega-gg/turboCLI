@@ -21,6 +21,7 @@ OTHER_FILES += README.md  \
                doc/comfy-z-image-turbo-plan.md \
                doc/engine-inheritance-plan.md \
                doc/flux3-6b-plan.md \
+               doc/ideogram-4-6-plan.md \
                doc/image-adjust-plan.md \
                doc/image-align-plan.md \
                doc/image-area-plan.md \
@@ -75,6 +76,7 @@ OTHER_FILES += runner/__init__.py \
                runner/engine/comfy_flux2_9b.py \
                runner/engine/comfy_flux2_9b_distilled.py \
                runner/engine/comfy_flux3_6b.py \
+               runner/engine/comfy_ideogram_4_6.py \
                runner/engine/comfy_krea2_turbo.py \
                runner/engine/comfy_krea2_turbo_edit_general.py \
                runner/engine/comfy_krea2_turbo_edit_identity.py \
@@ -95,6 +97,7 @@ OTHER_FILES += runner/__init__.py \
                runner/engine/flux2_4b.py \
                runner/engine/flux2_9b.py \
                runner/engine/flux3_6b.py \
+               runner/engine/ideogram_4_6.py \
                runner/engine/mask.py \
                runner/engine/mask_apply.py \
                runner/engine/mask_birefnet.py \
