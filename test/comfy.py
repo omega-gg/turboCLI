@@ -85,8 +85,9 @@ def ksampler(seed, steps, model, positive, negative, latent, cfg=1.0, sampler="e
 
 
 def flux2(engine, f, prompt, seed, width, height, image):
-    # image_flux2_klein_text_to_image.json
-    return dict(loaders(f, "flux2"), **{
+    # image_flux2_klein_text_to_image.json and _image_edit_4b_distilled.json. As turbo's, a
+    # reference keeps its size (the template's goes to 1 MP) and the latent is the output's size.
+    graph = dict(loaders(f, "flux2"), **{
         "4": ("CLIPTextEncode", {"text": prompt, "clip": ["2", 0]}),
         "5": ("ConditioningZeroOut", {"conditioning": ["4", 0]}),
         "6": ("CFGGuider", {"cfg": 1.0, "model": ["1", 0], "positive": ["4", 0],
@@ -100,6 +101,13 @@ def flux2(engine, f, prompt, seed, width, height, image):
                                          "latent_image": ["10", 0]}),
         "12": ("VAEDecode", {"samples": ["11", 0], "vae": ["3", 0]}),
     })
+    if image:
+        graph["13"] = ("LoadImage", {"image": image})
+        graph["14"] = ("VAEEncode", {"pixels": ["13", 0], "vae": ["3", 0]})
+        graph["15"] = ("ReferenceLatent", {"conditioning": ["4", 0], "latent": ["14", 0]})
+        graph["6"][1]["positive"] = ["15", 0]
+
+    return graph
 
 
 def flux3(engine, f, prompt, seed, width, height, image):
@@ -455,7 +463,9 @@ def h3_video(engine, f, prompt, seed, width, height, image, duration, ref=False,
 
 GRAPHS = {
     ("comfy-flux2-4b", "text-to-image"): flux2,
+    ("comfy-flux2-4b", "image-to-image"): flux2,
     ("comfy-flux2-9b-distilled", "text-to-image"): flux2,
+    ("comfy-flux2-9b-distilled", "image-to-image"): flux2,
     ("comfy-flux3-6b", "text-to-image"): flux3,
     ("comfy-flux3-6b", "image-to-image"): flux3,
     ("comfy-ideogram-4-6", "text-to-image"): ideogram,

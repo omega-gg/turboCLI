@@ -579,8 +579,8 @@ def get_pipe(mod, params, emit):
     # NOTE: This might improve performances.
     p.safety_checker = lambda images, **kwargs: (images, [False] * len(images))
 
-    if params["slicing"] == "slice":
-        # NOTE: These are useful for low VRAM gpu(s).
+    # NOTE: These are useful for low VRAM gpu(s). ComfyUI's VAE has none, it tiles by itself.
+    if params["slicing"] == "slice" and hasattr(p.vae, "enable_slicing"):
         p.enable_attention_slicing()
         p.vae.enable_slicing()
         p.vae.enable_tiling()

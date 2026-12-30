@@ -27,9 +27,9 @@
 # ~16.4GB) and the FLUX.2 VAE shared with comfy-flux2-4b. comfy-flux2-9b-distilled is the lighter
 # sibling (ComfyUI's distilled template: fp8 weights and the small decoder VAE).
 #
-# GATED: the transformer and the scaffold sit in a black-forest-labs repo that needs a Hugging Face
-# token from an account that accepted the FLUX Non-Commercial License (install.sh takes it as its
-# last argument). The text encoder and VAE repos are open.
+# GATED: the transformer sits in a black-forest-labs repo that needs a Hugging Face token from an
+# account that accepted the FLUX Non-Commercial License (install.sh takes it as its last argument).
+# The text encoder and VAE repos are open.
 #
 # Everything but the files is comfy-flux2-4b's (BASE): ComfyUI's models take the 9B transformer and
 # the Qwen3-8B text encoder as they take the 4B ones.
@@ -57,17 +57,5 @@ COMFY = {
          "path": "text_encoders/qwen_3_8b.safetensors"},
         {"role": "vae", "repository": "Comfy-Org/flux2-dev",
          "path": "vae/flux2-vae.safetensors"},
-    ],
-}
-
-SCAFFOLD = {
-    "repository": "black-forest-labs",
-    "model": "FLUX.2-klein-9B",
-    "revision": "92196c8e11f7b6cf2b7493e037d8c5345c559216",
-    "allow_patterns": [
-        "model_index.json",
-        "scheduler/*",
-        "transformer/config.json",
-        "vae/config.json",
     ],
 }

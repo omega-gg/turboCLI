@@ -202,11 +202,12 @@ inside the base-reinstall branch (`install.py:561-562`).
   (install.py:533-546) — installing `-lightning` over an existing base pulls just the LoRA.
 - **Comfy install** (`_install_comfy`, install.py:360-459): reuse each COMFY component already
   under the ComfyUI install's `models/` (by its path or its `alias`), `hf_hub_download` only the
-  missing ones *into that tree*, fetch the tiny SCAFFOLD (configs/tokenizer/scheduler, no
-  weights) into `engine/<id>`, and write engine.json with `external` flagging weights outside our
-  model folder. `external` is *diagnostic only* — nothing reads it; what actually protects a
-  user's ComfyUI is `_gc`'s live `_under(path, default_folder())` guard, recomputed from the real
-  path. Without `--comfy` a self-contained `model/ComfyUI/` layout is used - so a reinstall that
+  missing ones *into that tree*, fetch the tiny SCAFFOLD, if the engine has one
+  (configs/tokenizer/scheduler, no weights), into `engine/<id>`, and write engine.json with
+  `external` flagging weights outside our model folder. `external` is *diagnostic only* — nothing
+  reads it; what actually protects a user's ComfyUI is `_gc`'s live `_under(path,
+  default_folder())` guard, recomputed from the real path. Without `--comfy` a self-contained
+  `model/ComfyUI/` layout is used - so a reinstall that
   forgets the folder moves the engine there and downloads every component again, which is why
   `check-model SETTINGS:` hands the folder back as `comfy:`. The scaffold is pruned after the fetch
   (`_prune_scaffold`) so narrowing `SCAFFOLD.allow_patterns` cannot leave orphans behind.
@@ -296,13 +297,13 @@ lazily (`_resolve`, core.py:110), "so discovery stays cheap and an unused engine
 | `TYPE` | the backend-seam identity; variants sharing a pipeline family keep the same TYPE (`engine_type`, core.py:262) |
 | `BASE` | base engine ID to inherit from (below) |
 | `PIPELINE` | `"diffusers:XxxPipeline"` string, resolved lazily |
-| `TRANSFORMER` | `"diffusers:XxxTransformer2DModel"`; **presence = offload-wired** (core.py:553-558) |
+| `TRANSFORMER` | `"diffusers:XxxTransformer2DModel"`, or ComfyUI's model name when no diffusers class stands behind it (`"flux2"`, `"seedvr2"`); **presence = offload-wired** (core.py:553-558) |
 | `MODES` | wire modes tuple: `"text-to-image"` / `"image-to-image"` / `"text-to-video"` / `"reference-to-video"` / `"image-to-mask"` / `"image-apply-mask"` / `"image-adjust"` |
 | `CFG` | one `(kwarg, value)` pair injected into the pipe call (core.py:599-600); the value may be a dict, one per mode (`by_mode`: comfy-moss-image's templates differ) |
 | `INFERENCE` | default step count when the caller passes `-1` (fallback 4, core.py:586-587); a dict too, one per mode |
 | `MODEL` | install spec `{repository, model, revision}` (stock); optional `kind` = `snapshot`\|`url` picks a non-diffusers install (verbatim HF repo / raw asset); optional `allow_patterns` narrows the diffusers snapshot (default `model_index.json` + every folder; `flux3-6b` takes its components and `modular_model_index.json` only); it only *renames* the folder: omitted, `resolve_model` falls back to `ID` (core.py:173), which is why COMFY engines declare none |
 | `COMFY` | ComfyUI-reuse spec `{repository?, revision, components: [{role, path, ...}]}`; presence dispatches both install and `resolve_model` (core.py:177); a component's optional `alias` is the same file under another name, reused when the ComfyUI folder has it |
-| `SCAFFOLD` | tiny config-only snapshot spec (`allow_patterns`, no weights); optional, `comfy-esrgan-upscale` reads its file as is |
+| `SCAFFOLD` | tiny config-only snapshot spec (`allow_patterns`, no weights); optional, an engine whose files say it all has none (`comfy-esrgan-upscale`, the comfy-flux2 engines) |
 | `LORAS` | install-time LoRA list `[{repository, file, revision}]` |
 | `GATED` | `True` when the download needs a Hugging Face token: `check-model ENGINES:` adds `gated`. Declared by each gated engine, not inherited |
 | `DESCRIPTION` | what the engine is about, one string of at most 2 lines (about 180 characters) a host wraps: `check-model INFO:` prints it, and engine.md's rows show it word for word, the engine's name linked to its `URL`. Declared by every engine, not inherited |
@@ -348,6 +349,12 @@ not, when the two transformers take different inputs: comfy-minimax-h3-image run
 its own, since diffusers' H3 transformer takes packed rows and position ids and ComfyUI's packs
 them itself.
 
+**A comfy engine without diffusers** starts sooner, its import being a good part of a one shot
+command. The comfy-flux2 engines are the model to follow: ComfyUI's template as a short loop on
+`_comfy.Pipe`, ComfyUI's VAE (`comfy_vae`, called with `return_dict=False`), `_comfy.pixels` and
+`_comfy.picture` for the images, no `PIPELINE` and no `SCAFFOLD`. Check that `diffusers`,
+`transformers` and `peft` stay out of `sys.modules`, and that the image is ComfyUI's to the pixel.
+
 **Adding an engine — keep the hand-maintained satellites in sync.** Discovery itself is automatic
 (drop the module in `engine/`), but five things are written by hand and rot silently otherwise:
 
@@ -380,9 +387,9 @@ answer is derivable.
 | `qwen-image-edit-2511-lightning` | BASE = the above; delta: 4 steps + the lightning LoRA (install `LORAS` + runtime `loras()`) |
 | `qwen-image-edit-2511-lightning-angles` | BASE = lightning; adds the angles LoRA for `<sks>` prompts; `extra_key` = the `<sks>` flag so flipping it reloads the pipe |
 | `comfy-z-image-turbo` | same weights as z-image-turbo from ComfyUI's 3 single files. The transformer and the Qwen3-4B text encoder are ComfyUI's own models, which the offloader runs behind the pipeline's calls (`{model: "lumina2", file, config}`, `{model: "lumina2", file}`), the files loaded as they are; `ZImagePipe` encodes through ComfyUI's CLIPTextEncode. The VAE is diffusers' `AutoencoderKL` on ComfyUI's `ae.safetensors`. Offloader-only |
-| `comfy-flux2-4b` | same weights (and pinned revision) as flux2-4b from ComfyUI's single files: the bf16 DiT (root-level `filename`) and the Qwen3-4B TE, the *same file* comfy-z-image-turbo reuses, so it is often already on disk. The transformer and the text encoder are ComfyUI's own models, which the offloader runs behind the pipeline's calls (`{model: "flux2", file, config}`, `{model: "flux2", file}`), the files loaded as they are; `Flux2Pipe` encodes through ComfyUI's CLIPTextEncode. ComfyUI's `flux2-vae.safetensors` is already in diffusers key layout (251/251 keys), so `_comfy.flux2_vae` loads it straight onto a config-built `AutoencoderKLFlux2`. Offloader-only |
-| `comfy-flux2-9b` | BASE = comfy-flux2-4b; delta: the files (and pinned revision) of flux2-9b as ComfyUI single files: bf16 DiT (`flux-2-klein-9b`, root-level `filename`) + bf16 Qwen3-8B TE (`qwen_3_8b`) + the shared `flux2-vae`, ~35 GB. The offloader tells the 8B TE from the 4B by its width, as ComfyUI does. **Gated** (DiT + scaffold): install takes an HF token |
-| `comfy-flux2-9b-distilled` | BASE = comfy-flux2-9b (scaffold, pipeline); delta: its files + `_build_vae`. ComfyUI's distilled Klein 9B template, file for file: fp8 DiT (`flux-2-klein-9b-fp8`) + fp8-mixed Qwen3-8B TE, loaded by ComfyUI's own models as they are, + BFL's small decoder VAE (`full_encoder_small_decoder`, decoder widths 96/192/384/384, same encoder and latents; BFL layout, remapped by diffusers' `convert_ldm_vae_checkpoint`), ~18 GB; offloader-only. **Gated** (DiT + scaffold): install takes an HF token |
+| `comfy-flux2-4b` | same weights (and pinned revision) as flux2-4b from ComfyUI's single files: the bf16 DiT (root-level `filename`) and the Qwen3-4B TE, the *same file* comfy-z-image-turbo reuses, so it is often already on disk. The transformer, the text encoder and the VAE are ComfyUI's own models on the offloader (`{model: "flux2", file}` twice, `comfy_vae`), the files loaded as they are, so there is no scaffold. **Without diffusers**, which a one shot command would pay for at each start: `Flux2Pipe` is ComfyUI's template as a short loop on `_comfy.Pipe` (what core.py and the offloader ask of a pipeline), CLIPTextEncode, Flux2Scheduler's sigmas and euler on ComfyUI's latents, each reference brought down to 1024x1024 pixels at most, cropped to the 16 grid and VAE-encoded (ReferenceLatent). Offloader-only |
+| `comfy-flux2-9b` | BASE = comfy-flux2-4b; delta: the files (and pinned revision) of flux2-9b as ComfyUI single files: bf16 DiT (`flux-2-klein-9b`, root-level `filename`) + bf16 Qwen3-8B TE (`qwen_3_8b`) + the shared `flux2-vae`, ~35 GB. The offloader tells the 8B TE from the 4B by its width, as ComfyUI does. **Gated** (DiT): install takes an HF token |
+| `comfy-flux2-9b-distilled` | BASE = comfy-flux2-9b; delta: its files. ComfyUI's distilled Klein 9B template, file for file: fp8 DiT (`flux-2-klein-9b-fp8`) + fp8-mixed Qwen3-8B TE, loaded by ComfyUI's own models as they are, + BFL's small decoder VAE (`full_encoder_small_decoder`, a narrower decoder, same encoder and latents), ~18 GB; offloader-only. **Gated** (DiT): install takes an HF token |
 | `comfy-flux3-6b` | FLUX.3 Image Klein (5.6B), its 16-step distilled flow-map checkpoint (no CFG): text-to-image + image-to-image as ComfyUI's distilled templates, file for file: int8 ConvRot DiT + int8 ConvRot Qwen3-VL 4B TE (both ComfyUI's own models on the offloader) + the FLUX.2 VAE shared with comfy-flux2-4b, ~11 GB. **Gated** (FLUX Kommunity License, both BFL repos). its pipeline is flux3-6b's `Flux3Pipe`, the classic face over diffusers' modular FLUX.3 (`Flux3DistilledAutoBlocks`), encoding through ComfyUI's text encoder: an `encode_prompt` the offloader wraps (encode bridge, node boundary, cache; FLUX.3's own 80-token padding is kept, `install_unpadded_encode` only touching an (embeds, mask) pair), a `progress_bar` the runner hooks, the step callback for cancel, `.images`. The transformer is ComfyUI's own model, which the offloader runs behind the pipeline's calls (`{model: "flux3", file, config}`), its `comfy_attention.config` keys keeping ComfyUI's int8 attention. LoRAs bind as in ComfyUI (its FLUX.3 key map, q/k/v LoRAs on thirds of the fused qkv), and by their diffusers names too (`_lora_names`, BFL's table inverted). References at their own size (the pipeline's, up to 4096²), not ~1 MP as `ReferenceMultiLatent` does. No prompt upsampler yet (BFL recommends one). The scaffold is a modular repo (`modular_model_index.json`, which `_engine_installed` accepts). Needs diffusers 7ecb1e1+; offloader-only (`doc/comfy-flux3-6b-plan.md`) |
 | `comfy-ideogram-4-6` | Ideogram 4.6 dev as ComfyUI's two templates run it, file for file, without the magic prompt: int8 ConvRot DiT + int8 ConvRot Qwen3-VL-8B TE (the file of comfy-qwen-image-2-1), both ComfyUI's own models on the offloader (`{model: "ideogram4", ...}`), + the FLUX.2 VAE shared with comfy-flux2-4b, ~19 GB. **Gated** (DiT + scaffold). Its pipeline is ideogram-4-6's `IdeogramPipe` with two methods changed: `encode_prompt` goes through ComfyUI's text encoder and packs with the pipeline's own helpers, `prepare_latents` packs the noise ComfyUI draws. The pipeline reads the latent statistics off the VAE's batch norm, so `_set_statistics` puts Ideogram's there, from ComfyUI's latent format. LoRAs bind by ComfyUI's key map only (no diffusers names). Offloader-only (`doc/ideogram-4-6-plan.md`) |
 | `comfy-qwen-image-edit-2511` | the fp8mixed DiT of ComfyUI's template (20.5 GB) + scaled-fp8 Qwen2.5-VL TE, ComfyUI's own models on the offloader (`{model: "qwen_image", ...}`); components span three Comfy-Org repos; the VAE is ComfyUI's own (`comfy_vae`). The edit is ComfyUI's TextEncodeQwenImageEditPlus: each image seen by the TE at about 384² with the prompt and VAE-encoded at about 1024² as a reference (the transformer's `edit`), the references encoded before the text as the node does; then a short loop of its own on the offloader's `comfy_sampler` (KSampler's euler + simple under the template's ModelSamplingAuraFlow(shift 3.1)), VAEDecode and SaveImage. **Offloader-only** |
@@ -485,7 +492,8 @@ patches use >1 and negative, matching ComfyUI).
 2. `get_pipe` (core.py:447): compare `_engine_key` to the resident key — `(ID, model dir,
    renderer, offload, slicing) + extra_key(params) + (user loras,)` (core.py:297-308); reuse on
    match, else `release_pipe("config changed")` and reload via the engine's `load()` or
-   `_default_load`. Slicing `slice` enables attention slicing + VAE slicing/tiling
+   `_default_load`. Slicing `slice` enables attention slicing + VAE slicing/tiling,
+   except on ComfyUI's VAE, which tiles by itself when memory runs out
    (core.py:492-496). The safety checker is stubbed out (core.py:489-490).
 3. **Seed** (core.py:573-578): `-1` → nondeterministic; else `torch.Generator(device="cpu")` —
    a CPU generator regardless of renderer, for device-independent determinism.

@@ -20,9 +20,9 @@
 #
 #==================================================================================================
 
-# Helpers the comfy engines share: the ComfyUI files an engine's record names and the VAEs they
-# build. A helper (underscore name) so engine discovery skips it, torch free at import: an engine
-# imports it beside its one base at most.
+# Helpers the comfy engines share: the ComfyUI files an engine's record names, the VAEs they build
+# and the pipeline of an engine that runs without diffusers. A helper (underscore name) so engine
+# discovery skips it, torch free at import: an engine imports it beside its one base at most.
 
 import os
 import json
@@ -37,6 +37,43 @@ def by_role(engine_dir):
 
     return {c["role"]: os.path.join(comfy["root"], *c["path"].split("/"))
             for c in comfy["components"]}
+
+
+class Pipe:
+    """What core.py and the offloader ask of a pipeline, for an engine whose loop runs on ComfyUI's
+    models alone: diffusers, slow to import, stays out of its start."""
+
+    _interrupt = False
+
+    def __init__(self, **modules):
+        self.__dict__.update(modules)
+
+    def set_progress_bar_config(self, **config):
+        self._bar = config
+
+    def progress_bar(self, total):
+        from tqdm import tqdm
+
+        return tqdm(total=total, **self._bar)
+
+
+def pixels(image):
+    """A PIL image as LoadImage and VAE.encode hand it to the VAE: (1, 3, H, W) in [-1, 1]."""
+    import numpy
+    import torch
+
+    x = torch.from_numpy(numpy.array(image).astype(numpy.float32) / 255.0)
+
+    return x[None].movedim(-1, 1) * 2.0 - 1.0
+
+
+def picture(x):
+    """The VAE's (1, 3, H, W) in [-1, 1] as a PIL image, truncated to 8 bits as SaveImage does."""
+    from PIL import Image
+
+    x = ((x[0].float() + 1.0) / 2.0 * 255.0).byte()
+
+    return Image.fromarray(x.movedim(0, -1).cpu().numpy())
 
 
 def flux2_vae(scaffold, weight_file, dtype):

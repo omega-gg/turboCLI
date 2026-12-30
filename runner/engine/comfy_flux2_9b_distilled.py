@@ -26,17 +26,13 @@
 # and the fp8-mixed Qwen3-8B text encoder (qwen_3_8b_fp8mixed, ~8.7GB), both kept fp8 and
 # dequantized per forward as ComfyUI does, plus BFL's small decoder VAE
 # (full_encoder_small_decoder: same encoder and latents, a narrower ~28M decoder, ~1.4x faster and
-# lighter to decode). Only configs and scheduler come from the diffusers repo (the scaffold).
-# comfy-flux2-9b is the bf16 sibling with flux2-9b's weights.
+# lighter to decode). comfy-flux2-9b is the bf16 sibling with flux2-9b's weights.
 #
-# GATED: the transformer and the scaffold sit in black-forest-labs repos that need a Hugging Face
-# token from an account that accepted the FLUX Non-Commercial License (install.sh takes it as its
-# last argument). The text encoder and VAE repos are open (the VAE is Apache-2.0).
+# GATED: the transformer sits in a black-forest-labs repo that needs a Hugging Face token from an
+# account that accepted the FLUX Non-Commercial License (install.sh takes it as its last argument).
+# The text encoder and VAE repos are open (the VAE is Apache-2.0).
 #
-# OFFLOADER-ONLY, as comfy-flux2-4b, whose load() this engine runs with its own VAE. Everything
-# but the files and the VAE is comfy-flux2-9b's (BASE: same scaffold, same pipeline).
-
-import os
+# OFFLOADER-ONLY, as comfy-flux2-4b. Everything but the files is comfy-flux2-9b's (BASE).
 
 from . import comfy_flux2_9b as base
 
@@ -68,41 +64,3 @@ COMFY = {
          "filename": "full_encoder_small_decoder.safetensors"},
     ],
 }
-
-# The small decoder's channel widths (FLUX.2-small-decoder's config.json); everything else in the
-# VAE config is the standard FLUX.2 one from the scaffold.
-SMALL_DECODER = [96, 192, 384, 384]
-
-def _build_vae(scaffold, weight_file, dtype):
-    """The FLUX.2 VAE with the small decoder: the scaffold's config with the narrower decoder
-    widths. Unlike flux2-vae, ComfyUI's file is in the original BFL layout: diffusers' LDM VAE
-    converter remaps it once the quant convs nested in encoder/decoder are lifted to the root,
-    and the latent BatchNorm (which the converter drops) is carried as is. The result equals the
-    repo's own diffusers file tensor for tensor (251/251, verified)."""
-    import safetensors.torch as safetensors_torch
-    import torch
-    from diffusers import AutoencoderKLFlux2
-    from diffusers.loaders.single_file_utils import convert_ldm_vae_checkpoint
-
-    cfg = AutoencoderKLFlux2.load_config(os.path.join(scaffold, "vae"))
-    cfg = dict(cfg, decoder_block_out_channels=SMALL_DECODER)
-
-    sd = safetensors_torch.load_file(weight_file)
-    lifted = {k.split(".", 1)[1] if k.startswith(("encoder.quant_conv.",
-                                                  "decoder.post_quant_conv.")) else k: v
-              for k, v in sd.items()}
-
-    out = convert_ldm_vae_checkpoint(lifted, cfg)
-    out.update({k: v for k, v in sd.items() if k.startswith("bn.")})
-
-    with torch.device("meta"):  # built empty: the file's tensors are its weights
-        vae = AutoencoderKLFlux2.from_config(cfg)
-
-    vae.load_state_dict(out, strict=True, assign=True)
-
-    return vae.to(dtype).eval()
-
-
-def load(ctx, params):
-    """comfy-flux2-4b's assembly with the small decoder VAE."""
-    return base.load(ctx, params, build_vae=_build_vae)

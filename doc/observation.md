@@ -43,11 +43,13 @@ Against ComfyUI at 1024² (seed 42, euler): 49.7 dB, sampling at parity (54-58 s
 
 ### `comfy-flux2-4b`
 
-Against ComfyUI at 1024² (seed 42): 48.5 dB, sampling 13 s (21 s).
+Against ComfyUI at 1024² (seed 42), on diffusers' pipeline: 48.5 dB, sampling 13 s (21 s). On its
+own loop and ComfyUI's VAE, at 512² on the A1000, the image and an edit are ComfyUI's to the pixel.
 
 ### `comfy-flux2-9b-distilled`
 
-Against ComfyUI at 1024² (seed 42): 48.3 dB, sampling at parity (25.0 s against 25.5 s).
+Against ComfyUI at 1024² (seed 42), on diffusers' pipeline: 48.3 dB, sampling at parity (25.0 s
+against 25.5 s). On comfy-flux2-4b's loop, an edit at 512² on the A1000 is ComfyUI's to the pixel.
 
 ### `comfy-flux3-6b`
 
@@ -468,6 +470,10 @@ from 27.4 s to 20.4 s, on two hosts. The process exits 1.3 to 1.8 s after `Saved
 Against ComfyUI, one machine, two runs a side after a warmup, first log line to image:
 comfy-ideogram-4-6 10.3 and 10.9 s against 17.1 and 17.3 s, comfy-flux2-4b 6.2 and 6.9 s against
 11.2 and 11.3 s.
+
+Without diffusers, comfy-flux2-4b at 1024² on the L40S, one container, a warmup then before and
+after in turn: `model ready` 3.10 and 3.17 s against 6.62 and 5.14, launch to image 5.98 and
+6.05 s against 9.35 and 7.74. The sampling does not change (0.9 s).
 
 Tried and dropped, on comfy-ideogram-4-6: the text encoder built first and its weights pinned in
 a thread while diffusers imports (`model ready` 9.0 s instead of 6.0-6.6, 16.6 s in all against
