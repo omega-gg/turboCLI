@@ -648,7 +648,7 @@ def _save(image, params, steps, emit, reference=None):
     return True
 
 
-def _preview(p, mod, params, images, width, height, emit):
+def _preview(p, mod, params, images, width, height):
     """The step previews of a generation (runner/preview.py), None without: options say
     preview=none, the engine declares no LATENT, no backend draws them, or the output is one of
     the inputs, which stays as it is until the image is there."""
@@ -663,7 +663,7 @@ def _preview(p, mod, params, images, width, height, emit):
     from .preview import Preview
 
     return Preview(p.scheduler, lambda clean: render(mod.LATENT, clean, width, height),
-                   1 if getattr(mod, "DATAWARD", False) else -1, params["output"], emit)
+                   1 if getattr(mod, "DATAWARD", False) else -1, params["output"])
 
 
 def _take(params):
@@ -1020,7 +1020,9 @@ def generate(params, emit, should_stop=None):
         else:
             speed = "?it/s"
 
-        emit("%3d%%|step %d/%d (%s, %s)" % (percent, done, total, clock, speed))
+        shown = ", preview" if preview is not None and preview.fresh else ""
+
+        emit("%3d%%|step %d/%d (%s, %s%s)" % (percent, done, total, clock, speed, shown))
 
     original_progress_bar = type(p).progress_bar
 
@@ -1054,7 +1056,7 @@ def generate(params, emit, should_stop=None):
     # Per-generation boundaries of the offload backend (no-ops for a pipe without one).
     backend = getattr(p, "_offload_backend", None)
 
-    preview = _preview(p, mod, params, image_list, width, height, emit)
+    preview = _preview(p, mod, params, image_list, width, height)
     saved = False
 
     try:

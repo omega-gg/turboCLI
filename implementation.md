@@ -514,12 +514,12 @@ patches use >1 and negative, matching ComfyUI).
    **Previews** (`runner/preview.py`, on unless `preview=none`): every engine steps its pipeline's
    `scheduler`, so its `step` is hooked for the generation, and `latents - sigma * velocity`, the
    model's estimate of the finished image, goes to the backend's `preview` with the engine's
-   `LATENT`. The small image (1/8 or 1/16 of the size) is written to the output file, then
-   `Preview: <path>`; one a second at most (`INTERVAL`), the first a second in, since each waits
-   for the GPU. A failure is logged and ends them, never the render. Without an image saved
-   (cancelled, superseded, failed) `finish` puts the output file back as it was. An output that is
-   one of the inputs gets none. A pipe whose scheduler sits deeper exposes it as `scheduler`
-   (`Flux3Pipe`).
+   `LATENT`. The small image (1/8 or 1/16 of the size) is written to the output file, and the line
+   of that step ends with `, preview`; one a second at most (`INTERVAL`), the first a second in,
+   since each waits for the GPU. A failure is logged and ends them, never the render. Without an
+   image saved (cancelled, superseded, failed) `finish` puts the output file back as it was. An
+   output that is one of the inputs gets none. A pipe whose scheduler sits deeper exposes it as
+   `scheduler` (`Flux3Pipe`).
 6. **Interruption**: `callback_on_step_end` checks `should_stop()` each step and sets
    `pipeline._interrupt` (core.py:643-654); a partial result is discarded and reported as
    `CANCELLED:` or `SUPERSEDED:` (core.py:754-763).
@@ -609,7 +609,7 @@ loading input: <path>                            i2i and i2v only
 generating "<prompt≤60>" (<N> steps)...
   0%|step 0/N (00:00)                            heartbeat
  42%|step 5/12 (00:31, 3.50s/it)                 one line per step, tqdm-native figures
-Preview: <path>                                  an image's step preview is in the output file
+ 42%|step 5/12 (00:31, 3.50s/it, preview)        the output file holds an image's step preview
 align: zoom <x>% x <y>%, ..., aligned            i2i with align only, informational
 color: R <x> G <y> B <z>, matched                i2i with color only, informational
 Latent: <path>                                   a video with latent=save, before Saved

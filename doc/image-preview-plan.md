@@ -48,7 +48,7 @@ It imports only `comfy.latent_formats`, so it also serves runs without the offlo
 - Hooks `p.scheduler.step`. At most **one preview per second**, the first a second in: that
   bounds the cost on a fast GPU, where a step takes a fraction of a second. A skipped step does no
   work and no GPU wait.
-- Writes the image to `params["output"]`, then emits `Preview: <path>`.
+- Writes the image to `params["output"]`, and the line of that step ends with `, preview`.
 - A preview never costs the render: any failure is logged and ends the previews of that run.
 - `core.generate` installs it when `mode` is an image mode, the engine declares `LATENT`, a ready
   backend has `preview` (an older one simply gives none) and the options do not say

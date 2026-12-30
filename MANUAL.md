@@ -106,7 +106,7 @@ What turboCLI prints tells you where it is:
 | `model ready` | It is loaded. |
 | `generating "<prompt>" (N steps)...` | The image is being made. |
 | `40%\|step 2/5 (00:06, 3.10s/it)` | Progress, step by step. |
-| `Preview: <path>` | The output file holds a small preview of the image being made. |
+| `40%\|step 2/5 (00:06, 3.10s/it, preview)` | The same, and the output file holds a small preview of the image. |
 | `Latent: <path>` | A video's latent file, written before it with `latent=save`. |
 | `Saved: <path>` | The image is written. This is the line that means it worked. |
 | `ERROR: ...` | What went wrong. No image is written. |

@@ -40,12 +40,13 @@ class Preview:
     """The previews of one generation, from here to finish(). `draw` makes the picture of a
     denoised estimate; `sign` is the way to it along the velocity."""
 
-    def __init__(self, scheduler, draw, sign, output, emit):
+    def __init__(self, scheduler, draw, sign, output):
         self.scheduler, self.step = scheduler, scheduler.step
         self.draw, self.sign = draw, sign
-        self.output, self.emit = output, emit
+        self.output = output
 
         self.index = 0
+        self.fresh = False  # whether the last step wrote one, which its line says
         self.previous = None  # what the first preview replaced, b"" for no file
         self.next = time.perf_counter() + INTERVAL  # when the next preview is due
 
@@ -53,6 +54,7 @@ class Preview:
 
     def _step(self, velocity, timestep, sample, *args, **kwargs):
         result = self.step(velocity, timestep, sample, *args, **kwargs)
+        self.fresh = False
 
         if time.perf_counter() >= self.next:
             # NOTE: A preview never costs the render: a failure only ends them.
@@ -65,8 +67,7 @@ class Preview:
                     self.previous = path.read_bytes() if path.exists() else b""
 
                 image.save(self.output)
-                self.emit("Preview: " + self.output)
-
+                self.fresh = True
                 self.next = time.perf_counter() + INTERVAL
             except Exception:
                 log(traceback.format_exc())
