@@ -63,6 +63,8 @@ usage()
     echo "                           (nvidia-smi), or pause 60 s on mps and cpu"
     echo "--warmup                   before each case, one run of each side that is not kept, so"
     echo "                           no measured run reads the model files cold"
+    echo "--free <GiB>               hold the GPU's memory but these, as on a smaller GPU (cuda);"
+    echo "                           the time is shown, not judged"
     echo "--tolerance <P>            percent slower still passing (default $tolerance)"
     echo "--comfy <dir>              also run the comfy engines through the ComfyUI in <dir>"
     echo "--comfy-only <dir>         run the comfy engines through the ComfyUI in <dir> alone"
@@ -87,6 +89,7 @@ record=false
 listing=false
 cool=false
 warmup=false
+free=""
 comfy=""
 sides="turbo"
 engines=""
@@ -102,6 +105,7 @@ while [ $# -gt 0 ]; do
         --repeat)     repeat="$2"; shift;;
         --cool)       cool=true;;
         --warmup)     warmup=true;;
+        --free)       free="$2"; shift;;
         --tolerance)  tolerance="$2"; shift;;
         --comfy)      comfy="$2"; sides="turbo comfy"; shift;;
         --comfy-only) comfy="$2"; sides="comfy"; shift;;
@@ -593,7 +597,7 @@ judge()
 
                 result="$result $(delta ${best[1]} ${ref[1]})"
 
-            elif slower ${best[1]} ${ref[4]}; then
+            elif [ -z "$free" ] && slower ${best[1]} ${ref[4]}; then
 
                 result="$result $(delta ${best[1]} ${ref[4]}) SLOWER"
                 failed=true
@@ -664,6 +668,21 @@ fi
 
 # The H3 upscalers' takes of an earlier run are not kept: each run makes its own.
 rm -f "$results"/take-*
+
+# --free: a process holds the rest of the GPU's memory until this script ends, which closes its
+# input.
+if [ -n "$free" ]; then
+
+    venv="${SKY_PATH_TURBOCLI:-$SKY_PATH_BIN/gg.omega/turbo}/.venv"
+
+    if [ -d "$venv/Scripts" ]; then venv="$venv/Scripts"; else venv="$venv/bin"; fi
+
+    coproc fill { "$venv/python" "$test/fill.py" $free; }
+
+    read -r line <&${fill[0]} || exit 1
+
+    echo "$line"
+fi
 
 while read engine mode pairs; do
 

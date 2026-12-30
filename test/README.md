@@ -50,6 +50,7 @@ the case instead. No steps either: their time is shown, not judged.
 | `--repeat <N>` | run each case N times and keep the fastest; the image must not change |
 | `--cool` | before each run, wait for the GPU to cool to 50 °C, or pause 60 s on mps and cpu |
 | `--warmup` | before each case, one run of each side that is not kept, so no measured run reads the files cold |
+| `--free <GiB>` | hold the GPU's memory but these, as on a smaller GPU (cuda): the image must not change, the time is shown, not judged |
 | `--tolerance <P>` | percent slower still passing, 10 by default |
 | `--comfy <dir>` | also run the comfy engines through the ComfyUI in `<dir>` |
 | `--comfy-only <dir>` | run the comfy engines through that ComfyUI alone, no turbo |
@@ -120,6 +121,19 @@ gives `DIFFERS` on the same pixels: compare those, then record it again.
 
 The model files come from each engine's `COMFY` declaration, so the graphs follow the engines;
 an engine whose files are not in that ComfyUI is skipped.
+
+## With little VRAM
+
+A model that fits its GPU never streams, so an L40S alone misses what breaks on a laptop. `--free`
+(`fill.py`) leaves a run only so much VRAM: a wrong transfer then gives another image, `DIFFERS`
+against the reference made with all of it. Run it on a comfy engine's edit after a re-sync:
+
+```
+test/modal.sh run --free 3.6 --mode image-to-image comfy-qwen-image-2-1-turbo
+```
+
+An engine whose LoRA patches quantized weights can differ there without a fault: they requantize as
+residency changes, in ComfyUI too (Qwen-Image-Edit 2511).
 
 ## On Modal
 

@@ -254,7 +254,7 @@ while [ $# -gt 0 ]; do
     case "$1" in
         --big)   gpu="gpu_big";;
         --video) gpu="gpu_b200"; arguments="$arguments --video";;
-        --renderer|--size|--repeat|--tolerance|--comfy|--comfy-only|--mode)
+        --renderer|--size|--repeat|--free|--tolerance|--comfy|--comfy-only|--mode)
             arguments="$arguments $(printf '%q %q' "$1" "$2")"; shift;;
         -*) arguments="$arguments $1";;
         *)  engines="$engines $1";;

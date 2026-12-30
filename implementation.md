@@ -51,6 +51,7 @@ turboCLI/
   test/
     run.sh           the suite: same images, no slower, per engine or all (test/README.md)
     comfy.py         its ComfyUI side: a template graph per comfy engine, PSNR
+    fill.py          holds the GPU's memory but what --free leaves
     modal.sh         the suite on Modal GPUs, one container per engine at once
     modal_app.py     the Modal app modal.sh starts: the image, the CPU and GPU containers
     comfyui.sh       ComfyUI as the image holds it, on turboCLI's torch
@@ -664,7 +665,8 @@ process's exit. `--cool` and `--repeat` keep a throttling laptop from failing a 
 slower. The `adjust` engine has two cases on the knight, a drift and a night (`image-adjust`,
 `image-adjust-night`): besides its md5, each must print the line of each fix it expects (aligned
 and matched; aligned and left as is), since a fix that stops working still saves an image that
-`--record` would keep.
+`--record` would keep. `--free <GiB>` (`fill.py`, a coprocess that ends with the script) leaves a
+run only so much VRAM, to check on a large GPU what streams on a small one.
 
 The video cases (5 s, the md5 the mp4 file's) are a suite of their own, `--video`, filtered from
 the case list either way: MiniMax H3 wants a GPU that holds it, so `modal.sh run --video` takes

@@ -46,6 +46,7 @@ OTHER_FILES += README.md  \
                test/README.md \
                test/run.sh \
                test/comfy.py \
+               test/fill.py \
                test/modal.sh \
                test/modal_app.py \
                test/comfyui.sh \
