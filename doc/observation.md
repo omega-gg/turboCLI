@@ -489,6 +489,19 @@ container) and `torch._dynamo` (1.1 s and more), which comfy-kitchen imports, so
 edit used to collect garbage before sampling, which delayed its result ~0.8 s on an L4 (the
 emptied cache also made the first step reallocate).
 
+Step previews (`runner/preview.py`) cost about 13 ms each, one a second at most. Warm, on an L40S,
+comfy-qwen-image-2-1-turbo at 1024x1024, 8 runs of each alternated, two previews a run: 2.016 s to
+`Saved:` (median, 2.004 to 2.089) against 1.990 (1.978 to 2.068) with `preview=none`, 1.3% more.
+The first preview then came at the first step; it now waits a second, which leaves one or two in
+such a run and none in an image under a second. On an RTX A1000 4 GB, whose throttling moves a run
+by seconds, at 1376x576: 31.3, 32.3 and 32.9 s, against 27.8, 32.5 and 32.8 s. The final image is
+identical to the pixel with and without, at 1024x576, on flux2-4b, comfy-flux2-4b, comfy-flux3-6b,
+comfy-krea2-turbo and comfy-qwen-image-2-1-turbo. comfy-qwen-image-edit-2511-lightning can't tell:
+on the A1000 its image changes from one run to the next without previews too. The composition
+shows from the first or second step. ComfyUI's full decoder instead would add about 3 s an image.
+z-image, ideogram, moss and minimax-h3-image were only checked on random latents, against
+ComfyUI's own previewer: the same picture.
+
 Align takes 0.1 to 0.4 s on the CPU. Color takes about 0.1 s at 16 MP. Its 16-level limit on the
 bench: "make it night" 20 at least, a drift 11.7 at most. Its `MIN_SAME` (0.7) rank correlation:
 a drift or a night 0.94 to 0.97, a new shot of barnett's dark attic 0.15 to 0.41, which

@@ -49,6 +49,7 @@ URL         = stock.URL
 
 PIPELINE    = stock.PIPELINE
 TRANSFORMER = stock.TRANSFORMER  # ComfyUI's runs in its place
+LATENT      = "Ideogram46"
 
 MODES = stock.MODES
 CFG   = stock.CFG

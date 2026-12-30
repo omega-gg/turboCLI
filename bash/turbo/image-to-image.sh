@@ -174,6 +174,7 @@ if [ $# -lt 4 -o $# -gt 14 ] \
     echo "         color matches the result's colors to the input, the detail kept, unless they"
     echo "         moved over 16 levels (color=<levels> for another limit) or the result"
     echo "         shows another picture."
+    echo "         preview=none writes no preview in the output file while the image is made."
     echo "         comfy-minimax-h3-image takes reference=match: an image under 4 MP keeps its"
     echo "         size instead of growing to it, fewer tokens and a faster sampling."
     echo ""

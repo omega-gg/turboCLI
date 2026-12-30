@@ -42,6 +42,8 @@ slicing="none"
 
 loras="none"
 
+options=""
+
 #--------------------------------------------------------------------------------------------------
 # Functions
 #--------------------------------------------------------------------------------------------------
@@ -113,7 +115,7 @@ getPath()
 # Syntax
 #--------------------------------------------------------------------------------------------------
 
-if [ $# -lt 3 -o $# -gt 12 ] \
+if [ $# -lt 3 -o $# -gt 13 ] \
    || \
    [ "$2" != "cpu" -a "$2" != "cuda" -a "$2" != "mps" ] \
    || \
@@ -124,7 +126,7 @@ if [ $# -lt 3 -o $# -gt 12 ] \
     echo "                     [seed = $seed] [inference = $inference]"
     echo "                     [offload = $offload] [slicing = $slicing]"
     echo "                     [loras = $loras]"
-    echo "                     [server]"
+    echo "                     [options] [server]"
     echo ""
     echo "engine: flux2-4b"
     echo "        flux2-9b"
@@ -155,11 +157,13 @@ if [ $# -lt 3 -o $# -gt 12 ] \
     echo ""
     echo "loras: none, comma separated <path>@[weight]"
     echo ""
+    echo "options: preview=none, no preview in the output file while the image is made"
+    echo ""
     echo "server: host:port (or port for 127.0.0.1) of a rendering server"
     echo ""
     echo "examples:"
     echo "    text-to-image flux2-4b cpu  output.png \"knight in armor\""
-    echo "    text-to-image flux2-4b cuda output.png \"knight in armor\" 512 512 -1 -1 offloader none none 8080"
+    echo "    text-to-image flux2-4b cuda output.png \"knight in armor\" 512 512 -1 -1 offloader none none \"\" 8080"
 
     exit 1
 fi
@@ -194,7 +198,9 @@ if [ $# -ge 10 ]; then slicing="${10}"; fi
 
 if [ $# -ge 11 ]; then loras="${11}"; fi
 
-if [ $# -ge 12 ]; then server="${12}"; fi
+if [ $# -ge 12 ]; then options="${12}"; fi
+
+if [ $# -ge 13 ]; then server="${13}"; fi
 
 if [ "$prompt" = "none" ]; then prompt=""; fi
 
@@ -272,6 +278,7 @@ if [ -n "$server" ]; then
                 --data-urlencode "offload=$offload" \
                 --data-urlencode "slicing=$slicing" \
                 --data-urlencode "loras=$loras" \
+                --data-urlencode "options=$options" \
                 "$base/generate" | tee "$stream"
 
     if grep -q '^Saved: ' "$stream"; then
@@ -343,4 +350,5 @@ python -m runner.cli \
        --renderer "$renderer" \
        --offload "$offload" \
        --slicing "$slicing" \
-       --loras "$loras"
+       --loras "$loras" \
+       --options "$options"

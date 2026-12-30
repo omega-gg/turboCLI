@@ -54,6 +54,7 @@ URL         = "https://huggingface.co/Qwen/Qwen-Image-Edit-2511"
 
 PIPELINE    = "diffusers:QwenImagePipeline"
 TRANSFORMER = "diffusers:QwenImageTransformer2DModel"  # ComfyUI's runs in its place
+LATENT      = "Wan21"
 
 MODES = ("image-to-image",)
 CFG   = ("true_cfg_scale", 1.0)

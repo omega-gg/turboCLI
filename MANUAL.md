@@ -106,9 +106,23 @@ What turboCLI prints tells you where it is:
 | `model ready` | It is loaded. |
 | `generating "<prompt>" (N steps)...` | The image is being made. |
 | `40%\|step 2/5 (00:06, 3.10s/it)` | Progress, step by step. |
+| `Preview: <path>` | The output file holds a small preview of the image being made. |
 | `Latent: <path>` | A video's latent file, written before it with `latent=save`. |
 | `Saved: <path>` | The image is written. This is the line that means it worked. |
 | `ERROR: ...` | What went wrong. No image is written. |
+
+**Previews.** While an image is being made, the output file holds a small, blurry preview of it,
+replaced about every second at most, then by the image itself at `Saved:`. The first comes after a
+second, so a faster image has none. Its composition shows after a step or two, early enough to
+stop a bad one. A run that is stopped or fails leaves the file as it was before. `preview=none` in
+the options turns them off:
+
+```sh
+sh text-to-image.sh z-image-turbo cuda knight.png "a knight in a misty forest" 1024 768 \
+                    -1 -1 offloader none none preview=none
+```
+
+An application reading the file should not keep it open: the next one has to be written.
 
 **Image to image.** An edit takes up to four reference images, separated by a comma, before the
 output file, and the prompt after it:
@@ -374,7 +388,7 @@ server keeps the model loaded between images, so only the first one pays for it:
 
 ```sh
 sh server.sh start
-sh text-to-image.sh z-image-turbo cuda cat.png "a cat" 1024 768 -1 -1 offloader none none 8080
+sh text-to-image.sh z-image-turbo cuda cat.png "a cat" 1024 768 -1 -1 offloader none none "" 8080
 ```
 
 Give any generating script the server's port, or `host:port`, as its last argument and it runs

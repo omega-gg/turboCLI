@@ -95,7 +95,8 @@ through the exact same code path.
    instantly; changed key → release and reload. This is what makes warm runs fast.
 6. **The denoise loop runs.** One progress line per step is printed, mirroring the exact timing
    figures of the underlying progress bar (` 42%|step 5/12 (00:31, 3.50s/it)`), so a host app
-   can show real progress.
+   can show real progress. The output file meanwhile holds a small, blurry preview of the image
+   (`Preview:` says when a new one is there), which shows early where it is going.
 7. **`Saved: out.png`.** That line is *the* success signal: the wrapper, the server client and
    any host application all just look for `Saved:`. Anything else — `ERROR:`, `CANCELLED:`,
    `SUPERSEDED:` — means no image.
@@ -110,6 +111,7 @@ ID          = "z-image-turbo"
 TYPE        = "z-image"
 PIPELINE    = "diffusers:ZImagePipeline"
 TRANSFORMER = "diffusers:ZImageTransformer2DModel"
+LATENT      = "Flux"
 MODES       = ("text-to-image",)
 CFG         = ("guidance_scale", 0.0)
 INFERENCE   = 8

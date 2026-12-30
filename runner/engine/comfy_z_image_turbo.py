@@ -49,6 +49,7 @@ URL         = "https://huggingface.co/Tongyi-MAI/Z-Image-Turbo"
 
 PIPELINE    = "diffusers:ZImagePipeline"
 TRANSFORMER = "diffusers:ZImageTransformer2DModel"  # ComfyUI's runs in its place
+LATENT      = "Flux"
 
 MODES = ("text-to-image",)
 CFG   = ("guidance_scale", 0.0)

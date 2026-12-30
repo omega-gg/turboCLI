@@ -51,6 +51,7 @@ URL         = "https://huggingface.co/black-forest-labs/flux-3-image-klein"
 
 PIPELINE    = "diffusers:Flux3DistilledModularPipeline"
 TRANSFORMER = "diffusers:Flux3Transformer2DModel"  # ComfyUI's runs in its place
+LATENT      = "Flux2"
 
 MODES = ("text-to-image", "image-to-image")  # wire values, same as the HTTP API
 CFG   = ("guidance_scale", 0.0)              # distilled / CFG-free (Flux3Pipe ignores it)

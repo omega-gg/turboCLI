@@ -56,6 +56,7 @@ URL         = "https://huggingface.co/black-forest-labs/FLUX.2-klein-4B"
 
 PIPELINE    = "diffusers:Flux2KleinPipeline"
 TRANSFORMER = "diffusers:Flux2Transformer2DModel"  # ComfyUI's runs in its place
+LATENT      = "Flux2"
 
 MODES = ("text-to-image", "image-to-image")  # wire values, same as the HTTP API
 CFG   = ("guidance_scale", 0.0)              # distilled / CFG-free

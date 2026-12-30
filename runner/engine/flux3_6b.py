@@ -42,6 +42,7 @@ URL         = "https://huggingface.co/black-forest-labs/flux-3-image-klein"
 
 PIPELINE    = "diffusers:Flux3DistilledModularPipeline"  # behind Flux3Pipe
 TRANSFORMER = "diffusers:Flux3Transformer2DModel"        # offloader disk-stream meta-load
+LATENT      = "Flux2"
 
 MODES = ("text-to-image", "image-to-image")  # wire values, same as the HTTP API
 CFG   = ("guidance_scale", 0.0)              # distilled / CFG-free (Flux3Pipe ignores it)
@@ -117,6 +118,10 @@ def _pipeline_class():
             cls = type(self._pipe)
             self._pipe.__class__ = type(cls.__name__, (cls,), {
                 "_execution_device": property(lambda _: outer._execution_device)})
+
+        @property
+        def scheduler(self):
+            return self._pipe.scheduler
 
         @classmethod
         def from_pretrained(cls, model, transformer=None, torch_dtype=None,

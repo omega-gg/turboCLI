@@ -54,6 +54,7 @@ URL         = "https://huggingface.co/Qwen/Qwen-Image-2.1"
 
 PIPELINE    = "diffusers:QwenImage21Pipeline"
 TRANSFORMER = "diffusers:QwenImage21Transformer2DModel"  # ComfyUI's runs in its place
+LATENT      = "QwenImage21"
 
 MODES = ("text-to-image", "image-to-image")
 CFG   = ("true_cfg_scale", 1.0)  # no negative prompt: no CFG, as ComfyUI's cfg 1

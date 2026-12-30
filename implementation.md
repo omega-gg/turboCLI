@@ -35,6 +35,7 @@ turboCLI/
     check.py         install verifier (torch-free)
     align.py         the align fix: an edit's zoom and shift undone (torch-free, cv2)
     color.py         the color fix: an edit's tones matched back (torch-free, numpy)
+    preview.py       an image's step previews, in its output file while it samples
     video.py         a video engine's frames and sound written to an mp4 (torch-free, PyAV)
     engine/          one declaration module per engine (+ _*.py helpers, not engines): the mask /
                      mask-apply / mask-birefnet / mask-lucida / mask-inspyrenet, esrgan-upscale and
@@ -297,6 +298,8 @@ lazily (`_resolve`, core.py:110), "so discovery stays cheap and an unused engine
 | `BASE` | base engine ID to inherit from (below) |
 | `PIPELINE` | `"diffusers:XxxPipeline"` string, resolved lazily |
 | `TRANSFORMER` | `"diffusers:XxxTransformer2DModel"`; **presence = offload-wired** (core.py:553-558) |
+| `LATENT` | ComfyUI's latent format (its class name) for the step previews; no previews without |
+| `DATAWARD` | `True` when the scheduler's velocity points to the image rather than the noise (stock minimax-h3-image), for the same previews. Not inherited |
 | `MODES` | wire modes tuple: `"text-to-image"` / `"image-to-image"` / `"text-to-video"` / `"reference-to-video"` / `"image-to-mask"` / `"image-apply-mask"` / `"image-adjust"` |
 | `CFG` | one `(kwarg, value)` pair injected into the pipe call (core.py:599-600); the value may be a dict, one per mode (`by_mode`: comfy-moss-image's templates differ) |
 | `INFERENCE` | default step count when the caller passes `-1` (fallback 4, core.py:586-587); a dict too, one per mode |
@@ -508,6 +511,15 @@ patches use >1 and negative, matching ComfyUI).
    its 00:00 is truthful), then one line per step emitted *after* `bar.update` so the mirrored
    `format_dict` figures reflect the step just completed. The original method is restored in
    `finally`.
+   **Previews** (`runner/preview.py`, on unless `preview=none`): every engine steps its pipeline's
+   `scheduler`, so its `step` is hooked for the generation, and `latents - sigma * velocity`, the
+   model's estimate of the finished image, goes to the backend's `preview` with the engine's
+   `LATENT`. The small image (1/8 or 1/16 of the size) is written to the output file, then
+   `Preview: <path>`; one a second at most (`INTERVAL`), the first a second in, since each waits
+   for the GPU. A failure is logged and ends them, never the render. Without an image saved
+   (cancelled, superseded, failed) `finish` puts the output file back as it was. An output that is
+   one of the inputs gets none. A pipe whose scheduler sits deeper exposes it as `scheduler`
+   (`Flux3Pipe`).
 6. **Interruption**: `callback_on_step_end` checks `should_stop()` each step and sets
    `pipeline._interrupt` (core.py:643-654); a partial result is discarded and reported as
    `CANCELLED:` or `SUPERSEDED:` (core.py:754-763).
@@ -597,6 +609,7 @@ loading input: <path>                            i2i and i2v only
 generating "<prompt≤60>" (<N> steps)...
   0%|step 0/N (00:00)                            heartbeat
  42%|step 5/12 (00:31, 3.50s/it)                 one line per step, tqdm-native figures
+Preview: <path>                                  an image's step preview is in the output file
 align: zoom <x>% x <y>%, ..., aligned            i2i with align only, informational
 color: R <x> G <y> B <z>, matched                i2i with color only, informational
 Latent: <path>                                   a video with latent=save, before Saved
@@ -724,7 +737,7 @@ The containers stay on Modal. Prices, billed runs and the RunPod comparison:
 Several images go in one container: each `text-to-image.sh` / `image-to-image.sh` call is a new
 process that loads the model again. Start `bash turboCLI/bash/turbo/server.sh start 8080 &` in
 the exec, wait for `curl -s 127.0.0.1:8080/health`, pass `8080` as each call's last argument
-(text-to-image's 12th, after `loras`; image-to-image's 14th, after `options`), then
+(text-to-image's 13th, image-to-image's 14th, both after `options`), then
 `server.sh stop 8080`. `modal billing report --for today --show-resources` gives the billed
 costs, by complete hours only. With `--json` each run (app) comes apart, and its memory cost over
 its GPU cost tells the container: 0.26 `--gpu`, 0.92 `--big`, 0.13 `--b200`.
@@ -747,7 +760,7 @@ only lets the browser through for a while.
 - **Windows**: Git Bash required; `getPath()` runs `cygpath -w` + `\`→`/` ("Python does not
   handle backslash"); venv activation is `.venv/Scripts` vs `.venv/bin`;
   `PYTORCH_CUDA_ALLOC_CONF=backend:cudaMallocAsync` "so large VAE decodes fit and avoid the WDDM
-  RAM spill" (text-to-image.sh:303-305); LoRA weights parse after the LAST `@` because Windows
+  RAM spill" (text-to-image.sh:311-314); LoRA weights parse after the LAST `@` because Windows
   paths contain `:` but never `@` (core.py:127-153); `core.longpaths=true` for clones; the
   installer drops the pipe before touching the HF cache to avoid a permission error
   (install.py:588-589).
@@ -764,7 +777,7 @@ only lets the browser through for a while.
 ## Notes
 
 - The wrappers' server mode never touches python: `curl -sS -N` with one `--data-urlencode` per
-  field, tee the streamed body, grep `^Saved: ` for success (text-to-image.sh:247-287).
+  field, tee the streamed body, grep `^Saved: ` for success (text-to-image.sh:255-296).
 - `turboCLI.pro` is a Qt Creator subdirs project listing files for IDE navigation; nothing is
   compiled.
 - Doc records: `doc/engine-inheritance-plan.md` (the BASE mechanism),
@@ -781,6 +794,7 @@ only lets the browser through for a while.
   `doc/image-area-plan.md` (each input image keeps its ratio; `IMAGE_AREA` since removed),
   `doc/image-align-plan.md` (the `align` option of image-to-image, an edit put back in place),
   `doc/image-adjust-plan.md` (the `color` option, and `image-adjust.sh` for an existing image),
+  `doc/image-preview-plan.md` (the step previews, one scheduler hook for every image engine),
   `doc/moss-image-plan.md` (the stock and comfy MOSS-Image pair, ComfyUI's sampler and
   templates),
   `doc/ideogram-4-6-plan.md` (the stock and comfy Ideogram 4.6 pair, the diffusers v0.44.0 and

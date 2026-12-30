@@ -45,6 +45,7 @@ URL         = "https://huggingface.co/OpenMOSS-Team/MOSS-Image-SFT"
 
 PIPELINE    = "pipeline_moss_image:MOSSImagePipeline"     # the repo's own, behind MOSSPipe
 TRANSFORMER = "pipeline_moss_image:MOSSImageTransformer"  # offloader disk-stream meta-load
+LATENT      = "Flux2"
 
 MODES = ("text-to-image",)        # wire values, same as the HTTP API
 CFG   = ("guidance_scale", 3.0)   # the official default

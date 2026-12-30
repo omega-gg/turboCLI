@@ -52,6 +52,7 @@ URL         = "https://huggingface.co/MiniMaxAI/MiniMax-H3-Image"
 
 PIPELINE    = stock.PIPELINE
 TRANSFORMER = stock.TRANSFORMER  # ComfyUI's runs in its place
+LATENT      = "MiniMaxH3Video"
 
 MODES = ("text-to-image", "image-to-image")  # wire values, same as the HTTP API
 CFG   = ("guidance_scale", 1.0)              # guidance-distilled (the pipe ignores it)

@@ -40,6 +40,7 @@ URL         = "https://huggingface.co/ideogram-ai/Ideogram-4.6-dev"
 
 PIPELINE    = "diffusers:Ideogram46Pipeline"           # behind IdeogramPipe
 TRANSFORMER = "diffusers:Ideogram46Transformer2DModel"  # offloader disk-stream meta-load
+LATENT      = "Ideogram46"
 
 MODES = ("text-to-image", "image-to-image")  # wire values, same as the HTTP API
 CFG   = ("guidance_scale", 1.0)              # no CFG: one pass per step

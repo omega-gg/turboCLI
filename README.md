@@ -122,6 +122,7 @@ ID          = "z-image-turbo"
 TYPE        = "z-image"
 PIPELINE    = "diffusers:ZImagePipeline"
 TRANSFORMER = "diffusers:ZImageTransformer2DModel"
+LATENT      = "Flux"
 MODES       = ("text-to-image",)
 CFG         = ("guidance_scale", 0.0)
 INFERENCE   = 8

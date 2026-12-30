@@ -35,6 +35,7 @@ URL         = "https://huggingface.co/Qwen/Qwen-Image-Edit-2511"
 
 PIPELINE    = "diffusers:QwenImageEditPlusPipeline"
 TRANSFORMER = "diffusers:QwenImageTransformer2DModel" # offloader disk-stream meta-load
+LATENT      = "Wan21"
 
 MODES = ("image-to-image",)
 CFG   = ("true_cfg_scale", 1.0)

@@ -648,6 +648,24 @@ def _save(image, params, steps, emit, reference=None):
     return True
 
 
+def _preview(p, mod, params, images, width, height, emit):
+    """The step previews of a generation (runner/preview.py), None without: options say
+    preview=none, the engine declares no LATENT, no backend draws them, or the output is one of
+    the inputs, which stays as it is until the image is there."""
+    from .engine._options import parse_options
+
+    render = next((b.preview for b in OFFLOAD_BACKENDS.values() if hasattr(b, "preview")), None)
+
+    if render is None or not hasattr(mod, "LATENT") or params["output"] in images \
+            or parse_options(params.get("options", "")).get("preview") == "none":
+        return None
+
+    from .preview import Preview
+
+    return Preview(p.scheduler, lambda clean: render(mod.LATENT, clean, width, height),
+                   1 if getattr(mod, "DATAWARD", False) else -1, params["output"], emit)
+
+
 def _take(params):
     """An upscale request names a take's latents alone (latent=): its prompt, inputs, LoRAs,
     duration and seed are the take's, saved with them (runner/video.py save_latents), at twice
@@ -811,7 +829,8 @@ def generate(params, emit, should_stop=None):
             engine_options = parse_options(params.get("options", ""))
 
             if mode not in VIDEO_MODES:
-                engine_options = {k: v for k, v in engine_options.items() if k not in STEPS}
+                engine_options = {k: v for k, v in engine_options.items()
+                                  if k not in STEPS and k != "preview"}
 
             if any(not allowed(declared.get(k, ()), v) for k, v in engine_options.items()):
                 raise ValueError("%s takes %s" % (engine, ", ".join(
@@ -1035,6 +1054,9 @@ def generate(params, emit, should_stop=None):
     # Per-generation boundaries of the offload backend (no-ops for a pipe without one).
     backend = getattr(p, "_offload_backend", None)
 
+    preview = _preview(p, mod, params, image_list, width, height, emit)
+    saved = False
+
     try:
         try:
             # Load boundary (e.g. reload a managed text encoder to GPU before the pipeline reads
@@ -1074,8 +1096,13 @@ def generate(params, emit, should_stop=None):
         if alpha is not None:
             image.putalpha(alpha.resize(image.size, Image.Resampling.LANCZOS))
 
-        return _save(image, params, steps, emit, reference)
+        saved = _save(image, params, steps, emit, reference)
+
+        return saved
     finally:
+        if preview is not None:
+            preview.finish(saved)
+
         # Housekeeping (return torch's retained allocator pool), on every path but only once the
         # result is out: it costs ~0.2 s the client need not wait for.
         if backend is not None:

@@ -171,7 +171,7 @@ Usage: text-to-image <engine> <renderer> <output image>
                      [seed = -1] [inference = -1]
                      [offload = offloader] [slicing = none]
                      [loras = none]
-                     [server]
+                     [options] [server]
 
 engine: flux2-4b
         flux2-9b
@@ -202,11 +202,13 @@ slicing: none, slice
 
 loras: none, comma separated <path>@[weight]
 
+options: preview=none, no preview in the output file while the image is made
+
 server: host:port (or port for 127.0.0.1) of a rendering server
 
 examples:
     text-to-image flux2-4b cpu  output.png "knight in armor"
-    text-to-image flux2-4b cuda output.png "knight in armor" 512 512 -1 -1 offloader none none 8080
+    text-to-image flux2-4b cuda output.png "knight in armor" 512 512 -1 -1 offloader none none "" 8080
 ```
 
 ### [image-to-image.sh](image-to-image.sh) - Generate an image from a text prompt and reference images
@@ -265,6 +267,7 @@ options: key=value,... both fixes below work against the first input image:
          color matches the result's colors to the input, the detail kept, unless they
          moved over 16 levels (color=<levels> for another limit) or the result
          shows another picture.
+         preview=none writes no preview in the output file while the image is made.
          comfy-minimax-h3-image takes reference=match: an image under 4 MP keeps its
          size instead of growing to it, fewer tokens and a faster sampling.
 

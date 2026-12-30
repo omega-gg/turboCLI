@@ -56,6 +56,7 @@ URL         = "https://huggingface.co/OpenMOSS-Team/MOSS-Image-SFT"
 
 PIPELINE    = stock.PIPELINE
 TRANSFORMER = stock.TRANSFORMER  # ComfyUI's runs in its place
+LATENT      = "Flux2"
 
 MODES = ("text-to-image", "image-to-image")  # wire values, same as the HTTP API
 CFG   = ("guidance_scale", {"text-to-image": 2.5, "image-to-image": 4.0})

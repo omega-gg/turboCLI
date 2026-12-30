@@ -32,7 +32,7 @@
 # (_pipeline_class, ...) -- so those helpers need not be copied. Private names / imported modules
 # are not in this set and are never copied.
 _INHERITED = (
-    "TYPE", "PIPELINE", "TRANSFORMER", "MODES", "CFG", "INFERENCE",
+    "TYPE", "PIPELINE", "TRANSFORMER", "LATENT", "MODES", "CFG", "INFERENCE",
     "MODEL", "COMFY", "SCAFFOLD", "LORAS", "UPSCALE", "ANY_SIZE", "CRF", "OPTIONS",
     "load", "loras", "extra_key", "check", "run",
 )

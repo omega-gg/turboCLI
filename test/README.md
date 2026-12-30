@@ -84,7 +84,8 @@ returns, turbo's from its script's launch to its `Saved:` line, where a client t
 Each case prints its sampling time, then the load, encode and decode around it, and its result:
 `SAME` or `DIFFERS` for the image, the time against the reference (`+3%`), and `SLOWER` past the
 tolerance. The mask engines have no steps and their time is mostly start-up: it is shown, not
-judged. A case the reference does not have yet is `NEW`. The run exits with 1 when any case
+judged. Turbo's sampling includes its step previews, about 1%, on by default as in any run.
+A case the reference does not have yet is `NEW`. The run exits with 1 when any case
 fails, and leaves its images, logs and summary under `results/` (not committed).
 
 A laptop throttles as it heats up, which reads as a slowdown that is not one. `--cool` starts

@@ -32,6 +32,7 @@ URL         = "https://huggingface.co/black-forest-labs/FLUX.2-klein-4B"
 
 PIPELINE    = "diffusers:Flux2KleinPipeline"      # resolved lazily by core on first load
 TRANSFORMER = "diffusers:Flux2Transformer2DModel" # offloader disk-stream meta-load
+LATENT      = "Flux2"
 
 MODES = ("text-to-image", "image-to-image") # wire values, same as the HTTP API
 CFG   = ("guidance_scale", 0.0)

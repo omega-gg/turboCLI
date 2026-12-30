@@ -32,6 +32,8 @@ needs; this page says what turboCLI does, and when each one is the better pick.
 - Background removal that can keep the subject's cast shadow, given a clean plate; edit masks,
   compositing, cutouts and trimming.
 - LoRAs, several per run at any strength; RGBA output with Qwen-Image 2.1.
+- Step previews: the output file shows the image taking shape while it is made, so a bad one can
+  be stopped early.
 - From the command line, behind a local HTTP server (streamed progress, cancel, the latest request
   wins), or embedded in Python.
 - A test suite that checks every engine's image stays byte-identical and no slower across

@@ -45,6 +45,8 @@ URL         = "https://huggingface.co/MiniMaxAI/MiniMax-H3-Image"
 
 PIPELINE    = "diffusers:MiniMaxH3ImageModularPipeline"  # behind H3Pipe
 TRANSFORMER = "diffusers:MiniMaxH3ImageTransformer2DModel"  # offloader disk-stream meta-load
+LATENT      = "MiniMaxH3Video"
+DATAWARD    = True  # its scheduler's velocity points to the image, not the noise
 
 MODES = ("text-to-image", "image-to-image")  # wire values, same as the HTTP API
 CFG   = ("guidance_scale", 1.0)              # guidance-distilled (H3Pipe ignores it)

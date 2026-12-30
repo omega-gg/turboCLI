@@ -27,6 +27,7 @@ OTHER_FILES += README.md  \
                doc/image-area-plan.md \
                doc/image-mask-plan.md \
                doc/image-mask-split-plan.md \
+               doc/image-preview-plan.md \
                doc/image-trim-plan.md \
                doc/install-settings-plan.md \
                doc/manual-plan.md \
@@ -63,6 +64,7 @@ OTHER_FILES += runner/__init__.py \
                runner/video.py \
                runner/core.py \
                runner/install.py \
+               runner/preview.py \
                runner/server.py \
                runner/engine/__init__.py \
                runner/engine/_apply.py \

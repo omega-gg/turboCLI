@@ -59,6 +59,7 @@ URL         = "https://huggingface.co/krea/Krea-2-Turbo"
 
 PIPELINE    = "diffusers:Krea2Pipeline"
 TRANSFORMER = "diffusers:Krea2Transformer2DModel"  # ComfyUI's runs in its place
+LATENT      = "Wan21"
 
 MODES = ("text-to-image",)
 CFG   = ("guidance_scale", 0.0)  # distilled / CFG-free
