@@ -32,6 +32,7 @@
 # - The sources (turboCLI and turbo-offloader, as their working trees are) arrive as a tar,
 #   unpacked to /src, and the files the script leaves in /src/out come back to the caller.
 
+import contextlib
 import io
 import os
 import subprocess
@@ -74,14 +75,18 @@ def mark(step):
     print(f"{time.time() - boot:7.1f}  modal: {step} ({time.time():.1f})", flush=True)
 
 
-def shell(script, sources):
-    """Runs the bash script on the unpacked sources, then returns its exit status and /src/out."""
+def shell(script, sources, serve):
+    """Runs the bash script on the unpacked sources, then returns its exit status and /src/out.
+    With `serve`, the container's port 8080 has a public HTTPS URL meanwhile."""
     mark("called")
     tarfile.open(fileobj=io.BytesIO(sources)).extractall("/src", filter="data")
     os.makedirs("/src/out", exist_ok=True)
 
     mark("sources unpacked")
-    status = subprocess.run(["bash", "-c", script], cwd="/src").returncode
+    with modal.forward(8080) if serve else contextlib.nullcontext() as tunnel:
+        if serve:
+            print("URL:", tunnel.url, flush=True)
+        status = subprocess.run(["bash", "-c", script], cwd="/src").returncode
     mark("script done")
     volume.commit()
     mark("volume committed")
@@ -95,39 +100,39 @@ def shell(script, sources):
 # Installs, and the suite on CPU (--renderer cpu): ComfyUI keeps a model in fp32 there when it
 # fits, twice its file.
 @app.function(cpu=8, memory=49152, **options)
-def cpu(script, sources):
-    return shell(script, sources)
+def cpu(script, sources, serve):
+    return shell(script, sources, serve)
 
 
 # The RAM holds the weights read off the Volume (a 9B bf16 model too), so a run streams them from
 # memory, not from it.
 @app.function(gpu="L40S", memory=65536, **options)
-def gpu(script, sources):
-    return shell(script, sources)
+def gpu(script, sources, serve):
+    return shell(script, sources, serve)
 
 
 # The same L40S with the RAM of a model past 64 GB (MiniMax-H3-Image's stock 135 GB), which would
 # otherwise stream off the Volume every step. ComfyUI's 49.5 GB runs on the regular one, sampling
 # 16% slower: here for timings against the L40S references, recorded on it.
 @app.function(gpu="L40S", memory=229376, **options)
-def gpu_big(script, sources):
-    return shell(script, sources)
+def gpu_big(script, sources, serve):
+    return shell(script, sources, serve)
 
 
 # A B200 (180 GB): MiniMax H3's bf16 files resident on the card, as the experimental H3 ran them.
 # The card holds the whole model, so turboCLI runs without ComfyUI's pinned host copy of it
 # (--disable-pinned-memory: about 100 GiB at most for comfy-minimax-h3-quality, 190 with the copy).
 @app.function(gpu="B200", memory=106496, **options)
-def gpu_b200(script, sources):
-    return shell("export OFFLOADER_DISABLE_PINNED_MEMORY=1\n" + script, sources)
+def gpu_b200(script, sources, serve):
+    return shell("export OFFLOADER_DISABLE_PINNED_MEMORY=1\n" + script, sources, serve)
 
 
 @app.local_entrypoint()
-def main(target: str, script: str, sources: str, out: str):
+def main(target: str, script: str, sources: str, out: str, serve: bool = False):
     function = {"gpu": gpu, "gpu_big": gpu_big, "gpu_b200": gpu_b200}.get(target, cpu)
 
     with open(sources, "rb") as f:
-        status, files = function.remote(script, f.read())
+        status, files = function.remote(script, f.read(), serve)
 
     tarfile.open(fileobj=io.BytesIO(files)).extractall(out, filter="data")
     sys.exit(status)

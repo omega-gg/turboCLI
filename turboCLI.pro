@@ -28,6 +28,7 @@ OTHER_FILES += README.md  \
                doc/image-mask-plan.md \
                doc/image-mask-split-plan.md \
                doc/image-preview-plan.md \
+               doc/distant-server-plan.md \
                doc/image-trim-plan.md \
                doc/install-settings-plan.md \
                doc/manual-plan.md \

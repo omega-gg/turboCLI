@@ -169,6 +169,10 @@ made for 4 to 20 MP, best at 16 MP, so it runs at `--size 2048` and `--size 4096
 its own reference file. The video suite runs on B200 containers (`modal.sh run --video
 --size 512 --comfy /opt/ComfyUI`), its reference file the B200's.
 
+`modal.sh serve --gpu` (or `--big`, `--b200`) starts a shared server there instead, with this
+side's `TURBOCLI_TOKEN`, and prints its URL: the scripts of `bash/turbo` take it as their server.
+It is billed until `server.sh stop <URL>`, Ctrl-C or 4 hours.
+
 To make images with `exec`: `--gpu` for the image engines, comfy-minimax-h3-image too (a 16 MP
 edit in a fresh container: billed $0.074), `--b200` for video only, and one container with
 `server.sh` for several images. `implementation.md` (Generating images on Modal) has the figures

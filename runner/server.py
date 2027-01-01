@@ -26,13 +26,18 @@
 # (load-or-reuse + run + save) lives in core.generate, shared with cli.py; this file owns only the
 # server-specific concerns: HTTP, locks, the latest-wins preemption id, and the idle watcher.
 #
+# With --share it serves other machines: each request carries a token, and its files travel through
+# /file/<name>, to and from a temporary folder (bash/turbo/request.sh is the client).
+#
 # Run as: python -m runner.server [--host H] [--port P] [--timeout S] [--range N] [--scan]
-# (server.sh passes these from its own settings).
+# [--share] (server.sh passes these from its own settings).
 
 import argparse
+import hmac
 import os
 import time
 import socket
+import tempfile
 import threading
 import traceback
 
@@ -48,9 +53,16 @@ _parser.add_argument("--timeout", type=float, default=600.0)
 _parser.add_argument("--range", type=int, default=20)
 # Bind the first free port in [--port, --port + --range - 1] if the requested one is taken.
 _parser.add_argument("--scan", action="store_true")
+# Serve other machines, which give the TURBOCLI_TOKEN of this one's environment.
+_parser.add_argument("--share", action="store_true")
 # ComfyUI's flag: no pinned host copy of the weights (a GPU that holds the whole model).
 _parser.add_argument("--disable-pinned-memory", action="store_true")
 _args = _parser.parse_args()
+
+TOKEN = os.environ.get("TURBOCLI_TOKEN", "")
+
+if _args.share and not TOKEN:
+    raise SystemExit("share needs a token: set TURBOCLI_TOKEN, here and on the calling side")
 
 if _args.disable_pinned_memory:
     os.environ["OFFLOADER_DISABLE_PINNED_MEMORY"] = "1"
@@ -62,7 +74,7 @@ from runner import core  # noqa: E402
 
 log = core.log
 
-HOST = _args.host
+HOST = "0.0.0.0" if _args.share else _args.host
 PORT = _args.port
 TIMEOUT = _args.timeout
 RANGE = _args.range
@@ -118,23 +130,52 @@ class Handler(BaseHTTPRequestHandler):
             pass
 
     def _send(self, code, body):
-        data = body.encode("utf-8")
+        data = body if isinstance(body, bytes) else body.encode("utf-8")
 
         self.send_response(code)
         self.send_header("Content-Type", "text/plain; charset=utf-8")
         self.send_header("Content-Length", str(len(data)))
         self.end_headers()
 
-        self.wfile.write(data)
+        if self.command != "HEAD":
+            self.wfile.write(data)
+
+    def _refused(self):
+        """Whether a shared server answered 401: a request without its token."""
+        token = self.headers.get("Authorization", "")
+
+        if not _args.share or hmac.compare_digest(token.encode(), b"Bearer " + TOKEN.encode()):
+            return False
+
+        self._send(401, "wrong token, see TURBOCLI_TOKEN\n")
+
+        return True
+
+    def _file(self):
+        """The file a shared server's /file/<name> is about, in its folder; "" otherwise."""
+        shared = _args.share and self.path.startswith("/file/")
+
+        return os.path.basename(self.path) if shared else ""
 
     def do_GET(self):
         if self.path.startswith("/health"):
             self._send(200, "ok")
-        else:
-            self._send(404, "not found")
+        elif not self._refused():
+            file = self._file()
+
+            if os.path.isfile(file):
+                with open(file, "rb") as f:
+                    self._send(200, f.read())
+            else:
+                self._send(404, "not found")
+
+    do_HEAD = do_GET
 
     def do_POST(self):
         global latest_id, last_was_cancel, last_active
+
+        if self._refused():
+            return
 
         if self.path.startswith("/shutdown"):
             self._send(200, "shutting down")
@@ -176,16 +217,28 @@ class Handler(BaseHTTPRequestHandler):
 
             return
 
-        if not self.path.startswith("/generate"):
+        file = self._file()
+
+        if not file and not self.path.startswith("/generate"):
             self._send(404, "not found")
 
             return
 
         length = int(self.headers.get("Content-Length", "0"))
 
-        raw = self.rfile.read(length).decode("utf-8")
+        raw = self.rfile.read(length)
 
-        fields = parse_qs(raw, keep_blank_values=True)
+        if file:
+            # NOTE: A client that went away sent a part of the file, which must not pass for it.
+            if len(raw) == length:
+                with open(file, "wb") as f:
+                    f.write(raw)
+
+                self._send(200, "")
+
+            return
+
+        fields = parse_qs(raw.decode("utf-8"), keep_blank_values=True)
 
         params = {k: v[0] for k, v in fields.items()}
 
@@ -292,6 +345,13 @@ if _args.scan:
 
 httpd = Server((HOST, PORT), Handler)
 
+# NOTE: A distant request names its files alone, which resolve in the current folder.
+if _args.share:
+    folder = tempfile.TemporaryDirectory(prefix="turbocli-", ignore_cleanup_errors=True)
+    install = os.getcwd()
+
+    os.chdir(folder.name)
+
 log("server is running on http://%s:%d" % (HOST, PORT))
 log("Model loads on the first request, and reloads when engine / model / renderer / offload /"
     " slicing change.")
@@ -310,5 +370,9 @@ except KeyboardInterrupt:
     pass
 finally:
     httpd.server_close()
+
+    if _args.share:
+        os.chdir(install)
+        folder.cleanup()
 
     log("Server stopped.")

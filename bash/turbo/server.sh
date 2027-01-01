@@ -30,8 +30,6 @@ host="127.0.0.1"
 
 port="8080"
 
-scan="0"
-
 range="20"
 
 timeout="600"
@@ -65,9 +63,9 @@ if [ $# -lt 1 -o $# -gt 3 ] \
    || \
    [ "$1" != "start" -a "$1" != "stop" -a "$1" != "cancel" -a "$1" != "clear" ] \
    || \
-   [ $# = 3 -a "$3" != "scan" ]; then
+   [ $# = 3 -a "$3" != "scan" -a "$3" != "share" ]; then
 
-    echo "Usage: server <action> [port = $port] [scan]"
+    echo "Usage: server <action> [port = $port] [scan | share]"
     echo ""
     echo "actions:"
     echo "    start:  start the server"
@@ -75,15 +73,23 @@ if [ $# -lt 1 -o $# -gt 3 ] \
     echo "    cancel: stop the current task"
     echo "    clear:  stop the current task and release the loaded model"
     echo ""
+    echo "port: a port, or host:port or a URL to stop, cancel or clear a distant server"
+    echo ""
     echo "scan: with 'start', bind the first free port in [port, port + $((range - 1))]"
+    echo ""
+    echo "share: with 'start', serve other machines: their scripts take this server's URL, their"
+    echo "       files travel. Both sides set the same secret in TURBOCLI_TOKEN. Plain HTTP: put"
+    echo "       HTTPS in front of it on the Internet."
     echo ""
     echo "examples:"
     echo "    server start"
     echo "    server start  9000"
     echo "    server start  9000 scan"
+    echo "    server start  9000 share"
     echo "    server stop   9000"
     echo "    server cancel 9000"
     echo "    server clear  9000"
+    echo "    server stop   https://example.com"
 
     exit 1
 fi
@@ -100,28 +106,24 @@ python="${SKY_PATH_PYTHON:-$sky/python}"
 
 action="$1"
 
-if [ "$2" = "scan" ]; then
-
-    scan="1"
-
-elif [ $# -ge 2 ]; then
-
-    port="$2"
-
-    if [ $# -ge 3 ]; then scan="1"; fi
-fi
+case "$2" in
+    ""|scan|share) option="$2";;
+    *)             option="$3"; port="$2";;
+esac
 
 #--------------------------------------------------------------------------------------------------
 # Actions
 #--------------------------------------------------------------------------------------------------
 
-base="http://$host:$port"
+. "$(dirname "$0")/request.sh"
+
+setBase "$port"
 
 if [ "$action" = "stop" ]; then
 
     echo "Stopping the server on $base"
 
-    curl -s --max-time 5 -X POST "$base/shutdown" || true
+    call -s --max-time 5 -X POST "$base/shutdown" || true
 
     echo ""
 
@@ -132,7 +134,7 @@ if [ "$action" = "cancel" ]; then
 
     echo "Cancelling the current task on $base"
 
-    curl -s --max-time 5 -X POST "$base/cancel" || true
+    call -s --max-time 5 -X POST "$base/cancel" || true
 
     echo ""
 
@@ -143,7 +145,7 @@ if [ "$action" = "clear" ]; then
 
     echo "Clearing the loaded model on $base"
 
-    curl -s --max-time 30 -X POST "$base/clear" || true
+    call -s --max-time 30 -X POST "$base/clear" || true
 
     echo ""
 
@@ -189,12 +191,5 @@ fi
 # Server
 #--------------------------------------------------------------------------------------------------
 
-if [ "$scan" = "1" ]; then
-
-    scan="--scan"
-else
-    scan=""
-fi
-
 python -m runner.server \
-    --host "$host" --port "$port" --range "$range" --timeout "$timeout" $scan
+    --host "$host" --port "$port" --range "$range" --timeout "$timeout" ${option:+"--$option"}

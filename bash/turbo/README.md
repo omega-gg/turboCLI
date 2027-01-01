@@ -144,7 +144,7 @@ INFO: what an engine is about and its url, 'description: ...' and 'url: ...',
 ### [server.sh](server.sh) - Start and control the rendering server
 
 ```
-Usage: server <action> [port = 8080] [scan]
+Usage: server <action> [port = 8080] [scan | share]
 
 actions:
     start:  start the server
@@ -152,15 +152,23 @@ actions:
     cancel: stop the current task
     clear:  stop the current task and release the loaded model
 
+port: a port, or host:port or a URL to stop, cancel or clear a distant server
+
 scan: with 'start', bind the first free port in [port, port + 19]
+
+share: with 'start', serve other machines: their scripts take this server's URL, their
+       files travel. Both sides set the same secret in TURBOCLI_TOKEN. Plain HTTP: put
+       HTTPS in front of it on the Internet.
 
 examples:
     server start
     server start  9000
     server start  9000 scan
+    server start  9000 share
     server stop   9000
     server cancel 9000
     server clear  9000
+    server stop   https://example.com
 ```
 
 ### [text-to-image.sh](text-to-image.sh) - Generate an image from a text prompt
@@ -204,7 +212,7 @@ loras: none, comma separated <path>@[weight]
 
 options: preview=none, no preview in the output file while the image is made
 
-server: host:port (or port for 127.0.0.1) of a rendering server
+server: a rendering server, its port, host:port, or URL for a distant one
 
 examples:
     text-to-image flux2-4b cpu  output.png "knight in armor"
@@ -271,7 +279,7 @@ options: key=value,... both fixes below work against the first input image:
          comfy-minimax-h3-image takes reference=match: an image under 4 MP keeps its
          size instead of growing to it, fewer tokens and a faster sampling.
 
-server: host:port (or port for 127.0.0.1) of a rendering server
+server: a rendering server, its port, host:port, or URL for a distant one
 
 examples:
     image-to-image flux2-4b cpu  shield.png,helmet.png output.png "knight in armor"
@@ -316,7 +324,7 @@ options (comfy-minimax-h3 engines), comma separated:
          latent=save also writes the video's latents next to it, for a later
          pass: <output>.video.latent and .audio.latent, as ComfyUI's SaveLatent
 
-server: host:port (or port for 127.0.0.1) of a rendering server
+server: a rendering server, its port, host:port, or URL for a distant one
 
 examples:
     text-to-video comfy-minimax-h3 cuda output.mp4 "a knight walks into the mist"
@@ -373,7 +381,7 @@ options (comfy-minimax-h3 engines), comma separated:
          denoise=0-1 the upscale engines' refine strength, 0.45 by default:
          lower keeps more of the take's fine detail, 0 the upscaler's alone
 
-server: host:port (or port for 127.0.0.1) of a rendering server
+server: a rendering server, its port, host:port, or URL for a distant one
 
 examples:
     reference-to-video comfy-minimax-h3 cuda frame.png output.mp4 \
@@ -410,7 +418,7 @@ options: key=value,... -- cutoff=N (0-255, higher = fewer pixels/shadow); mask a
          either mode: softens the mask on the borders the caller cut, for an input that is a
          crop of a bigger picture. A side given 0 keeps its hard edge)
 
-server: host:port (or port for 127.0.0.1) of a rendering server
+server: a rendering server, its port, host:port, or URL for a distant one
 
 examples:
     image-to-mask mask          cpu  edited.png,original.png mask.png cutoff=40
@@ -440,7 +448,7 @@ options: key=value,... -- trim takes pad=N, the most transparency it keeps on a 
          (pixels, 32 by default), and speck=N, the size under which a separate blob is
          left out as a speck of the mask (pixels, 0 by default: off, all of it stays)
 
-server: host:port (or port for 127.0.0.1) of a rendering server
+server: a rendering server, its port, host:port, or URL for a distant one
 
 examples:
     image-apply-mask putalpha  photo.png,matte.png cutout.png
@@ -466,7 +474,7 @@ fixes: align        the zoom and shift an engine added are measured and undone,
                     picture: each L*a*b* channel takes its mean and spread
                     (transfer=<strength> from 0 to 1, part of the way)
 
-server: host:port (or port for 127.0.0.1) of a rendering server
+server: a rendering server, its port, host:port, or URL for a distant one
 
 examples:
     image-adjust clean.png frame.png fixed.png color

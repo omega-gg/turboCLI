@@ -44,7 +44,8 @@ turboCLI/
   bash/
     python/          build.sh / check.sh -- bundled standalone CPython + uv
     turbo/           build/install/remove/check/check-model/server/text-to-image/image-to-image/
-                     text-to-video/reference-to-video/image-to-mask/image-apply-mask/image-adjust
+                     text-to-video/reference-to-video/image-to-mask/image-apply-mask/image-adjust,
+                     request.sh the request these last send to a server
   backend/           EMPTY in-repo (a .gitignore placeholder); build.sh grafts the offloader here
   doc/               plan docs, kept as records after implementation; observation.md, the
                      measures, comparisons and takes as recorded
@@ -142,34 +143,40 @@ are deduced from the runner's own path; the wrappers `cd` there (`cli.py:30-32`)
 
 A long-lived host that caches the model across generations. Owns only the server-specific
 concerns — HTTP, locks, preemption, the idle watcher — and delegates the work to `core.generate`
-(`server.py:23-27`). Its flags are parsed first (`server.py:42-56`): `--disable-pinned-memory`
+(`server.py:23-32`). Its flags are parsed first (`server.py:47-68`): `--disable-pinned-memory`
 sets `OFFLOADER_DISABLE_PINNED_MEMORY` for the offloader, as cli.py's does. Importing core
-(`server.py:61`) then preserves the pre-torch invariant: nothing above it touches torch.
+(`server.py:73`) then preserves the pre-torch invariant: nothing above it touches torch.
 
 | endpoint | behavior |
 |---|---|
-| `GET /health` | `ok` (server.py:130-134) |
-| `POST /generate` | urlencoded body → the SAME params dict cli builds (`parse_qs`, server.py:184-190); streams emit lines as a plain-text body |
-| `POST /cancel` | bumps `latest_id` + `last_was_cancel`; never blocks (server.py:146-156) |
-| `POST /clear` | cancel + acquire `gpu_lock` (30s timeout) + `release_pipe` (server.py:158-177) |
-| `POST /shutdown` | responds, then shuts down on a thread (server.py:139-144) |
+| `GET /health` | `ok` (server.py:160-162) |
+| `POST /generate` | urlencoded body → the SAME params dict cli builds (`parse_qs`, server.py:241-243); streams emit lines as a plain-text body |
+| `POST /cancel` | bumps `latest_id` + `last_was_cancel`; never blocks (server.py:187-197) |
+| `POST /clear` | cancel + acquire `gpu_lock` (30s timeout) + `release_pipe` (server.py:199-218) |
+| `POST /shutdown` | responds, then shuts down on a thread (server.py:180-185) |
+| `HEAD`, `POST`, `GET /file/<name>` | shared server only: whether its folder has a file, write it, read it (server.py:154-172, 220-239) |
 
 - **Always-200 + streamed body**: the status line is sent before generating, so failure cannot be
   an HTTP code — "the client treats a `Saved:` line as success and anything else as failure"
-  (server.py:192-197). TCP_NODELAY is set so each flushed progress line goes out at once
-  (server.py:114-117); emit swallows client-gone write errors so the image still saves
-  (server.py:199-205).
+  (server.py:245-250). TCP_NODELAY is set so each flushed progress line goes out at once
+  (server.py:126-130); emit swallows client-gone write errors so the image still saves
+  (server.py:252-258).
 - **Latest-wins preemption**: requests run in their own threads (`ThreadingHTTPServer`, daemon,
   queue 64) but one generation touches the GPU at a time (`gpu_lock`). Each `/generate` claims
-  `my_id = ++latest_id` (server.py:207-211); the in-flight job's `should_stop()` closure compares
-  ids each step and returns `"cancel"` or `"supersede"` (server.py:228-233); a request that went
-  stale while waiting for the lock emits `SUPERSEDED:` without running (server.py:218-224).
+  `my_id = ++latest_id` (server.py:260-264); the in-flight job's `should_stop()` closure compares
+  ids each step and returns `"cancel"` or `"supersede"` (server.py:281-286); a request that went
+  stale while waiting for the lock emits `SUPERSEDED:` without running (server.py:271-277).
 - **Idle watcher**: a daemon thread ticks every 30s and releases the resident pipe once idle
   longer than `--timeout` (default 600s); it *skips* (non-blocking acquire) when busy
-  (server.py:85-106).
+  (server.py:97-118).
 - **Port scan** (`--scan`): binds the first free port in `[--port, --port + --range - 1]`; the
   probe socket deliberately has no SO_REUSEADDR "so an in-use port reliably fails, including on
-  Windows" (server.py:273-291).
+  Windows" (server.py:325-344).
+- **Shared** (`--share`, `server.sh start <port> share`): for other machines. It listens on every
+  interface, and each request but `/health` carries `Authorization: Bearer <TURBOCLI_TOKEN>`, 401
+  without (server.py:143-152). Its current folder becomes a temporary one, removed at the end
+  (server.py:348-353), so a distant request names its files alone (`output=x.png`) and core opens
+  them as any path. Plain HTTP: the HTTPS is the host's, a proxy's or an SSH tunnel's.
 
 ### `install.py` — installer and registry
 
@@ -622,7 +629,7 @@ SUPERSEDED: a newer request took over, this one was cancelled
 
 Error-handling split: expected/validation failures emit `ERROR:` and return False; unexpected
 exceptions propagate — cli prints the traceback and exits 1, the server logs it and streams it
-into the body (cli.py:97-104, server.py:244-253).
+into the body (cli.py:97-104, server.py:297-306).
 
 ## Caches
 
@@ -737,12 +744,14 @@ The containers stay on Modal. Prices, billed runs and the RunPod comparison:
 [doc/observation.md](doc/observation.md#generating-images-on-modal).
 
 Several images go in one container: each `text-to-image.sh` / `image-to-image.sh` call is a new
-process that loads the model again. Start `bash turboCLI/bash/turbo/server.sh start 8080 &` in
-the exec, wait for `curl -s 127.0.0.1:8080/health`, pass `8080` as each call's last argument
-(text-to-image's 13th, image-to-image's 14th, both after `options`), then
-`server.sh stop 8080`. `modal billing report --for today --show-resources` gives the billed
-costs, by complete hours only. With `--json` each run (app) comes apart, and its memory cost over
-its GPU cost tells the container: 0.26 `--gpu`, 0.92 `--big`, 0.13 `--b200`.
+process that loads the model again. Either `modal.sh serve --gpu`, and the scripts from here with
+the URL it prints (A distant server, in Notes), stopped with `server.sh stop <URL>`; or start
+`bash turboCLI/bash/turbo/server.sh start 8080 &` in the exec, wait for
+`curl -s 127.0.0.1:8080/health`, pass `8080` as each call's last argument (text-to-image's 13th,
+image-to-image's 14th, both after `options`), then `server.sh stop 8080`.
+`modal billing report --for today --show-resources` gives the billed costs, by complete hours
+only. With `--json` each run (app) comes apart, and its memory cost over its GPU cost tells the
+container: 0.26 `--gpu`, 0.92 `--big`, 0.13 `--b200`.
 Each container prints `modal:` marks timed from its boot (called, sources unpacked, script
 done, volume committed). A server's lines are untimed and the client streams them: time the
 client's output with a `while read` loop, never through `tr`, which buffers it to the end.
@@ -762,7 +771,7 @@ only lets the browser through for a while.
 - **Windows**: Git Bash required; `getPath()` runs `cygpath -w` + `\`→`/` ("Python does not
   handle backslash"); venv activation is `.venv/Scripts` vs `.venv/bin`;
   `PYTORCH_CUDA_ALLOC_CONF=backend:cudaMallocAsync` "so large VAE decodes fit and avoid the WDDM
-  RAM spill" (text-to-image.sh:326-329); LoRA weights parse after the LAST `@` because Windows
+  RAM spill" (text-to-image.sh:290-293); LoRA weights parse after the LAST `@` because Windows
   paths contain `:` but never `@` (core.py:127-153); `core.longpaths=true` for clones; the
   installer drops the pipe before touching the HF cache to avoid a permission error
   (install.py:588-589).
@@ -778,10 +787,15 @@ only lets the browser through for a while.
 
 ## Notes
 
-- The wrappers' server mode never touches python: `curl -sS -N -K -` reads one `data-urlencode`
-  line per field from its input, tee the streamed body, grep `^Saved: ` for success
-  (text-to-image.sh:271-311). Never pass a field as an argument: on Windows curl converts its
-  arguments to the ANSI code page, which breaks the accents of a prompt or a path.
+- The wrappers' server mode never touches python: `request` (request.sh:205) gives curl one
+  `data-urlencode` line per field on its input and reads the streamed lines in the shell, `Saved: `
+  the success. Never pass a field or a path as an argument: on Windows curl converts its arguments
+  to the ANSI code page, which breaks the accents.
+- **A distant server** is one given by its URL. `putFiles` sends each file of `images` and `loras`
+  first, named by its `cksum` (checksum and size): a file already there stays there, and a LoRA
+  keeps its name, which is in the key of the resident pipe. `getResult` fetches each preview,
+  latent and result before it prints its line, so a program that reads the lines finds the file,
+  and puts the output file back when the run fails.
 - The wrappers stay POSIX: the manual runs them with `sh`, which is dash on Debian and Ubuntu. No
   `${1//a/b}`, `<<<` or `$'\n'`.
 - `turboCLI.pro` is a Qt Creator subdirs project listing files for IDE navigation; nothing is
@@ -800,6 +814,7 @@ only lets the browser through for a while.
   `doc/image-area-plan.md` (each input image keeps its ratio; `IMAGE_AREA` since removed),
   `doc/image-align-plan.md` (the `align` option of image-to-image, an edit put back in place),
   `doc/image-adjust-plan.md` (the `color` option, and `image-adjust.sh` for an existing image),
+  `doc/distant-server-plan.md` (the shared server, the files of a distant request),
   `doc/image-preview-plan.md` (the step previews, one scheduler hook for every image engine),
   `doc/moss-image-plan.md` (the stock and comfy MOSS-Image pair, ComfyUI's sampler and
   templates),

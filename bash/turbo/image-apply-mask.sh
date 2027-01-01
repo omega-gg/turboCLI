@@ -89,22 +89,6 @@ getPath()
     fi
 }
 
-# NOTE windows: curl breaks the accents in its arguments so we pass the fields through stdin.
-getFields()
-{
-    awk 'BEGIN {
-        for (i = 1; i < ARGC; i++)
-        {
-            field = ARGV[i]
-
-            gsub(/[\\"]/, "\\\\&", field)
-            gsub(/\n/,    "\\n",   field)
-
-            print "data-urlencode = \"" field "\""
-        }
-    }' "$@"
-}
-
 #--------------------------------------------------------------------------------------------------
 # Syntax
 #--------------------------------------------------------------------------------------------------
@@ -129,7 +113,7 @@ if [ $# -lt 3 -o $# -gt 5 ] \
     echo "         (pixels, 32 by default), and speck=N, the size under which a separate blob is"
     echo "         left out as a speck of the mask (pixels, 0 by default: off, all of it stays)"
     echo ""
-    echo "server: host:port (or port for 127.0.0.1) of a rendering server"
+    echo "server: a rendering server, its port, host:port, or URL for a distant one"
     echo ""
     echo "examples:"
     echo "    image-apply-mask putalpha  photo.png,matte.png cutout.png"
@@ -193,38 +177,18 @@ images="${images%$separator}"
 
 if [ -n "$server" ]; then
 
-    case "$server" in
-        *:*) host="${server%:*}"; port="${server##*:}";;
-        *)   host="127.0.0.1";    port="$server";;
-    esac
+    . "$(dirname "$0")/request.sh"
 
-    base="http://$host:$port"
+    request "$server" \
+            "engine=mask-apply" \
+            "mode=image-apply-mask" \
+            "images=$images" \
+            "output=$path" \
+            "options=mode=$mode,$options" \
+            "renderer=cpu" \
+            "offload=none"
 
-    echo "Using server at $base"
-
-    stream=$(mktemp)
-
-    getFields "engine=mask-apply" \
-              "mode=image-apply-mask" \
-              "images=$images" \
-              "output=$path" \
-              "options=mode=$mode,$options" \
-              "renderer=cpu" \
-              "offload=none" \
-              | curl -sS -N --max-time "3600" -K - "$base/generate" | tee "$stream"
-
-    if grep -q '^Saved: ' "$stream"; then
-
-        rm -f "$stream"
-
-        exit 0
-    fi
-
-    echo "Server request failed"
-
-    rm -f "$stream"
-
-    exit 1
+    exit
 fi
 
 #--------------------------------------------------------------------------------------------------

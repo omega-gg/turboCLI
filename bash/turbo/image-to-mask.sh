@@ -95,22 +95,6 @@ getPath()
     fi
 }
 
-# NOTE windows: curl breaks the accents in its arguments so we pass the fields through stdin.
-getFields()
-{
-    awk 'BEGIN {
-        for (i = 1; i < ARGC; i++)
-        {
-            field = ARGV[i]
-
-            gsub(/[\\"]/, "\\\\&", field)
-            gsub(/\n/,    "\\n",   field)
-
-            print "data-urlencode = \"" field "\""
-        }
-    }' "$@"
-}
-
 #--------------------------------------------------------------------------------------------------
 # Syntax
 #--------------------------------------------------------------------------------------------------
@@ -141,7 +125,7 @@ if [ $# -lt 4 -o $# -gt 6 ] \
     echo "         the borders the caller cut, for an input that is a crop of a bigger picture. A"
     echo "         side given 0 keeps its hard edge)"
     echo ""
-    echo "server: host:port (or port for 127.0.0.1) of a rendering server"
+    echo "server: a rendering server, its port, host:port, or URL for a distant one"
     echo ""
     echo "examples:"
     echo "    image-to-mask mask          cpu  edited.png,original.png mask.png cutoff=40"
@@ -210,38 +194,18 @@ images="${images%$separator}"
 
 if [ -n "$server" ]; then
 
-    case "$server" in
-        *:*) host="${server%:*}"; port="${server##*:}";;
-        *)   host="127.0.0.1";    port="$server";;
-    esac
+    . "$(dirname "$0")/request.sh"
 
-    base="http://$host:$port"
+    request "$server" \
+            "engine=$engine" \
+            "mode=image-to-mask" \
+            "images=$images" \
+            "output=$path" \
+            "options=$options" \
+            "renderer=$renderer" \
+            "offload=none"
 
-    echo "Using server at $base"
-
-    stream=$(mktemp)
-
-    getFields "engine=$engine" \
-              "mode=image-to-mask" \
-              "images=$images" \
-              "output=$path" \
-              "options=$options" \
-              "renderer=$renderer" \
-              "offload=none" \
-              | curl -sS -N --max-time "3600" -K - "$base/generate" | tee "$stream"
-
-    if grep -q '^Saved: ' "$stream"; then
-
-        rm -f "$stream"
-
-        exit 0
-    fi
-
-    echo "Server request failed"
-
-    rm -f "$stream"
-
-    exit 1
+    exit
 fi
 
 #--------------------------------------------------------------------------------------------------

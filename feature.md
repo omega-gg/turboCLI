@@ -22,7 +22,8 @@ needs; this page says what turboCLI does, and when each one is the better pick.
   again at twice its size.
 - Fast cold starts, with no torch until it is needed, and fast warm ones: a local server keeps the
   model loaded and caches prompt encodings.
-- Offline once an engine is installed: nothing is uploaded and nothing is tracked.
+- Offline once an engine is installed: nothing is tracked, and nothing is uploaded unless you give
+  a distant server.
 - A ComfyUI install's model files reused, so nothing is downloaded twice.
 - Reproducible: Python, every package and each model revision are pinned, so a build months later
   resolves the same stack.
@@ -34,8 +35,10 @@ needs; this page says what turboCLI does, and when each one is the better pick.
 - LoRAs, several per run at any strength; RGBA output with Qwen-Image 2.1.
 - Step previews: the output file shows the image taking shape while it is made, so a bad one can
   be stopped early.
-- From the command line, behind a local HTTP server (streamed progress, cancel, the latest request
+- From the command line, behind an HTTP server (streamed progress, cancel, the latest request
   wins), or embedded in Python.
+- That server on another machine, a rented GPU for instance: the same scripts take its URL, send
+  their inputs and bring back the previews and the result.
 - A test suite that checks every engine's image stays byte-identical and no slower across
   updates, side by side with ComfyUI, locally or on Modal GPUs; the videos in a suite of their
   own, on a B200.

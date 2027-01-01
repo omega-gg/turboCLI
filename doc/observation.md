@@ -553,3 +553,22 @@ B200 take against 37.3.
 In one container with a server, each further 16 MP H3 edit costs about 30 s with one reference
 (about $0.02 on `--gpu`), 91 s with six, 54 with `reference=match`. These prices are measured
 time times list price.
+
+### A distant server (2027-01-01)
+
+`modal.sh serve --gpu` (an L40S), called from a PC with the scripts of `bash/turbo`. 53 s in the
+container for the whole session, about $0.04 (time x list price).
+
+| Request | Launch to `Saved:` | Of it |
+|---|---|---|
+| comfy-z-image-turbo, 1024, 8 steps, the first | 18.7 s | the load and the encode 9.7 s, 2 previews |
+| comfy-flux2-4b edit, 1024, 4 steps, the first | 11.9 s | the input sent and the load 5.5 s, 1 preview |
+| the same edit again | 5.6 s | nothing sent or loaded, the same image; the server's first line at 1.8 s |
+
+- **A preview** holds its line about 0.2 s: 32 to 74 KB, one a second at most.
+- **A fetch straight into the output file** left it empty meanwhile, up to a second here: a program
+  reading it for a preview got nothing. It goes beside it first, then is copied in: empty for the
+  moment of that copy only.
+- **On the same PC**, a request by the port takes 801 ms from launch to end against 916 before
+  (14 runs each, alternated, a server that answers at once): the lines are read in the shell, with
+  no `mktemp`, `tee`, `grep` and `rm`.

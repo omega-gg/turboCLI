@@ -141,6 +141,8 @@ model warm between requests: back-to-back generations pay none of that again. In
   takes over; generations never run in parallel on the GPU.
 - `POST /cancel`, `POST /clear`, `POST /shutdown`, `GET /health` — stop the current job, drop
   the resident model, stop the server, liveness probe.
+- `server.sh start <port> share` opens it to other machines, with a shared secret: give a script
+  its URL and the input files go there, the previews and the result come back.
 - After 10 idle minutes the model is released on its own, giving the machine its memory back.
 
 ## Installing and removing

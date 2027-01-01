@@ -28,11 +28,12 @@ set -e
 # Syntax
 #--------------------------------------------------------------------------------------------------
 
-if [ "$1" != "install" -a "$1" != "run" -a "$1" != "exec" ]; then
+if [ "$1" != "install" -a "$1" != "run" -a "$1" != "exec" -a "$1" != "serve" ]; then
 
     echo "Usage: modal.sh install [engine ...]"
     echo "       modal.sh run [--big | --video] [run.sh options] [engine ...]"
     echo "       modal.sh exec [--gpu | --big | --b200] <command>"
+    echo "       modal.sh serve [--gpu | --big | --b200]"
     echo ""
     echo "Runs the test suite on Modal, on L40S GPUs, with turboCLI's own scripts: the working"
     echo "trees of turboCLI and turbo-offloader (../turbo-offloader, or TURBO_OFFLOADER) go up as"
@@ -53,6 +54,9 @@ if [ "$1" != "install" -a "$1" != "run" -a "$1" != "exec" ]; then
     echo "         --b200), a bash command in the same setup, from the sources' folder; what it"
     echo "         writes to out/"
     echo "         comes back into test/results/modal/exec"
+    echo "serve:   the same containers, running a shared server (server.sh start 8080 share) with"
+    echo "         this side's TURBOCLI_TOKEN. Prints the URL that the scripts take as their"
+    echo "         server; 'server.sh stop <URL>' or Ctrl-C ends it, and what it costs"
     echo ""
     echo "examples:"
     echo "    modal.sh install comfy-flux2-4b z-image-turbo mask"
@@ -62,6 +66,7 @@ if [ "$1" != "install" -a "$1" != "run" -a "$1" != "exec" ]; then
     echo "    modal.sh run --big --size 4096 --comfy /opt/ComfyUI comfy-minimax-h3-image"
     echo "    modal.sh run --video --size 512 --comfy /opt/ComfyUI"
     echo "    modal.sh exec 'bash turboCLI/bash/turbo/check-model.sh'"
+    echo "    modal.sh serve --gpu"
 
     exit 1
 fi
@@ -162,7 +167,7 @@ remote()
     #       Windows console's codepage refuses once piped.
     MSYS_NO_PATHCONV=1 PYTHONIOENCODING=utf-8 modal run "$(native "$test/modal_app.py")" \
         --target $1 --script "$(script "$2")" --sources "$(native "$stage/sources.tar")" \
-        --out "$(native "$3")"
+        --out "$(native "$3")" $serve
 }
 
 # The script of one engine's run: run.sh, then its reference, summary, logs and images into out/.
@@ -215,7 +220,7 @@ if [ "$command" = "install" ]; then
     exit
 fi
 
-if [ "$command" = "exec" ]; then
+if [ "$command" = "exec" -o "$command" = "serve" ]; then
 
     target="cpu"
 
@@ -236,6 +241,14 @@ if [ "$command" = "exec" ]; then
         target="gpu_b200"
 
         shift
+    fi
+
+    if [ "$command" = "serve" ]; then
+
+        serve="--serve"
+
+        set -- "export TURBOCLI_TOKEN=$(printf '%q' "$TURBOCLI_TOKEN")
+                bash turboCLI/bash/turbo/server.sh start 8080 share"
     fi
 
     remote $target "$*" "$test/results/modal/exec"

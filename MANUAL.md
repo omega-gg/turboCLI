@@ -3,7 +3,8 @@
 turboCLI generates images and videos on your own machine, from the command line or behind a
 small local server. It turns a prompt into a picture or a clip with its sound, edits a picture
 from reference images, and cuts a subject out of its background. Once an engine is installed it
-needs no internet at all: nothing is uploaded and nothing is tracked.
+needs no internet at all: nothing is tracked, and nothing is uploaded unless you use a server
+[on another machine](#on-another-machine).
 
 You drive it with a handful of shell scripts in `bash/turbo/`. This manual goes through them task
 by task, with a command or two for each; the full list of every script's arguments is in
@@ -405,6 +406,37 @@ takes the first free port from 9000 on.
 
 An application can talk to the server over HTTP, as turbopixel does; its requests are in
 [implementation.md](implementation.md).
+
+### On another machine
+
+The server can run on another PC or on a rented graphics card, and your scripts call it from here.
+Start it there with `share` and a secret of your choice:
+
+```sh
+export TURBOCLI_TOKEN=<secret>
+sh server.sh start 8080 share
+```
+
+Here, set the same secret and give the server's URL instead of its port:
+
+```sh
+export TURBOCLI_TOKEN=<secret>
+sh text-to-image.sh z-image-turbo cuda cat.png "a cat" 1024 768 -1 -1 offloader none none "" \
+   https://example.com
+```
+
+Your pictures and LoRAs are sent there, each once, and the previews, the image or the video come
+back to the output file you named. Only curl is needed on this side, and the engines are installed
+on the other. `sh server.sh cancel <url>`, `clear` and `stop` work too.
+
+- The server speaks plain HTTP. On the Internet put HTTPS in front of it, which most hosts of
+  rented cards do for you, or use an SSH tunnel: without it anyone on the way can read the secret.
+  On your own network, `http://<address>:8080` is enough.
+- Previews are for images. A video shows its steps, then comes back whole.
+- Ctrl-C here leaves the task running there: `cancel` stops it.
+- A picture you send needs its extension in its name.
+- What you send stays until the server stops. A video take rendered again (`latent=`) needs the
+  references it was made from, so the server that made it.
 
 ## Memory and speed
 
