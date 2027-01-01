@@ -113,6 +113,22 @@ getPath()
     fi
 }
 
+# NOTE windows: curl breaks the accents in its arguments so we pass the fields through stdin.
+getFields()
+{
+    awk 'BEGIN {
+        for (i = 1; i < ARGC; i++)
+        {
+            field = ARGV[i]
+
+            gsub(/[\\"]/, "\\\\&", field)
+            gsub(/\n/,    "\\n",   field)
+
+            print "data-urlencode = \"" field "\""
+        }
+    }' "$@"
+}
+
 #--------------------------------------------------------------------------------------------------
 # Syntax
 #--------------------------------------------------------------------------------------------------
@@ -320,23 +336,22 @@ if [ -n "$server" ]; then
 
     stream=$(mktemp)
 
-    curl -sS -N --max-time "3600" \
-                --data-urlencode "engine=$engine" \
-                --data-urlencode "mode=reference-to-video" \
-                --data-urlencode "prompt=$prompt" \
-                --data-urlencode "images=$images" \
-                --data-urlencode "output=$path" \
-                --data-urlencode "width=$width" \
-                --data-urlencode "height=$height" \
-                --data-urlencode "duration=$duration" \
-                --data-urlencode "seed=$seed" \
-                --data-urlencode "inference=$inference" \
-                --data-urlencode "renderer=$renderer" \
-                --data-urlencode "offload=$offload" \
-                --data-urlencode "slicing=$slicing" \
-                --data-urlencode "loras=$loras" \
-                --data-urlencode "options=$options" \
-                "$base/generate" | tee "$stream"
+    getFields "engine=$engine" \
+              "mode=reference-to-video" \
+              "prompt=$prompt" \
+              "images=$images" \
+              "output=$path" \
+              "width=$width" \
+              "height=$height" \
+              "duration=$duration" \
+              "seed=$seed" \
+              "inference=$inference" \
+              "renderer=$renderer" \
+              "offload=$offload" \
+              "slicing=$slicing" \
+              "loras=$loras" \
+              "options=$options" \
+              | curl -sS -N --max-time "3600" -K - "$base/generate" | tee "$stream"
 
     if grep -q '^Saved: ' "$stream"; then
 

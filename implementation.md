@@ -762,7 +762,7 @@ only lets the browser through for a while.
 - **Windows**: Git Bash required; `getPath()` runs `cygpath -w` + `\`→`/` ("Python does not
   handle backslash"); venv activation is `.venv/Scripts` vs `.venv/bin`;
   `PYTORCH_CUDA_ALLOC_CONF=backend:cudaMallocAsync` "so large VAE decodes fit and avoid the WDDM
-  RAM spill" (text-to-image.sh:311-314); LoRA weights parse after the LAST `@` because Windows
+  RAM spill" (text-to-image.sh:326-329); LoRA weights parse after the LAST `@` because Windows
   paths contain `:` but never `@` (core.py:127-153); `core.longpaths=true` for clones; the
   installer drops the pipe before touching the HF cache to avoid a permission error
   (install.py:588-589).
@@ -778,8 +778,12 @@ only lets the browser through for a while.
 
 ## Notes
 
-- The wrappers' server mode never touches python: `curl -sS -N` with one `--data-urlencode` per
-  field, tee the streamed body, grep `^Saved: ` for success (text-to-image.sh:255-296).
+- The wrappers' server mode never touches python: `curl -sS -N -K -` reads one `data-urlencode`
+  line per field from its input, tee the streamed body, grep `^Saved: ` for success
+  (text-to-image.sh:271-311). Never pass a field as an argument: on Windows curl converts its
+  arguments to the ANSI code page, which breaks the accents of a prompt or a path.
+- The wrappers stay POSIX: the manual runs them with `sh`, which is dash on Debian and Ubuntu. No
+  `${1//a/b}`, `<<<` or `$'\n'`.
 - `turboCLI.pro` is a Qt Creator subdirs project listing files for IDE navigation; nothing is
   compiled.
 - Doc records: `doc/engine-inheritance-plan.md` (the BASE mechanism),
