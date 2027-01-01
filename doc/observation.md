@@ -572,3 +572,26 @@ container for the whole session, about $0.04 (time x list price).
 - **On the same PC**, a request by the port takes 801 ms from launch to end against 916 before
   (14 runs each, alternated, a server that answers at once): the lines are read in the shell, with
   no `mktemp`, `tee`, `grep` and `rm`.
+
+### The unit benchmarks (2027-01-01)
+
+Counted by valgrind on Modal, 4 CPU cores, the same code each time.
+
+- **Threads move the counts**: up to 88% between two runs with torch's own threads, which count
+  while they wait. With one, two machines agree within 0.73%, one with AVX-512 and one without.
+- **Loading torch takes valgrind two minutes**, so each process loads only the modules it measures:
+  the whole pass went from 23 minutes to 5.
+
+### Bugs left as they are (2027-01-01)
+
+Found while writing the unit tests, not worth a change. One that shows on each run has its test in
+`test/unit`, marked as an expected failure.
+
+- **A file name with brackets** (`test_bash.py`, `test_brackets`): the scripts take
+  `a[1].png` for a pattern, so with an `a1.png` beside it they use that one, and say nothing.
+  Without one the name is kept. Their loops over the images and the LoRAs leave the names to the
+  shell; `set -f` around them would do.
+- **A refusal that gets lost**: the server answers a wrong token (401) or a wrong path (404) before
+  it reads the body of the request, then closes. The system may then cut the connection, and the
+  client sees `connection reset` in place of `wrong token, see TURBOCLI_TOKEN`. The request fails
+  either way. It comes and goes, so it has no test. Reading the body first would do.

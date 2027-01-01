@@ -488,6 +488,8 @@ instead, where ComfyUI uses them too. Images are written where you tell each scr
 
 ## Testing an update
 
+`test/unit.sh test` checks the code in about two minutes, without a GPU or a model.
+
 `test/run.sh` checks that an update leaves every installed engine's image byte-identical and its
 speed intact: `test/run.sh --record` before the update, `test/run.sh` after, for all engines or the
 ones you name. It can compare the comfy engines with ComfyUI too. The video engines are a suite of

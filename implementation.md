@@ -50,6 +50,9 @@ turboCLI/
   doc/               plan docs, kept as records after implementation; observation.md, the
                      measures, comparisons and takes as recorded
   test/
+    unit.sh          the unit tests, their coverage and their benchmarks (test/README.md)
+    unit/            a file per module of runner/, a class per function; helper.py what they share,
+                     check.py and bench.py against coverage.tsv and benchmark.tsv
     run.sh           the suite: same images, no slower, per engine or all (test/README.md)
     comfy.py         its ComfyUI side: a template graph per comfy engine, PSNR
     fill.py          holds the GPU's memory but what --free leaves
@@ -365,7 +368,7 @@ time was tried and reverted (`doc/observation.md`): more of ComfyUI to follow, f
 launch.
 
 **Adding an engine — keep the hand-maintained satellites in sync.** Discovery itself is automatic
-(drop the module in `engine/`), but five things are written by hand and rot silently otherwise:
+(drop the module in `engine/`), but six things are written by hand and rot silently otherwise:
 
 - **`turboCLI.pro`** lists every runner file in `OTHER_FILES`, and `bash/*.pri` lists the scripts —
   a new module missing there ships in no package. Keep the deployed copy in step too.
@@ -378,6 +381,8 @@ launch.
   line under each task it does, with its size, steps and requirements.
 - **[feature.md](feature.md)**: the engine count and the models it names, and turbopixel's
   `feature.md` in Sky-pro when the engine shows there.
+- **The unit tests**: `test/unit/engine/test_<module>.py` when the engine has code of its own, and
+  its functions in `test/unit/benchmark.tsv`. `test_engine.py` reads its declaration by itself.
 
 `check-model.sh` and `remove.sh` deliberately carry *no* list: `runner.check` with no `--engine`
 enumerates the registry, so they point at it instead and cannot go stale. Prefer that whenever the
@@ -658,6 +663,37 @@ into the body (cli.py:97-104, server.py:297-306).
   (`check.sh` compares it to its own pin — "Also update in check.sh", build.sh:35).
 
 ## Tests
+
+Two suites. `test/unit.sh` checks the code, without a GPU or a model, and `test/run.sh` the images
+and the speed of the models.
+
+### The unit tests
+
+`test/unit.sh` runs the checkout's `runner/` with the install's python, packages and backend: the
+install comes last in `PYTHONPATH`, and `PYTHONSAFEPATH` keeps the current folder, the install's,
+out of its way. A test checks that it is the checkout's. `coverage` and `pyflakes` go to
+`test/results/unit/tools-*`, never in the install.
+
+- **Structure** (`test_unit.py`): every function of `runner/` and of `request.sh` has a test class
+  of its name, and is measured in `benchmark.tsv` or named there as trivial.
+- **Engines**: the models and the backend are stand-ins (`engine/pipeline.py`), diffusers and
+  transformers the real ones, so an update that renames what an engine overrides fails.
+  `test_engine.py` reads the declarations of all of them.
+- **A whole generation** (`test_core.py`, `Whole`): a Z-Image pipeline of random weights, made by
+  `helper.model`, through `generate` on the CPU. Plain and through the offloader, the same image.
+- **Server**: `helper.server` starts `runner/server.py` on a free port, `core.generate` replaced.
+- **Scripts** (`test_bash.py`): each one alone, to a server and to a distant one, the request
+  being the same in the three. One shell starts them all: on a Windows machine in a domain, the
+  first shell of a program takes a second.
+- **Benchmarks** (`bench.py`): callgrind counts between two `os.getpgrp()`, which nothing else
+  calls (`--dump-before`), the peak memory is tracemalloc's (numpy's included, not torch's). The
+  environment holds the libraries to one code path, so two processors count alike, and to one
+  thread, `OMP_THREAD_LIMIT`: torch starts several whatever `OMP_NUM_THREADS`, and their waiting
+  loops are counted too. Each process of valgrind loads the modules of its share only (`SHARES`),
+  as torch is slow to load there (`doc/observation.md`). The step previews depend on the clock: a
+  measured generation runs without.
+
+### The suite on the models
 
 `test/run.sh` turns that determinism into a check for every update of turboCLI or
 turbo-offloader. It runs each installed engine, stock and comfy, in each of its modes at seed 42,

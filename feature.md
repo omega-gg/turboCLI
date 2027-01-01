@@ -42,6 +42,8 @@ needs; this page says what turboCLI does, and when each one is the better pick.
 - A test suite that checks every engine's image stays byte-identical and no slower across
   updates, side by side with ComfyUI, locally or on Modal GPUs; the videos in a suite of their
   own, on a B200.
+- Unit tests of every function on each push, on Linux, Windows and macOS, with what each one costs
+  in instructions and memory.
 - Self-contained in one folder with its own Python; engines share their files, and a ComfyUI
   install's files are never deleted.
 - An engine in a few declarations, a variant inheriting from its base.

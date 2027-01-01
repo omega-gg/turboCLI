@@ -1,5 +1,8 @@
 # [turboCLI](../README.md) tests
 
+Two suites: `unit.sh` checks the code, on any machine and on GitHub ([Unit tests](#unit-tests)),
+`run.sh` the models, on a machine that has them.
+
 `run.sh` runs each engine, stock and comfy, at a fixed seed and checks two things against this
 machine's reference: its image is byte-identical, and its sampling is no slower beyond a
 tolerance. Run it before and after a turboCLI or turbo-offloader update, locally or on a cloud
@@ -60,14 +63,39 @@ the case instead. No steps either: their time is shown, not judged.
 Without `--warmup` or `--repeat`, the side that runs first can print `SLOWER` from its first step
 alone, which streams the weights in: a single run checks the image, not the time.
 
-## Lint before a commit
+## Unit tests
 
-The suite only meets the code paths its cases take. `python -m pyflakes runner test`
-(`pip install pyflakes`) reads them all, and catches an undefined name a revert or a move leaves
-behind before a user does: a reverted variable broke the explicit-dtype install
-(`install.sh <engine> cuda bfloat16`) until pyflakes named it. Run it on every change, a revert
-too. It prints one known false positive, `core.py`'s `pipe` (`release_pipe` deletes the global,
-then resets it); anything else is to fix.
+`unit.sh` checks the code rather than the models: no GPU, no model, no download from Hugging Face.
+It tests the `runner/` and the scripts of this checkout, with the install of `SKY_PATH_BIN`. GitHub
+runs it on each push to `master` and each pull request (`.github/workflows/test.yml`), on Linux,
+Windows and macOS.
+
+```
+test/unit.sh test                   # all of it, test/unit
+test/unit.sh test color             # one module, test_color.py
+test/unit.sh coverage [module]      # what the last run covered, against its minimums
+test/unit.sh bench [module]         # Linux, valgrind: what each function costs
+```
+
+- **test** first reads all the code with pyflakes, which names an undefined variable a move or a
+  revert leaves behind. Then one test class per function, named after it: `Edges` for `_edges`, in
+  `test_align.py` for `align.py`. A function without its class fails the run.
+- **coverage** fails when a function was never called, or a module has less than its percents of
+  lines and branches in [unit/coverage.tsv](unit/coverage.tsv), 100 when it isn't there. The lines
+  are in `results/unit/html`. Some lines are of one system: GitHub merges the three.
+- **bench** (5 minutes) counts instructions and memory, which a busy machine doesn't change: two
+  machines agree within 1%. It measures each `bench()` of a test class, a whole generation of 4
+  steps and of 8 on a tiny model, and the start of each command with the modules it imports. Over
+  5% from [unit/benchmark.tsv](unit/benchmark.tsv) fails, either way: `FAIL` went up, `LOWER` went
+  down and its value is to keep, `NEW` has no value yet. A run that fails writes the new values to
+  `results/unit/benchmark.tsv`, which GitHub attaches. They replace the old ones only when the
+  change is meant. An update of the pins (PyTorch, diffusers, turbo-offloader) can move them too.
+  `update.sh` pushes its own commits, so there the new values, GitHub's, go in the next one.
+
+A new function needs its class, and a `bench()` when it computes, parses, searches or copies.
+Otherwise it goes by its name on its module's line of `benchmark.tsv`, those marked `-`. A bug that
+is known and left has its test marked `expectedFailure`, and is in
+[../doc/observation.md](../doc/observation.md).
 
 ## Record, update, check
 

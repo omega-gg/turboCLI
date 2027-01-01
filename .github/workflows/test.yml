@@ -1,0 +1,101 @@
+# NOTE: The unit tests of test/unit.sh on each system, in an install made by the scripts of bash/,
+#       their pins included. They need no GPU, no model and no secret. test/run.sh checks the
+#       images and the speed of the models, on a machine that has them.
+
+name: test
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+
+# NOTE: A new push cancels the run of the previous one.
+concurrency:
+  group: test-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+
+#--------------------------------------------------------------------------------------------------
+# Test
+#--------------------------------------------------------------------------------------------------
+
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+        - os: ubuntu-24.04
+          renderer: cpu
+        - os: windows-latest
+          renderer: cpu
+        - os: macos-15
+          renderer: mps
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    steps:
+    - uses: actions/checkout@v5
+    - run: echo "SKY_PATH_BIN=$RUNNER_TEMP/sky" >> $GITHUB_ENV
+    - if: runner.os == 'Linux'
+      run: sudo apt-get update && sudo apt-get install -y libgl1
+    - run: |
+        sh bash/python/build.sh default
+        sh bash/turbo/build.sh ${{ matrix.renderer }}
+    - run: sh test/unit.sh test
+    - uses: actions/upload-artifact@v7
+      with:
+        name: data-${{ matrix.os }}
+        path: test/results/unit/data.*
+
+#--------------------------------------------------------------------------------------------------
+# Coverage
+#--------------------------------------------------------------------------------------------------
+
+  # NOTE: What the three systems ran, together: each has lines of its own.
+  coverage:
+    needs: test
+    runs-on: ubuntu-24.04
+    steps:
+    - uses: actions/checkout@v5
+    - uses: actions/download-artifact@v8
+      with:
+        pattern: data-*
+        merge-multiple: true
+        path: test/results/unit
+    - run: sh test/unit.sh coverage
+    - if: always()
+      uses: actions/upload-artifact@v7
+      with:
+        name: coverage
+        path: test/results/unit/html
+
+#--------------------------------------------------------------------------------------------------
+# Bench
+#--------------------------------------------------------------------------------------------------
+
+  # NOTE: The system stays the same, the counts depend on its libraries.
+  bench:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+    - uses: actions/checkout@v5
+    - run: echo "SKY_PATH_BIN=$RUNNER_TEMP/sky" >> $GITHUB_ENV
+    - run: sudo apt-get update && sudo apt-get install -y libgl1 valgrind
+    - run: |
+        sh bash/python/build.sh default
+        sh bash/turbo/build.sh cpu
+    - run: sh test/unit.sh bench
+    - if: failure()
+      uses: actions/upload-artifact@v7
+      with:
+        name: benchmark
+        path: test/results/unit/benchmark.tsv
+        if-no-files-found: ignore

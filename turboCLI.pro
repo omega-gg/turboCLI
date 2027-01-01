@@ -43,8 +43,14 @@ OTHER_FILES += README.md  \
                doc/seedvr2-plan.md \
                doc/minimax-h3-video-plan.md \
                doc/test-suite-plan.md \
+               doc/unit-test-plan.md \
                doc/upscalers-plan.md \
                test/README.md \
+               .github/workflows/test.yml \
+               test/unit.sh \
+               test/unit/coverage.ini \
+               test/unit/coverage.tsv \
+               test/unit/benchmark.tsv \
                test/run.sh \
                test/comfy.py \
                test/fill.py \
@@ -114,3 +120,57 @@ OTHER_FILES += runner/__init__.py \
                runner/engine/qwen_image_edit_2511_lightning.py \
                runner/engine/qwen_image_edit_2511_lightning_angles.py \
                runner/engine/z_image_turbo.py \
+               test/unit/bench.py \
+               test/unit/check.py \
+               test/unit/helper.py \
+               test/unit/test_align.py \
+               test/unit/test_bash.py \
+               test/unit/test_check.py \
+               test/unit/test_cli.py \
+               test/unit/test_color.py \
+               test/unit/test_core.py \
+               test/unit/test_install.py \
+               test/unit/test_preview.py \
+               test/unit/test_server.py \
+               test/unit/test_transfer.py \
+               test/unit/test_unit.py \
+               test/unit/test_video.py \
+               test/unit/engine/__init__.py \
+               test/unit/engine/pipeline.py \
+               test/unit/engine/test__apply.py \
+               test/unit/engine/test__comfy.py \
+               test/unit/engine/test__inherit.py \
+               test/unit/engine/test__mask.py \
+               test/unit/engine/test__options.py \
+               test/unit/engine/test__segment.py \
+               test/unit/engine/test_adjust.py \
+               test/unit/engine/test_comfy_flux2_4b.py \
+               test/unit/engine/test_comfy_flux2_9b_distilled.py \
+               test/unit/engine/test_comfy_flux3_6b.py \
+               test/unit/engine/test_comfy_ideogram_4_6.py \
+               test/unit/engine/test_comfy_krea2_turbo.py \
+               test/unit/engine/test_comfy_krea2_turbo_edit_general.py \
+               test/unit/engine/test_comfy_krea2_turbo_edit_identity.py \
+               test/unit/engine/test_comfy_minimax_h3.py \
+               test/unit/engine/test_comfy_minimax_h3_image.py \
+               test/unit/engine/test_comfy_minimax_h3_quality.py \
+               test/unit/engine/test_comfy_minimax_h3_upscale.py \
+               test/unit/engine/test_comfy_moss_image.py \
+               test/unit/engine/test_comfy_qwen_image_2_1.py \
+               test/unit/engine/test_comfy_qwen_image_2_1_turbo.py \
+               test/unit/engine/test_comfy_qwen_image_edit_2511.py \
+               test/unit/engine/test_comfy_seedvr2_3b_upscale.py \
+               test/unit/engine/test_comfy_z_image_turbo.py \
+               test/unit/engine/test_engine.py \
+               test/unit/engine/test_esrgan_upscale.py \
+               test/unit/engine/test_flux3_6b.py \
+               test/unit/engine/test_ideogram_4_6.py \
+               test/unit/engine/test_mask.py \
+               test/unit/engine/test_mask_apply.py \
+               test/unit/engine/test_mask_birefnet.py \
+               test/unit/engine/test_mask_inspyrenet.py \
+               test/unit/engine/test_minimax_h3.py \
+               test/unit/engine/test_minimax_h3_image.py \
+               test/unit/engine/test_moss_image.py \
+               test/unit/engine/test_qwen_image_edit_2511_lightning.py \
+               test/unit/engine/test_qwen_image_edit_2511_lightning_angles.py \
