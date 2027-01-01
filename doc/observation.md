@@ -586,13 +586,8 @@ Counted by valgrind on Modal, 4 CPU cores, the same code each time.
 
 ### Bugs left as they are (2027-01-01)
 
-Found while writing the unit tests, not worth a change. One that shows on each run has its test in
-`test/unit`, marked as an expected failure.
+Found while writing the unit tests, not worth a change.
 
-- **A file name with brackets** (`test_bash.py`, `test_brackets`): the scripts take
-  `a[1].png` for a pattern, so with an `a1.png` beside it they use that one, and say nothing.
-  Without one the name is kept. Their loops over the images and the LoRAs leave the names to the
-  shell; `set -f` around them would do.
 - **A refusal that gets lost**: the server answers a wrong token (401) or a wrong path (404) before
   it reads the body of the request, then closes. The system may then cut the connection, and the
   client sees `connection reset` in place of `wrong token, see TURBOCLI_TOKEN`. The request fails

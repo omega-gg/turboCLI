@@ -808,7 +808,7 @@ only lets the browser through for a while.
 - **Windows**: Git Bash required; `getPath()` runs `cygpath -w` + `\`→`/` ("Python does not
   handle backslash"); venv activation is `.venv/Scripts` vs `.venv/bin`;
   `PYTORCH_CUDA_ALLOC_CONF=backend:cudaMallocAsync` "so large VAE decodes fit and avoid the WDDM
-  RAM spill" (text-to-image.sh:290-293); LoRA weights parse after the LAST `@` because Windows
+  RAM spill" (text-to-image.sh:291-294); LoRA weights parse after the LAST `@` because Windows
   paths contain `:` but never `@` (core.py:127-153); `core.longpaths=true` for clones; the
   installer drops the pipe before touching the HF cache to avoid a permission error
   (install.py:588-589). The scripts use no `unzip`: Git for Windows 2.56 has none, where
@@ -835,7 +835,8 @@ only lets the browser through for a while.
   latent and result before it prints its line, so a program that reads the lines finds the file,
   and puts the output file back when the run fails.
 - The wrappers stay POSIX: the manual runs them with `sh`, which is dash on Debian and Ubuntu. No
-  `${1//a/b}`, `<<<` or `$'\n'`.
+  `${1//a/b}`, `<<<` or `$'\n'`. Those that take files start with `set -f`, which keeps the
+  shell from reading `a[1].png` as a pattern.
 - `turboCLI.pro` is a Qt Creator subdirs project listing files for IDE navigation; nothing is
   compiled.
 - Doc records: `doc/engine-inheritance-plan.md` (the BASE mechanism),

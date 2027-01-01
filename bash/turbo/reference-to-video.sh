@@ -1,5 +1,6 @@
 #!/bin/bash
 set -e
+set -f # NOTE: Keep file names as they are, a[1].png is not a pattern.
 #==================================================================================================
 #
 #   Copyright (C) 2026-2026 turboCLI authors. <https://omega.gg/turboCLI>

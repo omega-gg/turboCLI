@@ -32,7 +32,6 @@ import re
 import shutil
 import subprocess
 import sys
-import unittest
 
 from collections import Counter
 from shlex import quote
@@ -706,15 +705,26 @@ class Scripts(Case):
         with open(log) as f:
             self.assertEqual(Counter(f.read().split()), expected)
 
-    @unittest.expectedFailure
     def test_brackets(self):
-        # NOTE: See "Bugs left as they are" in doc/observation.md.
+        # NOTE: As a pattern, the first name finds the second file. Each file holds its name.
         for name in ("a[1].png", "a1.png"):
             helper.write(os.path.join(self.root, name))
 
-        self.run_script("image-to-image", "a", "cpu", "a[1].png", "b.png")
+        self.start("a")
 
-        self.assertEqual(self.cli()[0]["images"], self.path("a[1].png"))
+        for name, keys in SCRIPTS.items():
+            for key in {"images", "loras", "base"}.intersection(keys):
+                with self.subTest(name, key=key):
+                    given = {**values(name), key: "a[1].png"}
+
+                    result = self.run_script(name, *given.values(), self.url, TURBOCLI_TOKEN="a")
+
+                    self.assertEqual(result.returncode, 0, result.stdout)
+
+                    sent = self.params[-1]["loras" if key == "loras" else "images"]
+
+                    with open(sent.split(",")[0], encoding="utf-8") as f:
+                        self.assertEqual(f.read(), "a[1].png")
 
 
 class Server(Case):
