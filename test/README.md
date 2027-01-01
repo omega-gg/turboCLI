@@ -83,11 +83,12 @@ test/unit.sh bench [module]         # Linux, valgrind: what each function costs
 - **coverage** fails when a function was never called, or a module has less than its percents of
   lines and branches in [unit/coverage.tsv](unit/coverage.tsv), 100 when it isn't there. The lines
   are in `results/unit/html`. Some lines are of one system: GitHub merges the three.
-- **bench** (5 minutes) counts instructions and memory, which a busy machine doesn't change: two
-  machines agree within 1%. It measures each `bench()` of a test class, a whole generation of 4
-  steps and of 8 on a tiny model, and the start of each command with the modules it imports. Over
-  5% from [unit/benchmark.tsv](unit/benchmark.tsv) fails, either way: `FAIL` went up, `LOWER` went
-  down and its value is to keep, `NEW` has no value yet. A run that fails writes the new values to
+- **bench** (10 minutes on GitHub) counts instructions and memory, which a busy machine doesn't
+  change. The values are those of GitHub's machine: on another, the smallest functions can be 10%
+  away. It measures each `bench()` of a test class, a whole generation of 4 steps and of 8 on a
+  tiny model, and the start of each command with the modules it imports. Over 5% from
+  [unit/benchmark.tsv](unit/benchmark.tsv) fails, either way: `FAIL` went up, `LOWER` went down and
+  its value is to keep, `NEW` has no value yet. A run that fails writes the new values to
   `results/unit/benchmark.tsv`, which GitHub attaches. They replace the old ones only when the
   change is meant. An update of the pins (PyTorch, diffusers, turbo-offloader) can move them too.
   `update.sh` pushes its own commits, so there the new values, GitHub's, go in the next one.

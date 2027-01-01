@@ -579,8 +579,10 @@ Counted by valgrind on Modal, 4 CPU cores, the same code each time.
 
 - **Threads move the counts**: up to 88% between two runs with torch's own threads, which count
   while they wait. With one, two machines agree within 0.73%, one with AVX-512 and one without.
+- **GitHub's machine counts more on the smallest functions**: `check.Main` +10.9%, `ParseLoras`
+  +6.5% (458 instructions), the heavy ones within 0.2%. `benchmark.tsv` holds GitHub's values.
 - **Loading torch takes valgrind two minutes**, so each process loads only the modules it measures:
-  the whole pass went from 23 minutes to 5.
+  the whole pass went from 23 minutes to 5, 10 on GitHub.
 
 ### Bugs left as they are (2027-01-01)
 

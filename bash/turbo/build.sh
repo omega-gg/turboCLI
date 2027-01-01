@@ -68,6 +68,10 @@ spandrel_version="0.4.2"
 #       folder, so both are pinned to one version.
 opencv_version="5.0.0.93"
 
+# FIXME numba: It doesn't support numpy 2.6 yet (transparent-background needs it). Without this
+#              pin, uv picks a numba from 2021 that doesn't install on our Python.
+numpy_version="2.5.5"
+
 # NOTE: The video modes write their mp4 with PyAV, as ComfyUI does. test/comfyui.sh installs
 #       this pin in ComfyUI too, so both sides encode with one build.
 av_version="19.0.2"
@@ -288,6 +292,7 @@ uv pip install \
     "$(require kornia $kornia_version)" \
     "$(require transparent-background $transparent_background_version)" \
     "$(require spandrel $spandrel_version)" \
+    "$(require numpy $numpy_version)" \
     "$(require opencv-python $opencv_version)" \
     "$(require opencv-python-headless $opencv_version)" \
     "$(require av $av_version)" \

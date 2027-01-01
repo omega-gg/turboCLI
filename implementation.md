@@ -94,8 +94,9 @@ gg.omega/
    inline in build.sh — no requirements.txt — "so a build six months from now resolves the same
    stack" (build.sh:43-44). A diffusers bump can add an argument to what its pipelines call on
    the offloader's stand-ins for a transformer (v0.44.0: `cache_context(timestep=)`), so run every
-   comfy engine built on a diffusers pipeline. `latest` drops all pins with a "not reproducible"
-   warning.
+   comfy engine built on a diffusers pipeline. numpy is pinned for numba, which refuses one newer
+   than it knows: uv then takes a numba from 2021, which has no build for our Python. `latest`
+   drops all pins with a "not reproducible" warning.
    `model/` and `engine/` are detached to `.turbo-model`/`.turbo-engine` before the wipe and
    reattached after (build.sh:178-211), so a rebuild never re-downloads ~20 GB of weights.
 3. **`bash/turbo/install.sh <engine> <renderer> [dtype] [inference] [offload] [slicing]
@@ -810,7 +811,8 @@ only lets the browser through for a while.
   RAM spill" (text-to-image.sh:290-293); LoRA weights parse after the LAST `@` because Windows
   paths contain `:` but never `@` (core.py:127-153); `core.longpaths=true` for clones; the
   installer drops the pipe before touching the HF cache to avoid a permission error
-  (install.py:588-589).
+  (install.py:588-589). The scripts use no `unzip`: Git for Windows 2.56 has none, where
+  2.42 did.
 - **MPS**: fp16 preferred ("bfloat16 support is patchy"), `PYTORCH_ENABLE_MPS_FALLBACK=1` +
   `PYTORCH_MPS_HIGH_WATERMARK_RATIO=0.0` set by the wrappers.
 - **Run-time dtype** is independent of the install dtype: cuda→bf16, mps→fp16, cpu→fp32

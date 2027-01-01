@@ -210,7 +210,8 @@ curl --retry 3 -L -o "$setup" "$url_uv/$setup"
 
 if [ $os = "windows" ]; then
 
-    unzip -jq "$setup" -d .
+    # NOTE: A recent Git for Windows has no unzip.
+    python -m zipfile -e "$setup" .
 else
     tar -xf "$setup" --strip-components=1 -C bin
 fi

@@ -1,6 +1,7 @@
 # turboCLI
 
 [![Discord](https://img.shields.io/discord/705770212485496852)](https://omega.gg/discord)
+[![test](https://github.com/omega-gg/turboCLI/actions/workflows/test.yml/badge.svg)](https://github.com/omega-gg/turboCLI/actions/workflows/test.yml)
 [![LGPLv3](https://img.shields.io/badge/License-LGPLv3-blue.svg)](https://www.gnu.org/licenses/lgpl.html)
 
 turboCLI is a high performance runner for generative models, with a focus on efficiency,
